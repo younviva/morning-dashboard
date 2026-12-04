@@ -213,6 +213,35 @@
 
     .tabs::-webkit-scrollbar { display: none; }
 
+    .cat-tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-btn.active {
+      background: var(--primary-bg);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
     .tab-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -329,6 +358,7 @@
       justify-content: space-between;
       gap: 6px;
       min-width: 0;
+      cursor: pointer;
     }
 
     .grid-view .item-top {
@@ -336,6 +366,101 @@
       align-items: flex-start;
       gap: 8px;
       min-width: 0;
+    }
+
+    .row-view .item-card {
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head .food-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+    }
+
+    .modal-head .food-thumb svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .modal-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .modal-title h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      word-break: keep-all;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-sub);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-full-note {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .food-thumb {
@@ -635,6 +760,17 @@
           <label for="inNote">메모 (선택)</label>
           <input id="inNote" type="text" placeholder="예: 로켓프레시, 아이 간식" />
         </div>
+        <div class="field form-full">
+          <label for="inCat">종류 (비워두면 자동 분류)</label>
+          <select id="inCat">
+            <option value="">✨ 자동 분류</option>
+            <option value="채소">🥬 채소</option>
+            <option value="과일">🍓 과일</option>
+            <option value="달걀·유제품·고기">🥚 달걀·유제품·고기</option>
+            <option value="빵·간편식">🍞 빵·간편식</option>
+            <option value="양념·가루">🧂 양념·가루</option>
+          </select>
+        </div>
       </div>
       <div class="form-actions">
         <button class="btn-sub" id="cancelAddBtn" type="button">닫기</button>
@@ -652,9 +788,75 @@
         <button class="tab-btn" data-filter="양념·소스">🧂 양념·소스</button>
         <button class="tab-btn" data-filter="soon">⏰ 기한 임박</button>
       </div>
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-btn active" data-cat="all">종류 전체</button>
+        <button class="cat-btn" data-cat="채소">🥬 채소</button>
+        <button class="cat-btn" data-cat="과일">🍓 과일</button>
+        <button class="cat-btn" data-cat="달걀·유제품·고기">🥚 달걀·유제품·고기</button>
+        <button class="cat-btn" data-cat="빵·간편식">🍞 빵·간편식</button>
+        <button class="cat-btn" data-cat="양념·가루">🧂 양념·가루</button>
+      </div>
     </div>
 
     <div class="list grid-view" id="itemList"></div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div class="food-thumb" id="mThumb"></div>
+        <div class="modal-title">
+          <h2 id="mTitle"></h2>
+          <div class="item-meta" id="mBadges"></div>
+        </div>
+        <button class="modal-close" id="mCloseBtn" type="button">✕</button>
+      </div>
+      <div class="modal-full-note" id="mFullNote" style="display:none;"></div>
+      <div class="form-grid">
+        <div class="field form-full">
+          <label for="mName">식자재 이름</label>
+          <input id="mName" type="text" />
+        </div>
+        <div class="field">
+          <label for="mStorage">보관 위치</label>
+          <select id="mStorage">
+            <option value="냉장">❄️ 냉장</option>
+            <option value="냉동">🧊 냉동</option>
+            <option value="실온">🧺 실온</option>
+            <option value="양념·소스">🧂 양념·소스</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mCat">종류</label>
+          <select id="mCat">
+            <option value="채소">🥬 채소</option>
+            <option value="과일">🍓 과일</option>
+            <option value="달걀·유제품·고기">🥚 달걀·유제품·고기</option>
+            <option value="빵·간편식">🍞 빵·간편식</option>
+            <option value="양념·가루">🧂 양념·가루</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mQty">수량 / 단위</label>
+          <input id="mQty" type="text" />
+        </div>
+        <div class="field">
+          <label for="mExpiry">유통기한</label>
+          <input id="mExpiry" type="date" />
+        </div>
+        <div class="field form-full">
+          <label for="mNote">메모</label>
+          <input id="mNote" type="text" placeholder="메모를 입력하세요" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="del-btn" id="mDeleteBtn" type="button">다 먹음 삭제</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sub" id="mCancelBtn" type="button">닫기</button>
+          <button class="btn-save" id="mSaveBtn" type="button">저장</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast">
@@ -695,9 +897,11 @@
     seedDefaults();
 
     let currentFilter = 'all';
+    let currentCat = 'all';
     let searchQuery = '';
     let lastDeleted = null;
     let toastTimer = null;
+    let editingKey = null;
     let viewMode = localStorage.getItem(VIEW_KEY) || 'grid';
 
     const addPanel = document.getElementById('addPanel');
@@ -814,6 +1018,27 @@
       if (storage === '냉동') return 'st-냉동';
       if (storage === '양념·소스') return 'st-양념';
       return 'st-실온';
+    }
+
+    function getCategory(item) {
+      if (item.category) return item.category;
+      const n = (item.name || '').toLowerCase();
+      if (item.storage === '양념·소스' || /간장|액젓|소스|케찹|마요|비빔장|가루|페퍼|월계수|소금|설탕|기름|식초|고추장|된장/.test(n)) {
+        return '양념·가루';
+      }
+      if (/딸기|귤|감귤|사과|포도|바나나|수박|참외|복숭아|토마토|블루베리|오렌지|한라봉|배\b/.test(n)) {
+        return '과일';
+      }
+      if (/북어국|무국|카레|찌개|탕|피자|핫도그|식빵|빵|치아바타|베이글|시리얼|코코볼|스파게티|라면|만두|떡/.test(n)) {
+        return '빵·간편식';
+      }
+      if (/연근|오이|배추|루꼴라|당근|상추|쑥갓|애호박|호박|표고|버섯|대파|쪽파|양파|마늘|고추|시금치|콩나물|브로콜리|깻잎|야채|채소/.test(n)) {
+        return '채소';
+      }
+      if (/계란|달걀|구운란|우유|두유|요거트|치즈|버터|햄|소시지|삼겹|고기|소고기|돼지|닭|생선|고등어|연어|두부|순두부/.test(n)) {
+        return '달걀·유제품·고기';
+      }
+      return '빵·간편식';
     }
 
     function getAllItems() {
@@ -957,6 +1182,9 @@
             return false;
           }
         }
+        if (currentCat !== 'all' && getCategory(item) !== currentCat) {
+          return false;
+        }
         if (searchQuery) {
           const q = searchQuery.toLowerCase();
           const hay = `${item.name} ${item.note || ''} ${item.storage || ''}`.toLowerCase();
@@ -981,7 +1209,7 @@
         const svg = getFoodSvg(item.name, item.storage);
         const noteText = item.note ? escapeHtml(item.note) : '';
         return `
-          <div class="item-card">
+          <div class="item-card" onclick="openDetail('${escapeHtml(item.key)}')">
             <div class="item-top">
               <div class="food-thumb ${stCls}">${svg}</div>
               <div class="item-info">
@@ -994,7 +1222,7 @@
                 ${viewMode === 'grid' && noteText ? `<div class="item-note">${noteText}</div>` : ''}
               </div>
             </div>
-            <div class="item-bottom">
+            <div class="item-bottom" onclick="event.stopPropagation()">
               <div class="qty-box">
                 ${parsed ? `<button class="qty-btn" onclick="updateQty('${escapeHtml(item.key)}', -1)">-</button>` : ''}
                 <span class="qty-text">${escapeHtml(item.qty || '1개')}</span>
@@ -1028,6 +1256,7 @@
       const qty = document.getElementById('inQty').value.trim() || '1개';
       const expiry = document.getElementById('inExpiry').value;
       const note = document.getElementById('inNote').value.trim();
+      const cat = document.getElementById('inCat').value;
       const id = 'u_' + Date.now().toString(36);
       const payload = {
         name,
@@ -1035,6 +1264,7 @@
         qty,
         expiry,
         note,
+        ...(cat ? { category: cat } : {}),
         addedAt: new Date().toISOString().slice(0, 10)
       };
       localStorage.setItem(PREFIX + id, JSON.stringify(payload));
@@ -1042,8 +1272,80 @@
       document.getElementById('inQty').value = '1개';
       document.getElementById('inExpiry').value = '';
       document.getElementById('inNote').value = '';
+      document.getElementById('inCat').value = '';
       addPanel.classList.remove('open');
       render();
+    });
+
+    const detailModal = document.getElementById('detailModal');
+    function openDetail(key) {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      try {
+        const item = JSON.parse(raw);
+        editingKey = key;
+        const thumb = document.getElementById('mThumb');
+        thumb.className = 'food-thumb ' + storageClass(item.storage);
+        thumb.innerHTML = getFoodSvg(item.name, item.storage);
+        document.getElementById('mTitle').textContent = item.name;
+        const d = ddayInfo(item.expiry);
+        const cat = getCategory({ key, ...item });
+        document.getElementById('mBadges').innerHTML = `
+          <span class="badge">${escapeHtml(item.storage || '')}</span>
+          <span class="badge">${escapeHtml(cat)}</span>
+          ${d ? `<span class="badge ${d.cls}">${escapeHtml(d.text)} (${escapeHtml(item.expiry)})</span>` : ''}
+        `;
+        const fullNote = document.getElementById('mFullNote');
+        if (item.note) {
+          fullNote.textContent = item.note;
+          fullNote.style.display = 'block';
+        } else {
+          fullNote.style.display = 'none';
+        }
+        document.getElementById('mName').value = item.name || '';
+        document.getElementById('mStorage').value = item.storage || '냉장';
+        document.getElementById('mCat').value = cat;
+        document.getElementById('mQty').value = item.qty || '1개';
+        document.getElementById('mExpiry').value = item.expiry || '';
+        document.getElementById('mNote').value = item.note || '';
+        detailModal.classList.add('open');
+      } catch (e) {}
+    }
+
+    function closeDetail() {
+      detailModal.classList.remove('open');
+      editingKey = null;
+    }
+
+    detailModal.addEventListener('click', closeDetail);
+    document.getElementById('mCloseBtn').addEventListener('click', closeDetail);
+    document.getElementById('mCancelBtn').addEventListener('click', closeDetail);
+
+    document.getElementById('mSaveBtn').addEventListener('click', () => {
+      if (!editingKey) return;
+      const raw = localStorage.getItem(editingKey);
+      if (!raw) return;
+      try {
+        const obj = JSON.parse(raw);
+        const name = document.getElementById('mName').value.trim();
+        if (!name) return;
+        obj.name = name;
+        obj.storage = document.getElementById('mStorage').value;
+        obj.category = document.getElementById('mCat').value;
+        obj.qty = document.getElementById('mQty').value.trim() || '1개';
+        obj.expiry = document.getElementById('mExpiry').value;
+        obj.note = document.getElementById('mNote').value.trim();
+        localStorage.setItem(editingKey, JSON.stringify(obj));
+        closeDetail();
+        render();
+      } catch (e) {}
+    });
+
+    document.getElementById('mDeleteBtn').addEventListener('click', () => {
+      if (!editingKey) return;
+      const k = editingKey;
+      closeDetail();
+      removeItem(k);
     });
 
     searchInput.addEventListener('input', (e) => {
@@ -1056,6 +1358,15 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
         render();
       });
     });
