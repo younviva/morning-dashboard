@@ -72,7 +72,7 @@
     .wrap {
       max-width: 980px;
       margin: 0 auto;
-      padding: 12px 12px 20px;
+      padding: 8px 8px 16px;
     }
 
     header {
@@ -80,7 +80,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 7px;
     }
 
     .title-area {
@@ -145,22 +145,23 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 4px;
+      border-radius: 9px;
+      padding: 5px 2px;
       text-align: center;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
+      min-width: 0;
       transition: border-color 0.15s, background 0.15s;
     }
 
@@ -170,32 +171,33 @@
     }
 
     .stat-num {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
     }
 
     .stat-label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text-sub);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 10px;
+      gap: 5px;
+      margin-bottom: 8px;
     }
 
     .search-box {
       width: 100%;
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
     }
 
@@ -336,7 +338,7 @@
     .list.grid-view {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 5px;
     }
 
     @media (min-width: 640px) {
@@ -350,13 +352,13 @@
     .grid-view .item-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 9px 10px;
+      border-radius: 11px;
+      padding: 6px 7px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
       cursor: pointer;
     }
@@ -364,7 +366,7 @@
     .grid-view .item-top {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -484,16 +486,27 @@
       display: block;
     }
 
+    .grid-view .food-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .grid-view .food-thumb svg {
+      width: 20px;
+      height: 20px;
+    }
+
     .grid-view .item-info {
       flex: 1;
       min-width: 0;
     }
 
     .grid-view .item-name {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text);
-      line-height: 1.25;
+      line-height: 1.2;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -505,15 +518,15 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      margin-top: 3px;
+      gap: 3px;
+      margin-top: 2px;
     }
 
     .badge {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 5px;
+      padding: 1px 4px;
+      border-radius: 4px;
       background: var(--surface-2);
       color: var(--text-sub);
       white-space: nowrap;
@@ -524,37 +537,37 @@
     .badge.ok { background: var(--ok-bg); color: var(--ok); }
 
     .item-note {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text-sub);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .grid-view .item-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding-top: 5px;
+      gap: 3px;
+      padding-top: 3px;
       border-top: 1px solid var(--border);
     }
 
     .qty-box {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .qty-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -564,9 +577,9 @@
     }
 
     .qty-text {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      min-width: 24px;
+      min-width: 20px;
       text-align: center;
       white-space: nowrap;
     }
@@ -576,10 +589,10 @@
       background: var(--danger-bg);
       color: var(--danger);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 7px;
-      border-radius: 6px;
+      padding: 3px 6px;
+      border-radius: 5px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -730,6 +743,10 @@
       <div class="stat-card" data-storage="실온">
         <span class="stat-label">🧺실온</span>
         <span class="stat-num" id="countRoom">0</span>
+      </div>
+      <div class="stat-card" data-storage="양념·소스">
+        <span class="stat-label">🧂양념</span>
+        <span class="stat-num" id="countSauce">0</span>
       </div>
     </div>
 
@@ -1163,12 +1180,14 @@
       const items = getAllItems();
       const fridgeCount = items.filter(i => i.storage === '냉장').length;
       const freezerCount = items.filter(i => i.storage === '냉동').length;
-      const roomCount = items.filter(i => i.storage === '실온' || i.storage === '양념·소스').length;
+      const roomCount = items.filter(i => i.storage === '실온').length;
+      const sauceCount = items.filter(i => i.storage === '양념·소스').length;
 
       document.getElementById('countAll').textContent = items.length;
       document.getElementById('countFridge').textContent = fridgeCount;
       document.getElementById('countFreezer').textContent = freezerCount;
       document.getElementById('countRoom').textContent = roomCount;
+      document.getElementById('countSauce').textContent = sauceCount;
       document.getElementById('subtitleCount').textContent = `${items.length}종`;
 
       const filtered = items.filter(item => {
@@ -1358,6 +1377,9 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.stat-card').forEach(c => {
+          c.classList.toggle('active', c.dataset.storage === currentFilter);
+        });
         render();
       });
     });
@@ -1376,9 +1398,9 @@
         document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         const st = card.dataset.storage;
-        currentFilter = st === '실온' ? '실온·양념' : st;
+        currentFilter = st;
         document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.filter === (st === '실온' ? '실온' : st));
+          b.classList.toggle('active', b.dataset.filter === st);
         });
         render();
       });
