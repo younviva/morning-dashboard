@@ -907,16 +907,9 @@
 
     <div class="controls">
       <input id="searchInput" class="search-box" type="search" placeholder="식자재 검색 (예: 우유, 빵, 계란...)" />
-      <div class="tabs" id="filterTabs">
-        <button class="tab-btn active" data-filter="all">전체</button>
-        <button class="tab-btn" data-filter="냉장">❄️ 냉장</button>
-        <button class="tab-btn" data-filter="냉동">🧊 냉동</button>
-        <button class="tab-btn" data-filter="실온">🧺 실온</button>
-        <button class="tab-btn" data-filter="양념·소스">🧂 양념·소스</button>
-        <button class="tab-btn" data-filter="soon">⏰ 기한 임박</button>
-      </div>
       <div class="cat-tabs" id="catTabs">
         <button class="cat-btn active" data-cat="all">종류 전체</button>
+        <button class="cat-btn" data-cat="soon">⏰ 기한 임박</button>
         <button class="cat-btn" data-cat="채소">🥬 채소</button>
         <button class="cat-btn" data-cat="과일">🍓 과일</button>
         <button class="cat-btn" data-cat="달걀·유제품·고기">🥚 달걀·유제품·고기</button>
@@ -1309,17 +1302,13 @@
       document.getElementById('subtitleCount').textContent = `${items.length}종`;
 
       const filtered = items.filter(item => {
-        if (currentFilter === 'soon') {
+        if (currentFilter !== 'all' && item.storage !== currentFilter) {
+          return false;
+        }
+        if (currentCat === 'soon') {
           const d = ddayInfo(item.expiry);
           if (!d || d.diff > 3) return false;
-        } else if (currentFilter !== 'all') {
-          if (currentFilter === '실온·양념') {
-            if (item.storage !== '실온' && item.storage !== '양념·소스') return false;
-          } else if (item.storage !== currentFilter) {
-            return false;
-          }
-        }
-        if (currentCat !== 'all' && getCategory(item) !== currentCat) {
+        } else if (currentCat !== 'all' && getCategory(item) !== currentCat) {
           return false;
         }
         if (searchQuery) {
