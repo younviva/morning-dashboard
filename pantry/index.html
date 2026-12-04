@@ -26,8 +26,12 @@
       --warn-bg: #fef3c7;
       --ok: #059669;
       --ok-bg: #ecfdf5;
-      --radius: 16px;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --fridge-bg: #e0f2fe;
+      --freezer-bg: #ede9fe;
+      --room-bg: #fef3c7;
+      --sauce-bg: #ffedd5;
+      --radius: 14px;
+      --shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -46,7 +50,11 @@
         --warn-bg: rgba(251, 191, 36, 0.15);
         --ok: #34d399;
         --ok-bg: rgba(52, 211, 153, 0.14);
-        --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        --fridge-bg: rgba(56, 189, 248, 0.14);
+        --freezer-bg: rgba(167, 139, 250, 0.14);
+        --room-bg: rgba(251, 191, 36, 0.14);
+        --sauce-bg: rgba(251, 146, 60, 0.14);
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       }
     }
 
@@ -57,35 +65,69 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      line-height: 1.35;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
     }
 
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 18px 16px 24px;
+      padding: 12px 12px 20px;
     }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
     }
 
     .title-area h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
-    .title-area p {
-      margin: 2px 0 0;
-      font-size: 13px;
+    .title-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .view-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .add-toggle {
@@ -93,10 +135,10 @@
       background: var(--primary);
       color: #fff;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 7px 11px;
+      border-radius: 10px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -104,17 +146,21 @@
     .stats {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 8px;
+      border-radius: 10px;
+      padding: 6px 4px;
       text-align: center;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       transition: border-color 0.15s, background 0.15s;
     }
 
@@ -124,32 +170,32 @@
     }
 
     .stat-num {
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 800;
     }
 
     .stat-label {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-sub);
-      margin-top: 2px;
+      font-weight: 600;
     }
 
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
     .search-box {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
     }
 
@@ -159,7 +205,7 @@
 
     .tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
@@ -172,9 +218,9 @@
       background: var(--surface);
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 7px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -191,8 +237,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
 
@@ -201,35 +247,35 @@
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .form-full { grid-column: 1 / -1; }
 
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-sub);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .field input, .field select {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
     }
 
     .form-actions {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
       justify-content: flex-end;
     }
 
@@ -238,10 +284,10 @@
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 7px 12px;
+      border-radius: 9px;
       cursor: pointer;
     }
 
@@ -250,65 +296,102 @@
       background: var(--primary);
       color: #fff;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 9px 16px;
-      border-radius: 10px;
+      padding: 7px 14px;
+      border-radius: 9px;
       cursor: pointer;
     }
 
-    .list {
+    /* 2열 컴팩트 카드 그리드 (기본) */
+    .list.grid-view {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 700px) {
-      .list { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .item-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
-    .item-title-wrap {
+    @media (min-width: 640px) {
+      .list.grid-view { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 900px) {
+      .list.grid-view { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .grid-view .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
     }
 
-    .item-name {
-      font-size: 16px;
+    .grid-view .item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .food-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .food-thumb.st-냉장 { background: var(--fridge-bg); }
+    .food-thumb.st-냉동 { background: var(--freezer-bg); }
+    .food-thumb.st-실온 { background: var(--room-bg); }
+    .food-thumb.st-양념 { background: var(--sauce-bg); }
+
+    .food-thumb svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+
+    .grid-view .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grid-view .item-name {
+      font-size: 13.5px;
       font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
     }
 
-    .badges {
+    .item-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
     }
 
     .badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
       background: var(--surface-2);
       color: var(--text-sub);
+      white-space: nowrap;
     }
 
     .badge.warn { background: var(--warn-bg); color: var(--warn); }
@@ -316,45 +399,51 @@
     .badge.ok { background: var(--ok-bg); color: var(--ok); }
 
     .item-note {
-      font-size: 13px;
+      font-size: 11px;
       color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
     }
 
-    .item-bottom {
+    .grid-view .item-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 6px;
+      gap: 4px;
+      padding-top: 5px;
       border-top: 1px solid var(--border);
     }
 
     .qty-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
     }
 
     .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      padding: 0;
     }
 
     .qty-text {
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
-      min-width: 36px;
+      min-width: 24px;
       text-align: center;
+      white-space: nowrap;
     }
 
     .del-btn {
@@ -362,61 +451,106 @@
       background: var(--danger-bg);
       color: var(--danger);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 4px 7px;
+      border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 1열 슬림 리스트 뷰 (한 화면에 더 많이 보기) */
+    .list.row-view {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .row-view .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .row-view .item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-view .food-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+    }
+
+    .row-view .food-thumb svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .row-view .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-view .item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-view .item-meta {
+      margin-top: 1px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .row-view .item-note-inline {
+      font-size: 11px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-view .item-bottom {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 40px 16px;
+      padding: 36px 16px;
       color: var(--text-sub);
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-    }
-
-    .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, var(--bg) 75%, transparent);
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .prompt-link {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      max-width: 480px;
-      background: var(--text);
-      color: var(--bg);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 13px 18px;
-      border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      font-size: 13px;
     }
 
     .toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--text);
       color: var(--bg);
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
@@ -425,6 +559,7 @@
       gap: 10px;
       z-index: 100;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
     }
 
     .toast.show { display: flex; }
@@ -446,27 +581,30 @@
     <header>
       <div class="title-area">
         <h1>🧊 우리집 냉장고</h1>
-        <p id="subtitle">매일 알려주시면 여기에 정리해 둘게요</p>
+        <span class="title-count" id="subtitleCount">0종</span>
       </div>
-      <button class="add-toggle" id="toggleAddBtn">+ 직접 추가</button>
+      <div class="header-actions">
+        <button class="view-btn" id="viewToggleBtn" type="button">☰ 리스트</button>
+        <button class="add-toggle" id="toggleAddBtn" type="button">+ 추가</button>
+      </div>
     </header>
 
     <div class="stats" id="statsRow">
       <div class="stat-card active" data-storage="all">
-        <div class="stat-num" id="countAll">0</div>
-        <div class="stat-label">전체</div>
+        <span class="stat-label">전체</span>
+        <span class="stat-num" id="countAll">0</span>
       </div>
       <div class="stat-card" data-storage="냉장">
-        <div class="stat-num" id="countFridge">0</div>
-        <div class="stat-label">❄️ 냉장</div>
+        <span class="stat-label">❄️냉장</span>
+        <span class="stat-num" id="countFridge">0</span>
       </div>
       <div class="stat-card" data-storage="냉동">
-        <div class="stat-num" id="countFreezer">0</div>
-        <div class="stat-label">🧊 냉동</div>
+        <span class="stat-label">🧊냉동</span>
+        <span class="stat-num" id="countFreezer">0</span>
       </div>
       <div class="stat-card" data-storage="실온">
-        <div class="stat-num" id="countRoom">0</div>
-        <div class="stat-label">🧺 실온·양념</div>
+        <span class="stat-label">🧺실온</span>
+        <span class="stat-num" id="countRoom">0</span>
       </div>
     </div>
 
@@ -487,7 +625,7 @@
         </div>
         <div class="field">
           <label for="inQty">수량 / 단위</label>
-          <input id="inQty" type="text" placeholder="예: 1개, 2봉, 절반" value="1개" />
+          <input id="inQty" type="text" placeholder="예: 1개, 2봉" value="1개" />
         </div>
         <div class="field">
           <label for="inExpiry">유통기한 (선택)</label>
@@ -507,7 +645,7 @@
     <div class="controls">
       <input id="searchInput" class="search-box" type="search" placeholder="식자재 검색 (예: 우유, 빵, 계란...)" />
       <div class="tabs" id="filterTabs">
-        <button class="tab-btn active" data-filter="all">전체 보기</button>
+        <button class="tab-btn active" data-filter="all">전체</button>
         <button class="tab-btn" data-filter="냉장">❄️ 냉장</button>
         <button class="tab-btn" data-filter="냉동">🧊 냉동</button>
         <button class="tab-btn" data-filter="실온">🧺 실온</button>
@@ -516,10 +654,8 @@
       </div>
     </div>
 
-    <div class="list" id="itemList"></div>
+    <div class="list grid-view" id="itemList"></div>
   </div>
-
-  
 
   <div class="toast" id="toast">
     <span id="toastMsg">삭제했어요</span>
@@ -530,6 +666,7 @@
     const PREFIX = 'pantry_item:';
     const DEFAULT_ITEMS = {"pantry_item:f_egg": {"name": "계란", "storage": "냉장", "qty": "1판", "expiry": "", "note": "26.11.12부터 보관", "addedAt": "2026-12-03"}, "pantry_item:f_ham": {"name": "샌드위치햄", "storage": "냉장", "qty": "1개", "expiry": "2026-12-07", "note": "", "addedAt": "2026-12-03"}, "pantry_item:s_bbq": {"name": "바베큐소스", "storage": "양념·소스", "qty": "1병", "expiry": "2027-05-23", "note": "", "addedAt": "2026-12-03"}, "pantry_item:c_eggs": {"name": "구운란", "storage": "냉장", "qty": "1판", "expiry": "", "note": "12/2 로켓프레시 도착", "addedAt": "2026-12-02"}, "pantry_item:c_milk": {"name": "서울우유", "storage": "냉장", "qty": "1팩", "expiry": "", "note": "12/2 로켓프레시 도착", "addedAt": "2026-12-02"}, "pantry_item:s_mayo": {"name": "마요네즈", "storage": "양념·소스", "qty": "1개", "expiry": "2027-05-22", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_fish": {"name": "생선", "storage": "냉동", "qty": "1개", "expiry": "", "note": "26.6.20 포장일", "addedAt": "2026-12-03"}, "pantry_item:c_bread": {"name": "탕종 숙식빵", "storage": "실온", "qty": "1봉", "expiry": "", "note": "12/2 로켓프레시 도착", "addedAt": "2026-12-02"}, "pantry_item:f_lotus": {"name": "연근", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "소비기한 임박", "addedAt": "2026-12-03"}, "pantry_item:s_bibim": {"name": "비빔장", "storage": "양념·소스", "qty": "1개", "expiry": "2027-05-23", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_curry": {"name": "카레", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_muguk": {"name": "무국", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_pizza": {"name": "피자", "storage": "냉동", "qty": "1조각", "expiry": "", "note": "26.12.2 구입", "addedAt": "2026-12-03"}, "pantry_item:f_carrot": {"name": "당근", "storage": "냉장", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:f_cheese": {"name": "치즈", "storage": "냉장", "qty": "1개", "expiry": "2027-02-02", "note": "", "addedAt": "2026-12-03"}, "pantry_item:f_rucola": {"name": "루꼴라", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "소비기한 임박", "addedAt": "2026-12-03"}, "pantry_item:s_buchim": {"name": "부침가루", "storage": "양념·소스", "qty": "1개", "expiry": "2027-06-22", "note": "", "addedAt": "2026-12-03"}, "pantry_item:s_starch": {"name": "전분가루", "storage": "양념·소스", "qty": "1개", "expiry": "2028-10-22", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_hotdog": {"name": "핫도그", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:f_cabbage": {"name": "알배추", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "소비기한 임박", "addedAt": "2026-12-03"}, "pantry_item:f_lettuce": {"name": "상추", "storage": "냉장", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:f_ssukgat": {"name": "쑥갓", "storage": "냉장", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:f_sundubu": {"name": "순두부", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "", "addedAt": "2026-12-03"}, "pantry_item:s_bayleaf": {"name": "월계수잎", "storage": "양념·소스", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:s_ketchup": {"name": "케찹", "storage": "양념·소스", "qty": "1개", "expiry": "2028-03-14", "note": "", "addedAt": "2026-12-03"}, "pantry_item:c_cocoball": {"name": "포스트 오곡 코코볼 시리얼 570g", "storage": "실온", "qty": "1개", "expiry": "", "note": "12/3 쿠팡 배송", "addedAt": "2026-12-03"}, "pantry_item:f_cucumber": {"name": "오이", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "소비기한 임박", "addedAt": "2026-12-03"}, "pantry_item:f_shiitake": {"name": "표고버섯", "storage": "냉장", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:f_zucchini": {"name": "애호박", "storage": "냉장", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:s_soysauce": {"name": "대게 백간장", "storage": "양념·소스", "qty": "1병", "expiry": "2027-05-18", "note": "", "addedAt": "2026-12-03"}, "pantry_item:u_mx7cekck": {"name": "딸기", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "", "addedAt": "2026-12-03"}, "pantry_item:u_mx7ces4r": {"name": "귤", "storage": "냉장", "qty": "1개", "expiry": "2026-12-05", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_bugeoguk": {"name": "감자북어국", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_ciabatta": {"name": "바질치즈치아바타", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:c_tangerine": {"name": "감귤", "storage": "실온", "qty": "1박스", "expiry": "", "note": "12/2 로켓프레시 도착", "addedAt": "2026-12-02"}, "pantry_item:s_fishsauce": {"name": "멸치액젓", "storage": "양념·소스", "qty": "1병", "expiry": "2027-10-22", "note": "", "addedAt": "2026-12-03"}, "pantry_item:s_redpepper": {"name": "레드페퍼", "storage": "양념·소스", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_spaghetti": {"name": "스파게티면", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}, "pantry_item:z_greenonion": {"name": "대파", "storage": "냉동", "qty": "1개", "expiry": "", "note": "", "addedAt": "2026-12-03"}};
     const DELETED_KEY = "yunbom.pantry.deleted.v1";
+    const VIEW_KEY = "yunbom.pantry.view.v1";
 
     function getDeletedSet() {
       try { return new Set(JSON.parse(localStorage.getItem(DELETED_KEY) || "[]")); }
@@ -561,9 +698,11 @@
     let searchQuery = '';
     let lastDeleted = null;
     let toastTimer = null;
+    let viewMode = localStorage.getItem(VIEW_KEY) || 'grid';
 
     const addPanel = document.getElementById('addPanel');
     const toggleAddBtn = document.getElementById('toggleAddBtn');
+    const viewToggleBtn = document.getElementById('viewToggleBtn');
     const cancelAddBtn = document.getElementById('cancelAddBtn');
     const saveAddBtn = document.getElementById('saveAddBtn');
     const searchInput = document.getElementById('searchInput');
@@ -571,6 +710,111 @@
     const toast = document.getElementById('toast');
     const toastMsg = document.getElementById('toastMsg');
     const undoBtn = document.getElementById('undoBtn');
+
+    function getFoodSvg(name, storage) {
+      const n = (name || '').toLowerCase();
+      // 계란 / 구운란
+      if (n.includes('계란') || n.includes('달걀') || n.includes('구운란')) {
+        return `<svg viewBox="0 0 36 36"><ellipse cx="14" cy="19" rx="7" ry="9" fill="#fde68a" stroke="#d97706" stroke-width="1.6"/><ellipse cx="23" cy="17" rx="6.5" ry="8.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><circle cx="22.5" cy="14" r="1.4" fill="#fbbf24" opacity=".6"/></svg>`;
+      }
+      // 우유 / 두유
+      if (n.includes('우유') || n.includes('두유') || n.includes('요거트')) {
+        return `<svg viewBox="0 0 36 36"><path d="M12 10 L14 6 H22 L24 10 V29 A2 2 0 0 1 22 31 H14 A2 2 0 0 1 12 29 Z" fill="#ffffff" stroke="#3b82f6" stroke-width="1.6"/><rect x="12" y="15" width="12" height="8" fill="#bfdbfe"/><path d="M12 10 H24" stroke="#3b82f6" stroke-width="1.4"/><circle cx="18" cy="19" r="2.2" fill="#3b82f6"/></svg>`;
+      }
+      // 치즈
+      if (n.includes('치즈') && !n.includes('빵') && !n.includes('아바타')) {
+        return `<svg viewBox="0 0 36 36"><path d="M6 25 L19 9 L30 17 V27 H6 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="21" r="2.2" fill="#eab308"/><circle cx="23" cy="22" r="1.7" fill="#eab308"/><circle cx="20" cy="16" r="1.3" fill="#eab308"/></svg>`;
+      }
+      // 햄 / 고기
+      if (n.includes('햄') || n.includes('고기') || n.includes('삼겹') || n.includes('베이컨')) {
+        return `<svg viewBox="0 0 36 36"><rect x="7" y="12" width="22" height="14" rx="6" fill="#fda4af" stroke="#e11d48" stroke-width="1.6"/><rect x="10" y="15" width="16" height="8" rx="3.5" fill="#fecdd3"/><circle cx="14" cy="19" r="1.2" fill="#fff"/><circle cx="21" cy="18" r="1.2" fill="#fff"/></svg>`;
+      }
+      // 생선
+      if (n.includes('생선') || n.includes('고등어') || n.includes('연어') || n.includes('어묵')) {
+        return `<svg viewBox="0 0 36 36"><path d="M8 18 C12 11, 22 11, 27 18 C22 25, 12 25, 8 18 Z" fill="#93c5fd" stroke="#2563eb" stroke-width="1.6"/><path d="M26 18 L31 13 V23 Z" fill="#60a5fa" stroke="#2563eb" stroke-width="1.4" stroke-linejoin="round"/><circle cx="13" cy="17" r="1.5" fill="#1e3a8a"/><path d="M17 15 C19 17, 19 19, 17 21" stroke="#2563eb" stroke-width="1.4" fill="none"/></svg>`;
+      }
+      // 피자
+      if (n.includes('피자')) {
+        return `<svg viewBox="0 0 36 36"><path d="M18 6 L30 27 C23 30, 13 30, 6 27 Z" fill="#fde047" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 27 C13 30, 23 30, 30 27 L28.5 24 C22 26.5, 14 26.5, 7.5 24 Z" fill="#f59e0b"/><circle cx="17" cy="16" r="2.2" fill="#ef4444"/><circle cx="21" cy="21" r="2" fill="#ef4444"/><circle cx="14" cy="22" r="1.8" fill="#ef4444"/></svg>`;
+      }
+      // 핫도그
+      if (n.includes('핫도그')) {
+        return `<svg viewBox="0 0 36 36"><rect x="7" y="13" width="22" height="10" rx="5" fill="#fcd34d" stroke="#d97706" stroke-width="1.5" transform="rotate(-20 18 18)"/><rect x="6" y="15" width="24" height="6" rx="3" fill="#ef4444" transform="rotate(-20 18 18)"/><path d="M11 20 Q15 15 18 18 T25 15" stroke="#fde047" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+      }
+      // 빵 / 식빵 / 치아바타
+      if (n.includes('빵') || n.includes('치아바타') || n.includes('베이글') || n.includes('토스트')) {
+        return `<svg viewBox="0 0 36 36"><path d="M8 15 C8 9, 28 9, 28 15 C29 17, 28 19, 27 20 V28 H9 V20 C8 19, 7 17, 8 15 Z" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/><path d="M11 16 C11 12, 25 12, 25 16 V26 H11 Z" fill="#fef3c7"/></svg>`;
+      }
+      // 시리얼 / 코코볼
+      if (n.includes('시리얼') || n.includes('코코볼') || n.includes('그래놀라')) {
+        return `<svg viewBox="0 0 36 36"><path d="M7 18 H29 C29 25, 24 29, 18 29 C12 29, 7 25, 7 18 Z" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.6"/><circle cx="13" cy="15" r="2.8" fill="#78350f"/><circle cx="18" cy="13.5" r="2.8" fill="#92400e"/><circle cx="23" cy="15.5" r="2.8" fill="#78350f"/><circle cx="16" cy="16.5" r="2.3" fill="#b45309"/></svg>`;
+      }
+      // 딸기
+      if (n.includes('딸기')) {
+        return `<svg viewBox="0 0 36 36"><path d="M18 10 C11 10, 9 16, 11 22 C13 27, 16 30, 18 30 C20 30, 23 27, 25 22 C27 16, 25 10, 18 10 Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.6"/><path d="M13 10 L18 6 L23 10 L19 12 L18 10 L17 12 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/><circle cx="15" cy="17" r="1" fill="#fff"/><circle cx="21" cy="17" r="1" fill="#fff"/><circle cx="18" cy="22" r="1" fill="#fff"/></svg>`;
+      }
+      // 귤 / 감귤 / 오렌지
+      if (n.includes('귤') || n.includes('오렌지') || n.includes('한라봉')) {
+        return `<svg viewBox="0 0 36 36"><circle cx="18" cy="20" r="9.5" fill="#fb923c" stroke="#ea580c" stroke-width="1.6"/><path d="M18 10 C18 7, 22 6, 24 8 C22 10, 19 10, 18 10 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/><circle cx="15" cy="17" r="1" fill="#fed7aa"/><circle cx="20" cy="22" r="1" fill="#fed7aa"/></svg>`;
+      }
+      // 당근
+      if (n.includes('당근')) {
+        return `<svg viewBox="0 0 36 36"><path d="M12 13 C16 9, 24 14, 21 19 L10 29 C8 30, 7 29, 8 27 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 13 L24 7 M22 15 L28 11 M18 11 L19 6" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+      }
+      // 오이 / 애호박
+      if (n.includes('오이') || n.includes('애호박') || n.includes('호박')) {
+        return `<svg viewBox="0 0 36 36"><rect x="13" y="7" width="10" height="22" rx="5" fill="#4ade80" stroke="#15803d" stroke-width="1.6" transform="rotate(25 18 18)"/><circle cx="17" cy="14" r="1" fill="#15803d"/><circle cx="20" cy="19" r="1" fill="#15803d"/><circle cx="16" cy="22" r="1" fill="#15803d"/></svg>`;
+      }
+      // 배추 / 상추 / 루꼴라 / 쑥갓 / 잎채소
+      if (n.includes('배추') || n.includes('상추') || n.includes('루꼴라') || n.includes('쑥갓') || n.includes('시금치') || n.includes('깻잎')) {
+        return `<svg viewBox="0 0 36 36"><path d="M18 8 C11 8, 8 15, 10 22 C12 27, 16 29, 18 29 C20 29, 24 27, 26 22 C28 15, 25 8, 18 8 Z" fill="#86efac" stroke="#16a34a" stroke-width="1.6"/><path d="M18 29 V13 M18 22 L13 17 M18 19 L23 15" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      }
+      // 대파 / 쪽파
+      if (n.includes('대파') || n.includes('쪽파') || n.includes('부추')) {
+        return `<svg viewBox="0 0 36 36"><path d="M11 27 L21 11" stroke="#4ade80" stroke-width="5" stroke-linecap="round"/><path d="M11 27 L15 21" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/><path d="M21 11 L26 7 M21 11 L23 5" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      }
+      // 버섯 / 표고
+      if (n.includes('버섯') || n.includes('표고')) {
+        return `<svg viewBox="0 0 36 36"><path d="M8 18 C8 11, 28 11, 28 18 Z" fill="#a16207" stroke="#713f12" stroke-width="1.6" stroke-linejoin="round"/><rect x="15" y="18" width="6" height="10" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><path d="M14 14 L22 14" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+      }
+      // 연근
+      if (n.includes('연근')) {
+        return `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="10" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/><circle cx="18" cy="18" r="1.5" fill="#92400e"/><circle cx="18" cy="12.5" r="1.6" fill="#92400e"/><circle cx="18" cy="23.5" r="1.6" fill="#92400e"/><circle cx="12.5" cy="18" r="1.6" fill="#92400e"/><circle cx="23.5" cy="18" r="1.6" fill="#92400e"/></svg>`;
+      }
+      // 순두부 / 두부
+      if (n.includes('두부')) {
+        return `<svg viewBox="0 0 36 36"><rect x="8" y="12" width="20" height="15" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/><path d="M8 17 H28" stroke="#e2e8f0" stroke-width="1.4"/><circle cx="15" cy="22" r="1.2" fill="#cbd5e1"/><circle cx="21" cy="21" r="1.2" fill="#cbd5e1"/></svg>`;
+      }
+      // 국 / 카레 / 찌개
+      if (n.includes('국') || n.includes('카레') || n.includes('찌개') || n.includes('탕')) {
+        return `<svg viewBox="0 0 36 36"><path d="M7 18 H29 C29 25, 24 29, 18 29 C12 29, 7 25, 7 18 Z" fill="#fdba74" stroke="#c2410c" stroke-width="1.6"/><path d="M13 13 Q14 10 13 8 M18 12 Q19 9 18 7 M23 13 Q24 10 23 8" stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+      }
+      // 면 / 스파게티
+      if (n.includes('면') || n.includes('스파게티') || n.includes('파스타') || n.includes('라면')) {
+        return `<svg viewBox="0 0 36 36"><path d="M8 21 H28 C28 26, 23 29, 18 29 C13 29, 8 26, 8 21 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.6"/><path d="M10 18 Q14 13 18 18 T26 18" stroke="#eab308" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M12 15 Q16 11 20 15" stroke="#ef4444" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+      }
+      // 소스 / 간장 / 액젓 / 케찹 / 마요 / 비빔장
+      if (n.includes('소스') || n.includes('간장') || n.includes('액젓') || n.includes('케찹') || n.includes('마요') || n.includes('비빔장')) {
+        const body = n.includes('케찹') || n.includes('비빔') ? '#f87171' : n.includes('마요') ? '#fef9c3' : '#78350f';
+        return `<svg viewBox="0 0 36 36"><path d="M15 6 H21 L22 10 L25 14 V28 A2 2 0 0 1 23 30 H13 A2 2 0 0 1 11 28 V14 L14 10 Z" fill="${body}" stroke="#475569" stroke-width="1.5"/><rect x="13" y="17" width="10" height="7" rx="1.5" fill="#ffffff" opacity=".88"/><rect x="15" y="6" width="6" height="3.5" rx="1" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/></svg>`;
+      }
+      // 가루 / 레드페퍼 / 월계수잎
+      if (n.includes('가루') || n.includes('페퍼') || n.includes('월계수') || storage === '양념·소스') {
+        return `<svg viewBox="0 0 36 36"><rect x="11" y="11" width="14" height="18" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5"/><rect x="13" y="7" width="10" height="4" rx="1.5" fill="#94a3b8" stroke="#475569" stroke-width="1.3"/><circle cx="18" cy="20" r="3" fill="#fb923c"/></svg>`;
+      }
+      // 기본 fallback
+      if (storage === '냉동') {
+        return `<svg viewBox="0 0 36 36"><path d="M18 6 V30 M8 12 L28 24 M28 12 L8 24" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      }
+      return `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="9" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.6"/><path d="M18 9 C18 6, 22 6, 23 8" stroke="#15803d" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    }
+
+    function storageClass(storage) {
+      if (storage === '냉장') return 'st-냉장';
+      if (storage === '냉동') return 'st-냉동';
+      if (storage === '양념·소스') return 'st-양념';
+      return 'st-실온';
+    }
 
     function getAllItems() {
       const items = [];
@@ -600,17 +844,17 @@
       const target = new Date(expiry + 'T00:00:00');
       if (isNaN(target.getTime())) return null;
       const diff = Math.round((target - today) / 86400000);
-      if (diff < 0) return { text: `기한 지남 (${Math.abs(diff)}일)`, cls: 'danger', diff };
-      if (diff === 0) return { text: '오늘까지', cls: 'danger', diff };
+      if (diff < 0) return { text: `지남`, cls: 'danger', diff };
+      if (diff === 0) return { text: '오늘', cls: 'danger', diff };
       if (diff <= 3) return { text: `D-${diff}`, cls: 'warn', diff };
       return { text: `D-${diff}`, cls: 'ok', diff };
     }
 
-    function storageEmoji(storage) {
-      if (storage === '냉장') return '❄️ 냉장';
-      if (storage === '냉동') return '🧊 냉동';
-      if (storage === '양념·소스') return '🧂 양념·소스';
-      return '🧺 실온';
+    function storageShort(storage) {
+      if (storage === '냉장') return '냉장';
+      if (storage === '냉동') return '냉동';
+      if (storage === '양념·소스') return '양념';
+      return '실온';
     }
 
     function escapeHtml(str) {
@@ -677,7 +921,20 @@
       render();
     });
 
+    function syncViewMode() {
+      itemList.className = viewMode === 'row' ? 'list row-view' : 'list grid-view';
+      viewToggleBtn.textContent = viewMode === 'row' ? '⊞ 2열' : '☰ 리스트';
+    }
+
+    viewToggleBtn.addEventListener('click', () => {
+      viewMode = viewMode === 'grid' ? 'row' : 'grid';
+      localStorage.setItem(VIEW_KEY, viewMode);
+      syncViewMode();
+      render();
+    });
+
     function render() {
+      syncViewMode();
       const items = getAllItems();
       const fridgeCount = items.filter(i => i.storage === '냉장').length;
       const freezerCount = items.filter(i => i.storage === '냉동').length;
@@ -687,9 +944,7 @@
       document.getElementById('countFridge').textContent = fridgeCount;
       document.getElementById('countFreezer').textContent = freezerCount;
       document.getElementById('countRoom').textContent = roomCount;
-      document.getElementById('subtitle').textContent = items.length
-        ? `총 ${items.length}가지 식자재가 정리돼 있어요`
-        : '매일 알려주시면 여기에 정리해 둘게요';
+      document.getElementById('subtitleCount').textContent = `${items.length}종`;
 
       const filtered = items.filter(item => {
         if (currentFilter === 'soon') {
@@ -713,7 +968,7 @@
       if (filtered.length === 0) {
         itemList.innerHTML = `<div class="empty">${
           items.length === 0
-            ? '아직 등록된 식자재가 없어요.<br/>채팅으로 알려주시거나 위 버튼으로 추가해 보세요!'
+            ? '아직 등록된 식자재가 없어요.<br/>채팅으로 알려주시거나 + 추가 버튼으로 넣어 보세요!'
             : '해당하는 식자재가 없어요.'
         }</div>`;
         return;
@@ -722,25 +977,30 @@
       itemList.innerHTML = filtered.map(item => {
         const d = ddayInfo(item.expiry);
         const parsed = parseQty(item.qty);
+        const stCls = storageClass(item.storage);
+        const svg = getFoodSvg(item.name, item.storage);
+        const noteText = item.note ? escapeHtml(item.note) : '';
         return `
           <div class="item-card">
             <div class="item-top">
-              <div class="item-title-wrap">
+              <div class="food-thumb ${stCls}">${svg}</div>
+              <div class="item-info">
                 <div class="item-name">${escapeHtml(item.name)}</div>
-                <div class="badges">
-                  <span class="badge">${storageEmoji(item.storage)}</span>
-                  ${d ? `<span class="badge ${d.cls}">${escapeHtml(d.text)} (${escapeHtml(item.expiry)})</span>` : ''}
+                <div class="item-meta">
+                  <span class="badge">${storageShort(item.storage)}</span>
+                  ${d ? `<span class="badge ${d.cls}">${escapeHtml(d.text)}</span>` : ''}
+                  ${viewMode === 'row' && noteText ? `<span class="item-note-inline">${noteText}</span>` : ''}
                 </div>
+                ${viewMode === 'grid' && noteText ? `<div class="item-note">${noteText}</div>` : ''}
               </div>
             </div>
-            ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
             <div class="item-bottom">
               <div class="qty-box">
                 ${parsed ? `<button class="qty-btn" onclick="updateQty('${escapeHtml(item.key)}', -1)">-</button>` : ''}
                 <span class="qty-text">${escapeHtml(item.qty || '1개')}</span>
                 ${parsed ? `<button class="qty-btn" onclick="updateQty('${escapeHtml(item.key)}', 1)">+</button>` : ''}
               </div>
-              <button class="del-btn" onclick="removeItem('${escapeHtml(item.key)}')">다 먹음</button>
+              <button class="del-btn" onclick="removeItem('${escapeHtml(item.key)}')">✓</button>
             </div>
           </div>
         `;
