@@ -52,6 +52,7 @@ a.card:active{transform:scale(.985)}
 .jiho .emoji{background:#eaf1ff}
 .rian .emoji{background:#fff2ea}
 .pantry .emoji{background:#e9f7ee}
+.emoji img{display:block; width:100%; height:100%; object-fit:contain; padding:4px}
 .med .emoji{background:#e3faf5}
 .t{display:block; font-size:19px; font-weight:800; letter-spacing:-.01em}
 .s{display:block; font-size:12.5px; color:var(--ink-2); margin-top:3px; font-weight:600; line-height:1.35}
@@ -64,6 +65,28 @@ footer{text-align:center; margin-top:20px; font-size:12px; color:#9aa8c2; font-w
   <p class="clock" id="clock">--:--</p>
   <p class="date" id="date"></p>
   <h1>오늘 아침, 뭐부터 볼까요?</h1>
+
+  <div class="group">
+    <p class="label">우리집 생활</p>
+    <div class="cards">
+      <a class="card pantry" href="pantry/">
+        <span class="emoji"><img src="pantry/icon-tile.png" alt="냉장고" width="54" height="54"></span>
+        <span>
+          <span class="t">우리집 냉장고</span>
+          <span class="s">냉장고 · 냉동 · 실온 식자재 관리</span>
+        </span>
+        <span class="arrow">›</span>
+      </a>
+      <a class="card med" href="med/">
+        <span class="emoji">🩺</span>
+        <span>
+          <span class="t">우리집 병원·약 달력</span>
+          <span class="s">진료 · 약 · 영유아검진 기록 · 🔒 비밀번호</span>
+        </span>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+  </div>
 
   <div class="group">
     <p class="label">아이들 아침</p>
@@ -81,28 +104,6 @@ footer{text-align:center; margin-top:20px; font-size:12px; color:#9aa8c2; font-w
         <span>
           <span class="t">리안 모닝</span>
           <span class="s">08:30 어린이집 · 달력 · 옷차림</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="group">
-    <p class="label">우리집 생활</p>
-    <div class="cards">
-      <a class="card pantry" href="pantry/">
-        <span class="emoji">🥬</span>
-        <span>
-          <span class="t">우리집 냉장고</span>
-          <span class="s">냉장고 · 냉동 · 실온 식자재 관리</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-      <a class="card med" href="med/">
-        <span class="emoji">🩺</span>
-        <span>
-          <span class="t">우리집 병원·약 달력</span>
-          <span class="s">진료 · 약 · 영유아검진 기록 · 🔒 비밀번호</span>
         </span>
         <span class="arrow">›</span>
       </a>
