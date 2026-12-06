@@ -292,12 +292,12 @@
     display: block;
     font-size: 9.5px;
     font-weight: 700;
-    padding: 1px 3px;
+    padding: 1px 2px;
     border-radius: 5px;
     width: 100%;
     max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     white-space: nowrap;
     text-align: center;
     line-height: 1.25;
@@ -723,15 +723,10 @@ function getAllEvents() {
 }
 
 function shortHosp(name) {
-  return name
-    .replace('대진의료재단 ', '')
-    .replace('소아청소년과의원', '소아과')
-    .replace('이비인후과의원', '이비인후과')
-    .replace('산부인과의원', '산부인과')
-    .replace('정형외과의원', '정형외과')
-    .replace('안과의원', '안과')
-    .replace('대학교병원', '대병원')
-    .replace('의원', '');
+  const cleaned = String(name || '')
+    .replace(/^(대진의료재단|의료법인|학교법인)\s*/g, '')
+    .trim();
+  return cleaned.slice(0, 2);
 }
 
 function renderVisitCard(v) {
