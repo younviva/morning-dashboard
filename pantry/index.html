@@ -822,6 +822,110 @@
       cursor: pointer;
       padding: 0;
     }
+
+    .recipe-btn {
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    @media (prefers-color-scheme: dark) {
+      .recipe-btn { background: #3b2a0f; border-color: #b45309; color: #fcd34d; }
+    }
+    .recipe-modal-box {
+      max-width: 540px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .recipe-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .recipe-tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .recipe-tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .recipe-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+    .recipe-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .recipe-card:hover { border-color: #f59e0b; }
+    .recipe-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .recipe-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .recipe-match {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .recipe-match.full { background: #dcfce7; color: #166534; }
+    .recipe-match.part { background: #fef3c7; color: #92400e; }
+    .recipe-desc { font-size: 12px; color: var(--muted); margin: 0 0 8px; line-height: 1.4; }
+    .recipe-ings { display: flex; flex-wrap: wrap; gap: 4px; }
+    .ing-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .ing-pill.have { background: #dcfce7; color: #166534; }
+    .ing-pill.miss { background: var(--card); color: var(--muted); border: 1px dashed var(--border); }
+    @media (prefers-color-scheme: dark) {
+      .recipe-match.full, .ing-pill.have { background: #14532d; color: #bbf7d0; }
+      .recipe-match.part { background: #451a03; color: #fde68a; }
+    }
+    .recipe-steps {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      line-height: 1.55;
+      display: none;
+    }
+    .recipe-card.open .recipe-steps { display: block; }
+    .recipe-steps ol { margin: 4px 0 0; padding-left: 18px; }
+    .recipe-steps li { margin-bottom: 3px; }
+
   </style>
 </head>
 <body>
@@ -832,6 +936,7 @@
         <span class="title-count" id="subtitleCount">0종</span>
       </div>
       <div class="header-actions">
+        <button class="recipe-btn" id="recipeBtn" type="button">🍳 레시피</button>
         <button class="view-btn" id="viewToggleBtn" type="button">☰ 리스트</button>
         <button class="add-toggle" id="toggleAddBtn" type="button">+ 추가</button>
       </div>
@@ -919,6 +1024,26 @@
     </div>
 
     <div class="list grid-view" id="itemList"></div>
+  </div>
+
+
+  <div class="modal-backdrop" id="recipeModal">
+    <div class="modal-box recipe-modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div class="modal-title">
+          <h2 style="margin:0;font-size:17px;">🍳 냉장고 재료 추천 레시피</h2>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">지금 냉장고 재료로 바로 만들 수 있는 메뉴예요 (누르면 조리법)</div>
+        </div>
+        <button class="modal-close" id="rCloseBtn" type="button">✕</button>
+      </div>
+      <div class="recipe-tabs" id="recipeTabs">
+        <button class="recipe-tab active" data-rtab="all" type="button">전체</button>
+        <button class="recipe-tab" data-rtab="full" type="button">✅ 재료 다 있음</button>
+        <button class="recipe-tab" data-rtab="kids" type="button">👶 아이 반찬</button>
+        <button class="recipe-tab" data-rtab="soon" type="button">⏰ 임박 소진</button>
+      </div>
+      <div class="recipe-list" id="recipeList"></div>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="detailModal">
@@ -1511,6 +1636,278 @@
         });
         render();
       });
+    });
+
+
+    const RECIPES = [
+      {
+        title: "🥬 삼겹살 숙주볶음",
+        desc: "12/9 임박 유기농 숙주 한 봉을 맛있게 소진하는 초간단 일품요리",
+        tags: ["soon"],
+        ings: [
+          { label: "삼겹살", keys: ["삼겹살"] },
+          { label: "숙주", keys: ["숙주"] },
+          { label: "대파", keys: ["대파"] },
+          { label: "백간장", keys: ["백간장", "간장"] },
+          { label: "레드페퍼(선택)", keys: ["레드페퍼"], optional: true }
+        ],
+        steps: [
+          "삼겹살을 한입 크기로 썰어 팬에 노릇하게 굽고 기름을 살짝 덜어내요.",
+          "대파를 넣어 파기름을 낸 뒤 숙주를 한꺼번에 넣고 센 불에서 빠르게 볶아요.",
+          "대게 백간장 1.5~2큰술과 후추(어른용은 레드페퍼)로 간하고 숨이 살짝 죽으면 불을 꺼요."
+        ]
+      },
+      {
+        title: "🍲 순두부 애호박 계란국",
+        desc: "맵지 않아 지호·리안도 잘 먹는 부드러운 국물 반찬",
+        tags: ["kids"],
+        ings: [
+          { label: "순두부", keys: ["순두부"] },
+          { label: "애호박", keys: ["애호박"] },
+          { label: "당근", keys: ["당근"] },
+          { label: "계란", keys: ["계란"] },
+          { label: "대파", keys: ["대파"] },
+          { label: "백간장/액젓", keys: ["백간장", "액젓"] }
+        ],
+        steps: [
+          "애호박·당근을 잘게 썰고 대파는 송송 썰어요.",
+          "물 500ml가 끓으면 애호박·당근을 넣고 백간장 1큰술+멸치액젓 0.5큰술로 간을 맞춰요.",
+          "순두부를 숟가락으로 크게 떠 넣고, 한소끔 끓으면 푼 계란과 대파를 둘러 마무리해요."
+        ]
+      },
+      {
+        title: "🍆 가지 새송이버섯 간장볶음",
+        desc: "어글리어스 무농약 가지와 새송이버섯으로 만드는 달큰한 아이 반찬",
+        tags: ["kids"],
+        ings: [
+          { label: "가지", keys: ["가지"] },
+          { label: "새송이버섯", keys: ["새송이버섯"] },
+          { label: "대파", keys: ["대파"] },
+          { label: "백간장", keys: ["백간장", "간장"] }
+        ],
+        steps: [
+          "가지와 새송이버섯을 먹기 좋은 한입 막대 모양으로 썰어요.",
+          "기름 두른 팬에 대파를 볶다가 가지·새송이를 넣고 중불에서 숨이 죽을 때까지 볶아요.",
+          "백간장 1.5큰술, 올리고당/설탕 약간 넣고 물기 없이 볶아내면 완성!"
+        ]
+      },
+      {
+        title: "🍅 완숙토마토 계란볶음 (토달볶)",
+        desc: "어글리어스 완숙토마토로 5분 만에 만드는 부드러운 반찬·덮밥",
+        tags: ["kids"],
+        ings: [
+          { label: "완숙토마토", keys: ["토마토"] },
+          { label: "계란", keys: ["계란"] },
+          { label: "대파", keys: ["대파"] },
+          { label: "케찹(선택)", keys: ["케찹"], optional: true }
+        ],
+        steps: [
+          "계란 3개를 풀어 소금 한 꼬집 넣고 몽글몽글 스크램블해 따로 덜어둬요.",
+          "팬에 대파와 큼직하게 썬 완숙토마토를 넣고 뭉근히 볶아 즙이 나오게 해요.",
+          "케찹 1큰술(또는 소금·설탕 약간)을 섞은 뒤 덜어둔 계란을 넣고 가볍게 버무려요."
+        ]
+      },
+      {
+        title: "🥩 고추장 불고기 숙주덮밥",
+        desc: "12/13 임박 고추장 불고기와 숙주·상추를 함께 먹는 든든한 한 그릇",
+        tags: ["soon"],
+        ings: [
+          { label: "고추장 불고기", keys: ["고추장 불고기", "불고기"] },
+          { label: "숙주", keys: ["숙주"] },
+          { label: "상추/로메인", keys: ["상추", "로메인"] },
+          { label: "계란", keys: ["계란"] }
+        ],
+        steps: [
+          "한돈 고추장 불고기를 팬에 볶아 익힌 뒤 먹기 직전 숙주를 한 줌 넣고 30초만 같이 볶아요.",
+          "따뜻한 밥 위에 상추·로메인을 채 썰어 올리고 불고기 숙주볶음과 계란후라이를 얹어요."
+        ]
+      },
+      {
+        title: "🥪 햄 치즈 에그 토스트",
+        desc: "우유식빵(12/13 임박)·샌드위치햄·치즈로 만드는 아침·간식 토스트",
+        tags: ["kids", "soon"],
+        ings: [
+          { label: "우유식빵/숙식빵", keys: ["식빵"] },
+          { label: "샌드위치햄/스팸", keys: ["샌드위치햄", "스팸"] },
+          { label: "계란", keys: ["계란"] },
+          { label: "치즈", keys: ["치즈"] },
+          { label: "마요네즈·케찹", keys: ["마요네즈", "케찹"] }
+        ],
+        steps: [
+          "식빵을 마른 팬이나 버터에 앞뒤로 노릇하게 구워요.",
+          "계란후라이(또는 스크램블)와 햄을 굽고, 빵 안쪽에 마요네즈·케찹을 얇게 펴 발라요.",
+          "치즈·햄·계란을 올리고 적근대나 로메인이 있으면 한 장 곁들여 덮어요."
+        ]
+      },
+      {
+        title: "🥬 알배추 삼겹살 찜",
+        desc: "알배추·숙주·쑥갓·버섯을 한 냄비에 쪄내는 따뜻한 저녁 메뉴",
+        tags: ["kids", "soon"],
+        ings: [
+          { label: "알배추", keys: ["알배추"] },
+          { label: "삼겹살", keys: ["삼겹살"] },
+          { label: "숙주", keys: ["숙주"] },
+          { label: "표고/새송이", keys: ["표고버섯", "새송이버섯"] },
+          { label: "쑥갓", keys: ["쑥갓"] },
+          { label: "백간장", keys: ["백간장"] }
+        ],
+        steps: [
+          "냄비 바닥에 숙주와 알배추를 깔고 얇게 썬 삼겹살·버섯·쑥갓을 번갈아 얹어요.",
+          "백간장 2큰술 + 물 반 컵(육수)을 둘러 뚜껑 덮고 중약불에서 12~15분 쪄내요."
+        ]
+      },
+      {
+        title: "🍄 표고·애호박 야채전",
+        desc: "비 오는 날 딱! 냉장고 자투리 채소를 한 번에 털어 넣는 바삭한 전",
+        tags: ["kids"],
+        ings: [
+          { label: "애호박", keys: ["애호박"] },
+          { label: "당근", keys: ["당근"] },
+          { label: "표고/새송이", keys: ["표고버섯", "새송이버섯"] },
+          { label: "부침가루", keys: ["부침가루"] },
+          { label: "계란", keys: ["계란"] }
+        ],
+        steps: [
+          "애호박·당근·버섯을 얇게 채 썰고 부침가루 1컵·물 0.8컵·계란 1개로 반죽을 만들어요.",
+          "기름 넉넉히 두른 팬에 얇게 펼쳐 앞뒤로 노릇하게 부쳐요."
+        ]
+      },
+      {
+        title: "🥒 아삭 오이·연근 초무침",
+        desc: "임박한 오이와 연근을 상큼하게 곁들이는 반찬",
+        tags: ["soon"],
+        ings: [
+          { label: "오이/오이고추", keys: ["오이"] },
+          { label: "연근", keys: ["연근"] },
+          { label: "비빔장", keys: ["비빔장"] }
+        ],
+        steps: [
+          "연근은 얇게 썰어 끓는 물에 1~2분 살짝 데쳐 찬물에 식혀요.",
+          "어슷 썬 오이(오이고추)와 함께 비빔장 1.5큰술(아이용은 백간장+식초+설탕)에 버무려요."
+        ]
+      },
+      {
+        title: "🍝 완숙토마토 치즈 스파게티",
+        desc: "냉동 스파게티면과 어글리어스 완숙토마토·새송이로 뚝딱 만드는 파스타",
+        tags: ["kids"],
+        ings: [
+          { label: "스파게티면", keys: ["스파게티"] },
+          { label: "완숙토마토", keys: ["토마토"] },
+          { label: "새송이버섯", keys: ["새송이버섯"] },
+          { label: "치즈", keys: ["치즈"] },
+          { label: "월계수잎·케찹", keys: ["월계수잎", "케찹"], optional: true }
+        ],
+        steps: [
+          "팬에 잘게 썬 완숙토마토·새송이버섯을 볶다가 케찹 2큰술(월계수잎 1장)과 면수 반 컵을 넣고 졸여요.",
+          "해동한 스파게티면을 넣고 버무린 뒤 치즈 한 장 올려 녹여 내요."
+        ]
+      },
+      {
+        title: "🥗 로메인·적근대·구운란 샐러드",
+        desc: "신선한 잎채소와 구운란으로 가볍게 챙기는 한 끼",
+        tags: [],
+        ings: [
+          { label: "로메인/상추", keys: ["로메인", "상추"] },
+          { label: "적근대", keys: ["적근대"] },
+          { label: "완숙토마토", keys: ["토마토"] },
+          { label: "구운란", keys: ["구운란", "계란"] },
+          { label: "마요네즈", keys: ["마요네즈"] }
+        ],
+        steps: [
+          "로메인·적근대·토마토를 한입 크기로 씻어 물기를 빼고 접시에 담아요.",
+          "구운란을 4등분해 올리고 마요네즈·레몬즙(또는 오리엔탈 드레싱)을 곁들여요."
+        ]
+      },
+      {
+        title: "🍳 스팸 야채 볶음밥",
+        desc: "남은 채소 다지기 + 스팸 + 계란으로 아이들이 제일 좋아하는 한 그릇",
+        tags: ["kids"],
+        ings: [
+          { label: "스팸", keys: ["스팸"] },
+          { label: "당근", keys: ["당근"] },
+          { label: "애호박", keys: ["애호박"] },
+          { label: "대파", keys: ["대파"] },
+          { label: "계란", keys: ["계란"] },
+          { label: "백간장/케찹", keys: ["백간장", "케찹"] }
+        ],
+        steps: [
+          "스팸·당근·애호박·대파를 잘게 다져 기름에 달달 볶아요.",
+          "밥을 넣고 백간장 1큰술(또는 케찹 1.5큰술)로 간해 볶은 뒤 계란후라이를 얹어요."
+        ]
+      }
+    ];
+
+    let activeRecipeTab = 'all';
+    const recipeModal = document.getElementById('recipeModal');
+    function getPantryNames() {
+      const names = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(PREFIX)) continue;
+        try {
+          const obj = JSON.parse(localStorage.getItem(k) || '{}');
+          if (obj.name) names.push(obj.name.toLowerCase());
+        } catch (e) {}
+      }
+      return names;
+    }
+    function renderRecipes() {
+      const pantryNames = getPantryNames();
+      const listEl = document.getElementById('recipeList');
+      const enriched = RECIPES.map(r => {
+        const ings = r.ings.map(ing => {
+          const has = ing.keys.some(kw => pantryNames.some(pn => pn.includes(kw.toLowerCase())));
+          return { ...ing, has };
+        });
+        const req = ings.filter(x => !x.optional);
+        const haveCount = req.filter(x => x.has).length;
+        const full = haveCount === req.length;
+        return { ...r, ings, haveCount, reqCount: req.length, full };
+      }).sort((a, b) => (b.full - a.full) || (b.haveCount / b.reqCount - a.haveCount / a.reqCount));
+
+      const filtered = enriched.filter(r => {
+        if (activeRecipeTab === 'full') return r.full;
+        if (activeRecipeTab === 'kids') return r.tags.includes('kids');
+        if (activeRecipeTab === 'soon') return r.tags.includes('soon');
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px;">해당하는 레시피가 없어요.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map((r, idx) => `
+        <div class="recipe-card" data-ridx="${idx}">
+          <div class="recipe-top">
+            <h3 class="recipe-title">${r.title}</h3>
+            <span class="recipe-match ${r.full ? 'full' : 'part'}">${r.full ? '바로 가능!' : `${r.haveCount}/${r.reqCount}개 보유`}</span>
+          </div>
+          <p class="recipe-desc">${r.desc}</p>
+          <div class="recipe-ings">
+            ${r.ings.map(i => `<span class="ing-pill ${i.has ? 'have' : 'miss'}">${i.has ? '✓ ' : ''}${i.label}</span>`).join('')}
+          </div>
+          <div class="recipe-steps">
+            <strong>만드는 법</strong>
+            <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+          </div>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.recipe-card').forEach(el => {
+        el.addEventListener('click', () => el.classList.toggle('open'));
+      });
+    }
+    document.getElementById('recipeBtn').addEventListener('click', () => {
+      renderRecipes();
+      recipeModal.classList.add('open');
+    });
+    document.getElementById('rCloseBtn').addEventListener('click', () => recipeModal.classList.remove('open'));
+    recipeModal.addEventListener('click', () => recipeModal.classList.remove('open'));
+    document.getElementById('recipeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.recipe-tab');
+      if (!btn) return;
+      activeRecipeTab = btn.dataset.rtab;
+      document.querySelectorAll('.recipe-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderRecipes();
     });
 
     render();
