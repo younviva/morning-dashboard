@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>우리집 가계부</title>
+<style>
+  :root {
+    --bg: #F6F3EC;
+    --surface: #FFFDF8;
+    --surface-2: #EFEAE0;
+    --ink: #1E2328;
+    --ink-2: #5A626A;
+    --ink-3: #8C939B;
+    --line: #E3DDD0;
+    --green: #1B7A58;
+    --green-soft: #E4F3EC;
+    --red: #D34E34;
+    --red-soft: #FCECE8;
+    --amber: #C67D19;
+    --blue: #1D5BD6;
+    --shadow: 0 2px 10px rgba(30, 35, 40, 0.05);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171A;
+      --surface: #1E2126;
+      --surface-2: #272B32;
+      --ink: #F2F4F7;
+      --ink-2: #B0B7C0;
+      --ink-3: #78808A;
+      --line: #2F343D;
+      --green: #44B88C;
+      --green-soft: rgba(68, 184, 140, 0.16);
+      --red: #F07158;
+      --red-soft: rgba(240, 113, 88, 0.16);
+      --amber: #E5A03D;
+      --blue: #5A8FFF;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+  }
+  .num { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  /* Header & Month Nav */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand-title {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 21px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .month-nav {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 8px; box-shadow: var(--shadow);
+  }
+  .month-btn {
+    border: 0; background: transparent; color: var(--ink-2);
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    font-size: 16px; display: grid; place-items: center;
+  }
+  .month-btn:active { background: var(--surface-2); }
+  .month-label { font-size: 14px; font-weight: 700; min-width: 82px; text-align: center; }
+
+  /* Summary Card */
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  .sum-box {
+    background: var(--surface-2); border-radius: 12px; padding: 10px 10px;
+    min-width: 0;
+  }
+  .sum-label { font-size: 11px; color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
+  .sum-val { font-size: 15px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum-val.exp { color: var(--red); }
+  .sum-val.inc { color: var(--green); }
+
+  /* Notice Banner */
+  .sync-banner {
+    margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--surface-2); border: 1px dashed var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .sync-link {
+    flex-shrink: 0; text-decoration: none; font-weight: 700; font-size: 12px;
+    color: var(--green); background: var(--green-soft);
+    padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+  }
+
+  /* Layout for wide screens */
+  .main-grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .main-grid { grid-template-columns: 1.25fr 0.95fr; align-items: start; }
+  }
+
+  /* Tabs & Filters */
+  .seg {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--surface-2); border-radius: 12px; padding: 3px;
+    margin-bottom: 10px;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--ink-2);
+    padding: 8px 6px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .seg button.active {
+    background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+  }
+
+  .chip-row {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-2); border-radius: 999px; padding: 6px 11px;
+    font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--ink); color: var(--bg); border-color: var(--ink);
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 800; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-sub { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+
+  /* Search */
+  .search-box {
+    width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); border-radius: 10px; padding: 9px 12px;
+    font-size: 13px; margin-bottom: 10px; outline: none;
+  }
+
+  /* Transaction List */
+  .day-group { margin-bottom: 14px; }
+  .day-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--ink-2); font-weight: 700;
+    padding: 4px 2px 6px; border-bottom: 1px solid var(--line); margin-bottom: 6px;
+  }
+  .tx-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 4px; border-bottom: 1px dashed var(--line); cursor: pointer;
+  }
+  .tx-item:last-child { border-bottom: 0; }
+  .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .tx-ico {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--surface-2);
+    display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+  }
+  .tx-info { min-width: 0; flex: 1; }
+  .tx-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .pay-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
+  .pay-hyundai { background: #22262B; color: #FFF; }
+  .pay-samsung { background: #1A56DB; color: #FFF; }
+  .pay-bc { background: #D9383A; color: #FFF; }
+  .pay-shinhan { background: #0046FF; color: #FFF; }
+  .pay-hddept { background: #1F5C4A; color: #FFF; }
+  .pay-lotte { background: #C8102E; color: #FFF; }
+  .pay-kakao { background: #FEE500; color: #191919; }
+  .pay-hana { background: #008485; color: #FFF; }
+  .pay-ibk { background: #0E4A84; color: #FFF; }
+  .pay-cash { background: var(--green-soft); color: var(--green); }
+  .pay-etc { background: var(--surface-2); color: var(--ink-2); }
+  .tx-amt { font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+  .tx-amt.exp { color: var(--ink); }
+  .tx-amt.inc { color: var(--green); }
+
+  .empty-state {
+    text-align: center; padding: 28px 12px; color: var(--ink-3); font-size: 13px;
+  }
+  .empty-emoji { font-size: 28px; margin-bottom: 6px; }
+
+  /* Category Bars */
+  .cat-row { margin-bottom: 10px; }
+  .cat-row:last-child { margin-bottom: 0; }
+  .cat-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .cat-name { font-weight: 600; }
+  .cat-bar-bg { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 999px; background: var(--red); transition: width 0.25s; }
+
+  /* Calendar */
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  }
+  .cal-wd { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-3); padding: 4px 0; }
+  .cal-cell {
+    min-width: 0; min-height: 54px; border-radius: 10px; padding: 5px 3px;
+    background: var(--surface-2); border: 1px solid transparent;
+    display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    overflow: hidden;
+  }
+  .cal-cell.empty { background: transparent; cursor: default; }
+  .cal-cell.today { border-color: var(--green); }
+  .cal-cell.selected { border-color: var(--ink); background: var(--surface); }
+  .cal-day { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+  .cal-exp {
+    font-size: 9.5px; font-weight: 700; color: var(--red);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-inc {
+    font-size: 9.5px; font-weight: 700; color: var(--green);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Fixed Bills */
+  .fixed-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 4px; border-bottom: 1px dashed var(--line);
+  }
+  .fixed-item:last-child { border-bottom: 0; }
+  .fixed-check {
+    width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-3);
+    background: transparent; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    color: #fff; font-size: 13px; font-weight: 800;
+  }
+  .fixed-check.done { background: var(--green); border-color: var(--green); }
+
+  /* Floating Add Button */
+  .fab-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 72%, rgba(0,0,0,0));
+    display: flex; justify-content: center; gap: 8px; pointer-events: none;
+  }
+  .fab-btn {
+    pointer-events: auto; border: 0; border-radius: 999px;
+    padding: 12px 20px; font-size: 14px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .fab-primary { background: var(--ink); color: var(--bg); }
+  .fab-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); text-decoration: none; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+    display: none; align-items: flex-end; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 520px; background: var(--surface);
+    border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    max-height: 90vh; overflow-y: auto;
+  }
+  @media (min-width: 600px) {
+    .modal-backdrop { align-items: center; }
+    .modal-sheet { border-radius: 20px; }
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-title { font-size: 17px; font-weight: 800; }
+  .close-x { border: 0; background: var(--surface-2); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .form-row { margin-bottom: 11px; }
+  .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 5px; }
+  .form-input, .form-select {
+    width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+  }
+  .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .type-btn {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+    border-radius: 10px; padding: 9px; font-weight: 700; cursor: pointer;
+  }
+  .type-btn.active-exp { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+  .type-btn.active-inc { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-save {
+    flex: 1; border: 0; background: var(--ink); color: var(--bg);
+    border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .btn-del {
+    border: 1px solid var(--red); background: var(--red-soft); color: var(--red);
+    border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  .lock-screen {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .lock-box {
+    width: 100%; max-width: 340px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 22px; padding: 24px 20px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .lock-ico { font-size: 34px; margin-bottom: 8px; }
+  .lock-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .lock-desc { font-size: 12.5px; color: var(--ink-2); margin-bottom: 16px; }
+  .lock-input {
+    width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); border-radius: 12px; padding: 12px; font-size: 18px;
+    text-align: center; letter-spacing: 6px; outline: none; margin-bottom: 10px;
+  }
+  .lock-remember {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 12.5px; color: var(--ink-2); margin-bottom: 14px; cursor: pointer;
+  }
+  .lock-err { font-size: 12px; color: var(--red); min-height: 18px; margin-bottom: 8px; }
+
+</style>
+</head>
+<body>
+
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-ico">📒</div>
+    <div class="lock-title">우리집 가계부</div>
+    <div class="lock-desc">가족 지출 내역 보호를 위해 비밀번호를 입력해 주세요.</div>
+    <input class="lock-input num" id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" />
+    <label class="lock-remember">
+      <input type="checkbox" id="rememberPin" checked />
+      이 기기에서 기억하기
+    </label>
+    <div class="lock-err" id="lockErr"></div>
+    <button class="btn-save" id="unlockBtn" style="width:100%;">열기</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-title">📒 우리집 가계부</div>
+    </div>
+    <div class="month-nav">
+      <button class="month-btn" id="prevMonth" aria-label="이전 달">‹</button>
+      <div class="month-label" id="monthLabel">2026년 12월</div>
+      <button class="month-btn" id="nextMonth" aria-label="다음 달">›</button>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-grid">
+      <div class="sum-box">
+        <div class="sum-label">이번 달 지출</div>
+        <div class="sum-val exp num" id="sumExp">0원</div>
+      </div>
+      <div class="sum-box">
+        <div class="sum-label">이번 달 수입</div>
+        <div class="sum-val inc num" id="sumInc">0원</div>
+      </div>
+      <div class="sum-box">
+        <div class="sum-label">남은 금액</div>
+        <div class="sum-val num" id="sumBal">0원</div>
+      </div>
+    </div>
+    <div class="sync-banner">
+      <span>💳 쓰시는 카드·계좌 내역이나 영수증을 톡으로 주시면 바로 정리해 드려요.</span>
+      <a class="sync-link" href="../" style="text-decoration:none;">🏠 대시보드</a>
+    </div>
+  </div>
+
+  <div class="chip-row" id="payChips"></div>
+
+  <div class="main-grid">
+    <div>
+      <div class="seg">
+        <button class="active" data-tab="list">내역</button>
+        <button data-tab="cal">달력</button>
+        <button data-tab="fixed">고정비</button>
+      </div>
+
+      <div class="card" id="tabList">
+        <input class="search-box" id="searchInput" type="search" placeholder="가맹점, 메모, 카테고리로 검색..." />
+        <div id="txListContainer"></div>
+      </div>
+
+      <div class="card" id="tabCal" style="display:none;">
+        <div class="cal-grid" style="margin-bottom:4px;">
+          <div class="cal-wd">일</div><div class="cal-wd">월</div><div class="cal-wd">화</div>
+          <div class="cal-wd">수</div><div class="cal-wd">목</div><div class="cal-wd">금</div><div class="cal-wd">토</div>
+        </div>
+        <div class="cal-grid" id="calDays"></div>
+        <div id="calDayDetail" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" id="tabFixed" style="display:none;">
+        <div class="card-title">
+          <span>매달 나가는 고정비</span>
+          <span class="card-sub" id="fixedTotalLabel">합계 0원</span>
+        </div>
+        <div id="fixedList"></div>
+        <button class="chip" id="addFixedBtn" style="margin-top:10px; width:100%; text-align:center;">+ 고정비 항목 추가</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>카테고리별 지출</span>
+        <span class="card-sub" id="catCountLabel">0건</span>
+      </div>
+      <div id="catBars"></div>
+    </div>
+  </div>
+</div>
+
+<div class="fab-bar">
+  <button class="fab-btn fab-primary" id="openAddBtn">+ 내역 직접 추가</button>
+</div>
+
+<!-- Add / Edit Transaction Modal -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" id="txModalTitle">내역 추가</div>
+      <button class="close-x" id="closeTxModal">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="type-toggle">
+        <button type="button" class="type-btn active-exp" id="btnTypeExp">지출</button>
+        <button type="button" class="type-btn" id="btnTypeInc">수입</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">날짜</label>
+      <input class="form-input" type="date" id="txDate" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">금액 (원)</label>
+      <input class="form-input num" type="number" inputmode="numeric" id="txAmount" placeholder="예: 15000" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">사용처 / 내용</label>
+      <input class="form-input" type="text" id="txTitle" placeholder="예: 배민 B마트 장보기" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">카테고리</label>
+      <select class="form-select" id="txCat"></select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">결제수단</label>
+      <select class="form-select" id="txPay">
+        <optgroup label="신용카드">
+          <option value="현대카드">현대카드</option>
+          <option value="삼성카드">삼성카드</option>
+          <option value="기업BC">기업BC</option>
+          <option value="신한카드">신한카드</option>
+          <option value="현대백화점카드">현대백화점카드</option>
+          <option value="롯데카드">롯데카드</option>
+        </optgroup>
+        <optgroup label="체크카드">
+          <option value="카카오체크카드">카카오체크카드</option>
+          <option value="하나셀러카드">하나셀러카드</option>
+        </optgroup>
+        <optgroup label="은행 · 현금">
+          <option value="카카오뱅크">카카오뱅크</option>
+          <option value="신한은행">신한은행</option>
+          <option value="기업은행">기업은행</option>
+          <option value="카카오페이">카카오페이</option>
+          <option value="현금">현금</option>
+        </optgroup>
+        <optgroup label="기타">
+          <option value="포인트결제">포인트결제</option>
+          <option value="바우처/지원금">바우처/지원금</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">메모 (선택)</label>
+      <input class="form-input" type="text" id="txMemo" placeholder="할부, 비고 등" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-del" id="deleteTxBtn" style="display:none;">삭제</button>
+      <button type="button" class="btn-save" id="saveTxBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Fixed Modal -->
+<div class="modal-backdrop" id="fixedModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">고정비 추가</div>
+      <button class="close-x" id="closeFixedModal">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">항목명</label>
+      <input class="form-input" type="text" id="fxTitle" placeholder="예: 아파트 관리비, 지호 방과후" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">매달 금액 (원)</label>
+      <input class="form-input num" type="number" inputmode="numeric" id="fxAmount" placeholder="예: 150000" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">결제일 (매월 N일)</label>
+      <input class="form-input num" type="number" min="1" max="31" id="fxDay" placeholder="예: 25" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">결제수단</label>
+      <select class="form-select" id="fxPay">
+        <optgroup label="신용카드">
+          <option value="현대카드">현대카드</option>
+          <option value="삼성카드">삼성카드</option>
+          <option value="기업BC">기업BC</option>
+          <option value="신한카드">신한카드</option>
+          <option value="현대백화점카드">현대백화점카드</option>
+          <option value="롯데카드">롯데카드</option>
+        </optgroup>
+        <optgroup label="체크카드">
+          <option value="카카오체크카드">카카오체크카드</option>
+          <option value="하나셀러카드">하나셀러카드</option>
+        </optgroup>
+        <optgroup label="은행 · 현금">
+          <option value="카카오뱅크">카카오뱅크</option>
+          <option value="신한은행">신한은행</option>
+          <option value="기업은행">기업은행</option>
+          <option value="카카오페이">카카오페이</option>
+          <option value="현금">현금</option>
+        </optgroup>
+        <optgroup label="기타">
+          <option value="포인트결제">포인트결제</option>
+          <option value="바우처/지원금">바우처/지원금</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-save" id="saveFixedBtn">고정비 저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const CATS_EXP = [
+    { name: '식비·장보기', ico: '🛒' },
+    { name: '육아·교육', ico: '🎒' },
+    { name: '병원·약국', ico: '🩺' },
+    { name: '생활·쇼핑', ico: '🛍️' },
+    { name: '카페·간식', ico: '☕' },
+    { name: '교통·차량', ico: '🚗' },
+    { name: '고정비·공과금', ico: '🏠' },
+    { name: '기타', ico: '📌' }
+  ];
+  const CATS_INC = [
+    { name: '급여·정산', ico: '💰' },
+    { name: '용돈·지원금', ico: '🎁' },
+    { name: '환급·기타수입', ico: '✨' }
+  ];
+  const PAYS = [
+    '전체',
+    '현대카드', '삼성카드', '기업BC', '신한카드', '현대백화점카드', '롯데카드',
+    '카카오체크카드', '하나셀러카드',
+    '카카오뱅크', '신한은행', '기업은행', '카카오페이', '현금',
+    '포인트결제', '바우처/지원금'
+  ];
+  const PAY_CLS = {
+    '현대카드': 'pay-hyundai',
+    '삼성카드': 'pay-samsung',
+    '기업BC': 'pay-bc',
+    '신한카드': 'pay-shinhan',
+    '현대백화점카드': 'pay-hddept',
+    '롯데카드': 'pay-lotte',
+    '카카오체크카드': 'pay-kakao',
+    '하나셀러카드': 'pay-hana',
+    '카카오뱅크': 'pay-kakao',
+    '신한은행': 'pay-shinhan',
+    '기업은행': 'pay-ibk',
+    '카카오페이': 'pay-kakao',
+    '현금': 'pay-cash',
+    '포인트결제': 'pay-etc',
+    '바우처/지원금': 'pay-etc'
+  };
+
+  const today = new Date();
+  let curYear = today.getFullYear();
+  let curMonth = today.getMonth() + 1;
+  let activePay = '전체';
+  let activeTab = 'list';
+  let selectedCalDate = '';
+  let editingId = null;
+  let formType = 'exp';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function ymKey(y, m) { return `${y}-${pad(m)}`; }
+  function fmtWon(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function getCatIco(cat) {
+    const f = [...CATS_EXP, ...CATS_INC].find(c => c.name === cat);
+    return f ? f.ico : '📌';
+  }
+
+  function loadAllTx() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('tx_')) {
+        try {
+          const v = JSON.parse(localStorage.getItem(k));
+          if (v && v.id && v.date) list.push(v);
+        } catch {}
+      }
+    }
+    return list.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  function loadAllFixed() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('fx_')) {
+        try {
+          const v = JSON.parse(localStorage.getItem(k));
+          if (v && v.id) list.push(v);
+        } catch {}
+      }
+    }
+    return list.sort((a, b) => (a.day || 31) - (b.day || 31));
+  }
+
+  function isFixedPaid(fxId, ym) {
+    return localStorage.getItem(`fxpaid_${ym}_${fxId}`) === '1';
+  }
+
+  function renderChips() {
+    const el = document.getElementById('payChips');
+    el.innerHTML = PAYS.map(p =>
+      `<button class="chip ${activePay === p ? 'active' : ''}" data-pay="${p}">${p}</button>`
+    ).join('');
+    el.querySelectorAll('.chip').forEach(b => {
+      b.onclick = () => { activePay = b.dataset.pay; renderAll(); };
+    });
+  }
+
+  function renderAll() {
+    const ym = ymKey(curYear, curMonth);
+    document.getElementById('monthLabel').textContent = `${curYear}년 ${curMonth}월`;
+    renderChips();
+
+    const allTx = loadAllTx().filter(t => t.date.startsWith(ym));
+    const filtered = allTx.filter(t => activePay === '전체' || t.pay === activePay);
+
+    let exp = 0, inc = 0;
+    filtered.forEach(t => {
+      if (t.type === 'inc') inc += Number(t.amount || 0);
+      else exp += Number(t.amount || 0);
+    });
+    document.getElementById('sumExp').textContent = fmtWon(exp);
+    document.getElementById('sumInc').textContent = fmtWon(inc);
+    const bal = inc - exp;
+    const balEl = document.getElementById('sumBal');
+    balEl.textContent = (bal >= 0 ? '' : '-') + fmtWon(Math.abs(bal));
+
+    renderList(filtered);
+    renderCal(filtered, ym);
+    renderCategories(filtered);
+    renderFixed(ym);
+  }
+
+  function renderList(items) {
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const shown = q ? items.filter(t =>
+      (t.title || '').toLowerCase().includes(q) ||
+      (t.cat || '').toLowerCase().includes(q) ||
+      (t.memo || '').toLowerCase().includes(q) ||
+      (t.pay || '').toLowerCase().includes(q)
+    ) : items;
+
+    const container = document.getElementById('txListContainer');
+    if (!shown.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-emoji">🧾</div>아직 기록된 내역이 없어요.<br>카드사 연동이 끝나거나 아래에서 직접 추가하면 여기에 모입니다.</div>`;
+      return;
+    }
+
+    const groups = {};
+    shown.forEach(t => {
+      (groups[t.date] = groups[t.date] || []).push(t);
+    });
+
+    const wds = ['일', '월', '화', '수', '목', '금', '토'];
+    container.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(d => {
+      const dt = new Date(d + 'T00:00:00');
+      const wd = wds[dt.getDay()];
+      const dayExp = groups[d].filter(x => x.type !== 'inc').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const rows = groups[d].map(t => `
+        <div class="tx-item" data-id="${t.id}">
+          <div class="tx-left">
+            <div class="tx-ico">${getCatIco(t.cat)}</div>
+            <div class="tx-info">
+              <div class="tx-name">${esc(t.title || t.cat)}</div>
+              <div class="tx-meta">
+                <span class="pay-badge ${PAY_CLS[t.pay] || 'pay-cash'}">${esc(t.pay)}</span>
+                <span>${esc(t.cat)}</span>
+                ${t.memo ? `<span>· ${esc(t.memo)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="tx-amt num ${t.type === 'inc' ? 'inc' : 'exp'}">${t.type === 'inc' ? '+' : '-'}${Number(t.amount || 0).toLocaleString('ko-KR')}원</div>
+        </div>
+      `).join('');
+      return `
+        <div class="day-group">
+          <div class="day-head">
+            <span>${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일 (${wd})</span>
+            <span class="num">${dayExp ? '-' + fmtWon(dayExp) : ''}</span>
+          </div>
+          ${rows}
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.tx-item').forEach(el => {
+      el.onclick = () => openEditModal(el.dataset.id);
+    });
+  }
+
+  function renderCal(items, ym) {
+    const first = new Date(curYear, curMonth - 1, 1);
+    const startWd = first.getDay();
+    const lastDay = new Date(curYear, curMonth, 0).getDate();
+    const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+
+    const byDay = {};
+    items.forEach(t => {
+      const b = byDay[t.date] || { exp: 0, inc: 0, items: [] };
+      if (t.type === 'inc') b.inc += Number(t.amount || 0);
+      else b.exp += Number(t.amount || 0);
+      b.items.push(t);
+      byDay[t.date] = b;
+    });
+
+    let html = '';
+    for (let i = 0; i < startWd; i++) html += `<div class="cal-cell empty"></div>`;
+    for (let d = 1; d <= lastDay; d++) {
+      const ds = `${ym}-${pad(d)}`;
+      const info = byDay[ds];
+      const cls = ['cal-cell'];
+      if (ds === todayStr) cls.push('today');
+      if (ds === selectedCalDate) cls.push('selected');
+      html += `
+        <div class="${cls.join(' ')}" data-date="${ds}">
+          <div class="cal-day">${d}</div>
+          <div>
+            ${info && info.inc ? `<div class="cal-inc num">+${shortWon(info.inc)}</div>` : ''}
+            ${info && info.exp ? `<div class="cal-exp num">-${shortWon(info.exp)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    const grid = document.getElementById('calDays');
+    grid.innerHTML = html;
+    grid.querySelectorAll('.cal-cell[data-date]').forEach(c => {
+      c.onclick = () => {
+        selectedCalDate = c.dataset.date;
+        renderCal(items, ym);
+        renderCalDetail(byDay[selectedCalDate], selectedCalDate);
+      };
+    });
+    if (selectedCalDate && selectedCalDate.startsWith(ym)) {
+      renderCalDetail(byDay[selectedCalDate], selectedCalDate);
+    } else {
+      document.getElementById('calDayDetail').innerHTML = '';
+    }
+  }
+
+  function shortWon(n) {
+    if (n >= 10000) return (Math.round(n / 1000) / 10).toFixed(n % 10000 === 0 ? 0 : 1) + '만';
+    return Math.round(n / 1000) + '천';
+  }
+
+  function renderCalDetail(info, ds) {
+    const el = document.getElementById('calDayDetail');
+    if (!info || !info.items.length) {
+      el.innerHTML = `<div class="day-head"><span>${ds}</span><span>내역 없음</span></div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="day-head"><span>${ds} 상세</span><span class="num">${info.items.length}건</span></div>
+      ${info.items.map(t => `
+        <div class="tx-item" data-id="${t.id}">
+          <div class="tx-left">
+            <div class="tx-ico">${getCatIco(t.cat)}</div>
+            <div class="tx-info">
+              <div class="tx-name">${esc(t.title || t.cat)}</div>
+              <div class="tx-meta"><span class="pay-badge ${PAY_CLS[t.pay] || 'pay-cash'}">${esc(t.pay)}</span><span>${esc(t.cat)}</span></div>
+            </div>
+          </div>
+          <div class="tx-amt num ${t.type === 'inc' ? 'inc' : 'exp'}">${t.type === 'inc' ? '+' : '-'}${Number(t.amount || 0).toLocaleString('ko-KR')}원</div>
+        </div>
+      `).join('')}
+    `;
+    el.querySelectorAll('.tx-item').forEach(item => {
+      item.onclick = () => openEditModal(item.dataset.id);
+    });
+  }
+
+  function renderCategories(items) {
+    const expItems = items.filter(t => t.type !== 'inc');
+    document.getElementById('catCountLabel').textContent = `${expItems.length}건`;
+    const total = expItems.reduce((s, t) => s + Number(t.amount || 0), 0);
+    const el = document.getElementById('catBars');
+    if (!total) {
+      el.innerHTML = `<div class="empty-state" style="padding:18px 0;">이번 달 지출 내역이 쌓이면 카테고리별 비율이 보여요.</div>`;
+      return;
+    }
+    const sums = {};
+    expItems.forEach(t => { sums[t.cat] = (sums[t.cat] || 0) + Number(t.amount || 0); });
+    const sorted = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+    el.innerHTML = sorted.map(([cat, amt]) => {
+      const pct = Math.round((amt / total) * 100);
+      return `
+        <div class="cat-row">
+          <div class="cat-top">
+            <span class="cat-name">${getCatIco(cat)} ${esc(cat)}</span>
+            <span class="num"><strong>${fmtWon(amt)}</strong> (${pct}%)</span>
+          </div>
+          <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderFixed(ym) {
+    const list = loadAllFixed();
+    const total = list.reduce((s, f) => s + Number(f.amount || 0), 0);
+    document.getElementById('fixedTotalLabel').textContent = `합계 ${fmtWon(total)}`;
+    const el = document.getElementById('fixedList');
+    if (!list.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:18px 0;">관리비, 학원비, 보험료처럼 매달 나가는 고정비를 등록해 두고 체크해 보세요.</div>`;
+      return;
+    }
+    el.innerHTML = list.map(f => {
+      const done = isFixedPaid(f.id, ym);
+      return `
+        <div class="fixed-item">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+            <button class="fixed-check ${done ? 'done' : ''}" data-fx="${f.id}">${done ? '✓' : ''}</button>
+            <div style="min-width:0;">
+              <div class="tx-name" style="${done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${esc(f.title)}</div>
+              <div class="tx-meta"><span>매월 ${f.day || '-'}일</span><span class="pay-badge ${PAY_CLS[f.pay] || 'pay-cash'}">${esc(f.pay)}</span></div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="tx-amt num">${fmtWon(f.amount)}</div>
+            <button class="chip" data-del-fx="${f.id}" style="padding:3px 7px; font-size:11px;">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    el.querySelectorAll('.fixed-check').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.fx;
+        const k = `fxpaid_${ym}_${id}`;
+        if (localStorage.getItem(k) === '1') localStorage.removeItem(k);
+        else localStorage.setItem(k, '1');
+        renderFixed(ym);
+      };
+    });
+    el.querySelectorAll('[data-del-fx]').forEach(btn => {
+      btn.onclick = () => {
+        localStorage.removeItem(`fx_${btn.dataset.delFx}`);
+        renderFixed(ym);
+      };
+    });
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function setFormType(t) {
+    formType = t;
+    document.getElementById('btnTypeExp').className = 'type-btn' + (t === 'exp' ? ' active-exp' : '');
+    document.getElementById('btnTypeInc').className = 'type-btn' + (t === 'inc' ? ' active-inc' : '');
+    const opts = t === 'inc' ? CATS_INC : CATS_EXP;
+    document.getElementById('txCat').innerHTML = opts.map(c => `<option value="${c.name}">${c.ico} ${c.name}</option>`).join('');
+  }
+
+  function openAddModal() {
+    editingId = null;
+    document.getElementById('txModalTitle').textContent = '내역 추가';
+    document.getElementById('deleteTxBtn').style.display = 'none';
+    setFormType('exp');
+    document.getElementById('txDate').value = `${curYear}-${pad(curMonth)}-${pad(Math.min(today.getDate(), 28))}`;
+    if (curYear === today.getFullYear() && curMonth === today.getMonth() + 1) {
+      document.getElementById('txDate').value = `${curYear}-${pad(curMonth)}-${pad(today.getDate())}`;
+    }
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txTitle').value = '';
+    document.getElementById('txMemo').value = '';
+    document.getElementById('txPay').value = activePay === '전체' ? '현대카드' : activePay;
+    document.getElementById('txModal').classList.add('open');
+  }
+
+  function openEditModal(id) {
+    const raw = localStorage.getItem(`tx_${id}`);
+    if (!raw) return;
+    const tx = JSON.parse(raw);
+    editingId = id;
+    document.getElementById('txModalTitle').textContent = '내역 수정';
+    document.getElementById('deleteTxBtn').style.display = 'inline-block';
+    setFormType(tx.type === 'inc' ? 'inc' : 'exp');
+    document.getElementById('txDate').value = tx.date;
+    document.getElementById('txAmount').value = tx.amount;
+    document.getElementById('txTitle').value = tx.title || '';
+    document.getElementById('txCat').value = tx.cat;
+    document.getElementById('txPay').value = tx.pay;
+    document.getElementById('txMemo').value = tx.memo || '';
+    document.getElementById('txModal').classList.add('open');
+  }
+
+  document.getElementById('btnTypeExp').onclick = () => setFormType('exp');
+  document.getElementById('btnTypeInc').onclick = () => setFormType('inc');
+  document.getElementById('openAddBtn').onclick = openAddModal;
+  document.getElementById('closeTxModal').onclick = () => document.getElementById('txModal').classList.remove('open');
+
+  document.getElementById('saveTxBtn').onclick = () => {
+    const date = document.getElementById('txDate').value;
+    const amount = Number(document.getElementById('txAmount').value || 0);
+    const title = document.getElementById('txTitle').value.trim();
+    const cat = document.getElementById('txCat').value;
+    const pay = document.getElementById('txPay').value;
+    const memo = document.getElementById('txMemo').value.trim();
+    if (!date || amount <= 0) return;
+
+    const id = editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const obj = { id, type: formType, date, amount, title: title || cat, cat, pay, memo, createdAt: Date.now() };
+    localStorage.setItem(`tx_${id}`, JSON.stringify(obj));
+    document.getElementById('txModal').classList.remove('open');
+    renderAll();
+  };
+
+  document.getElementById('deleteTxBtn').onclick = () => {
+    if (editingId) { localStorage.removeItem(`tx_${editingId}`); localStorage.setItem(`del_tx_${editingId}`, '1'); }
+    document.getElementById('txModal').classList.remove('open');
+    renderAll();
+  };
+
+  document.getElementById('addFixedBtn').onclick = () => {
+    document.getElementById('fxTitle').value = '';
+    document.getElementById('fxAmount').value = '';
+    document.getElementById('fxDay').value = '25';
+    document.getElementById('fixedModal').classList.add('open');
+  };
+  document.getElementById('closeFixedModal').onclick = () => document.getElementById('fixedModal').classList.remove('open');
+  document.getElementById('saveFixedBtn').onclick = () => {
+    const title = document.getElementById('fxTitle').value.trim();
+    const amount = Number(document.getElementById('fxAmount').value || 0);
+    const day = Number(document.getElementById('fxDay').value || 1);
+    const pay = document.getElementById('fxPay').value;
+    if (!title || amount <= 0) return;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    localStorage.setItem(`fx_${id}`, JSON.stringify({ id, title, amount, day, pay }));
+    document.getElementById('fixedModal').classList.remove('open');
+    renderAll();
+  };
+
+  document.getElementById('prevMonth').onclick = () => {
+    curMonth--; if (curMonth < 1) { curMonth = 12; curYear--; }
+    selectedCalDate = ''; renderAll();
+  };
+  document.getElementById('nextMonth').onclick = () => {
+    curMonth++; if (curMonth > 12) { curMonth = 1; curYear++; }
+    selectedCalDate = ''; renderAll();
+  };
+  document.getElementById('searchInput').oninput = renderAll;
+
+  document.querySelectorAll('.seg button').forEach(btn => {
+    btn.onclick = () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('tabList').style.display = activeTab === 'list' ? 'block' : 'none';
+      document.getElementById('tabCal').style.display = activeTab === 'cal' ? 'block' : 'none';
+      document.getElementById('tabFixed').style.display = activeTab === 'fixed' ? 'block' : 'none';
+    };
+  });
+
+  
+  const ENC_DATA = {"s": "cUQ1WDTIsPVI9Qn/Ir7q7Q==", "i": "QioNKKyy09KSWA4F", "c": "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"};
+  let SEED_LOADED = false;
+
+  async function decryptData(pin) {
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(ENC_DATA.s), iterations: 200000, hash: 'SHA-256' },
+      keyMat, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(ENC_DATA.i) }, key, b64(ENC_DATA.c));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function mergeSeeds(data) {
+    if (SEED_LOADED) return;
+    SEED_LOADED = true;
+    (data.tx || []).forEach(t => {
+      const k = 'tx_' + t.id;
+      const delK = 'del_tx_' + t.id;
+      if (!localStorage.getItem(delK) && !localStorage.getItem(k)) {
+        localStorage.setItem(k, JSON.stringify(t));
+      }
+    });
+    (data.fx || []).forEach(f => {
+      const k = 'fx_' + f.id;
+      const delK = 'del_fx_' + f.id;
+      if (!localStorage.getItem(delK) && !localStorage.getItem(k)) {
+        localStorage.setItem(k, JSON.stringify(f));
+      }
+    });
+  }
+
+  async function tryUnlock(pin, savePref) {
+    try {
+      const data = await decryptData(pin);
+      mergeSeeds(data);
+      if (savePref) localStorage.setItem('budget_saved_pin', pin);
+      document.getElementById('lockScreen').style.display = 'none';
+      renderAll();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  document.getElementById('unlockBtn').onclick = async () => {
+    const pin = document.getElementById('pinInput').value.trim();
+    const savePref = document.getElementById('rememberPin').checked;
+    const ok = await tryUnlock(pin, savePref);
+    if (!ok) document.getElementById('lockErr').textContent = '비밀번호가 맞지 않아요.';
+  };
+  document.getElementById('pinInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+  });
+
+  const savedPin = localStorage.getItem('budget_saved_pin');
+  if (savedPin) {
+    tryUnlock(savedPin, false);
+  }
+
+})();
+</script>
+</body>
+</html>
