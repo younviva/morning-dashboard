@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>퇴식구 3D 뷰어 (FURNITURE 01)</title>
+  <style>
+    :root {
+      --bg: #f3f1ed;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e7e3dc 100%);
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-border: rgba(36, 30, 24, 0.1);
+      --text: #211d18;
+      --muted: #69625a;
+      --accent: #8b5e34;
+      --accent-text: #ffffff;
+      --chip-bg: rgba(33, 29, 24, 0.07);
+      --shadow: 0 10px 30px rgba(33, 29, 24, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161513;
+        --bg-grad: radial-gradient(circle at 50% 35%, #26231f 0%, #131210 100%);
+        --panel: rgba(34, 31, 28, 0.9);
+        --panel-border: rgba(255, 248, 240, 0.12);
+        --text: #f3efe8;
+        --muted: #a69c90;
+        --accent: #c88d55;
+        --accent-text: #1b1612;
+        --chip-bg: rgba(255, 248, 240, 0.08);
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+    }
+    .app { position: relative; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    .topbar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 8px;
+    }
+    .badge-card {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 9px 13px;
+      box-shadow: var(--shadow);
+    }
+    .badge-title { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+    .badge-sub {
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      font-size: 11px; color: var(--muted); margin-top: 2px;
+    }
+    .hint-pill {
+      pointer-events: none;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px; color: var(--muted);
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .controls {
+      position: absolute;
+      left: 12px; right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      max-width: 560px; margin: 0 auto;
+      pointer-events: none;
+    }
+    .panel {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    .row.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .row.scroll::-webkit-scrollbar { display: none; }
+    button {
+      border: 0; border-radius: 11px; padding: 8px 12px;
+      font-size: 12px; font-weight: 600; font-family: inherit;
+      background: var(--chip-bg); color: var(--text);
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button.active { background: var(--accent); color: var(--accent-text); }
+    .spacer { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <canvas id="c"></canvas>
+
+    <div class="topbar">
+      <div class="badge-card">
+        <div class="badge-title">FURNITURE 01 · 퇴식구 3D</div>
+        <div class="badge-sub">5355 × 2680 × 720(660) · LG DW159 / RP04</div>
+      </div>
+      <div class="hint-pill">드래그 회전 · 확대</div>
+    </div>
+
+    <div class="controls">
+      <div class="panel">
+        <div class="row scroll">
+          <button data-view="iso" class="active">3/4 뷰</button>
+          <button data-view="front">정면</button>
+          <button data-view="side">측면</button>
+          <button data-view="top">위에서</button>
+          <span class="spacer"></span>
+          <button id="zoomOut">－</button>
+          <button id="zoomIn">＋</button>
+        </div>
+        <div class="row scroll">
+          <button id="btnDoors">🚪 문 열기</button>
+          <button id="btnLight" class="active">💡 간접등 ON</button>
+          <button id="btnDims" class="active">📏 치수 ON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      yaw: -0.38,
+      pitch: 0.18,
+      zoom: 1.0,
+      doorsOpen: false,
+      doorProgress: 0,
+      lightOn: true,
+      showDims: true
+    };
+
+    // Exact CAD dimensions (mm)
+    const W = 5355;
+    const H = 2680;
+    const D_MAIN = 720;
+    const D_RIGHT = 660; // Section circled 660
+    const KICK_H = 70;   // Handwritten edit: 70mm SUS H/L
+
+    // X segments (left to right from -W/2)
+    const X0 = -W / 2;
+    const X_LEFT_END = X0 + 930;          // 20 + 900 + 10
+    const X_OPEN_END = X_LEFT_END + 2450; // 2450 open size
+    const X_COL_END  = X_OPEN_END + 835;  // 20 + 795 + 20
+    const X_END      = X0 + W;            // +1110 + 20 -> 5355
+
+    // Y levels
+    const Y0 = 0;
+    const Y_KICK = KICK_H;      // 70
+    const Y_LOW_TOP = 870;      // 70 + 750 + 50
+    const Y_MID_TOP = 1400;     // 870 + 530
+    const Y_UP_MID_TOP = 2000;  // 1400 + 600
+    const Y_TOP = 2680;         // 2000 + 680
+
+    // Materials (LG DW159 oak wood, LG RP04 dark gray stone, SUS H/L, Silver Mirror)
+    const MAT = {
+      wood:   [194, 152, 102], // LG DW159
+      woodDk: [164, 124, 78],
+      inner:  [222, 200, 170],
+      stone:  [82, 82, 85],    // LG RP04
+      sus:    [168, 172, 176], // SUS H/L
+      mirror: [182, 194, 204], // 은경
+      dark:   [46, 48, 52],
+      belt:   [68, 74, 82],
+      trash:  [115, 120, 126]
+    };
+
+    const CENTER_Y = H / 2;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function rot(p) {
+      const x = p[0];
+      const y = p[1] - CENTER_Y;
+      const z = p[2];
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function project(p3) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const baseScale = Math.min(w, h) / 6800 * state.zoom;
+      const fov = 9000;
+      const depth = fov + p3[2];
+      const s = (fov / Math.max(depth, 800)) * baseScale;
+      return [w / 2 + p3[0] * s, h * 0.45 - p3[1] * s, p3[2]];
+    }
+
+    function addBox(faces, x0, y0, z0, x1, y1, z1, rgb, opts = {}) {
+      const v = [
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+      ];
+      const quads = [
+        { idx: [4, 5, 6, 7], n: [0, 0, 1], kind: 'front' },
+        { idx: [1, 0, 3, 2], n: [0, 0, -1], kind: 'back' },
+        { idx: [5, 1, 2, 6], n: [1, 0, 0], kind: 'right' },
+        { idx: [0, 4, 7, 3], n: [-1, 0, 0], kind: 'left' },
+        { idx: [7, 6, 2, 3], n: [0, 1, 0], kind: 'top' },
+        { idx: [0, 1, 5, 4], n: [0, -1, 0], kind: 'bottom' }
+      ];
+      for (const q of quads) {
+        faces.push({
+          pts: q.idx.map(i => v[i]),
+          n: q.n,
+          rgb,
+          glow: opts.glow || false,
+          stroke: opts.stroke !== false,
+          alpha: opts.alpha || 1
+        });
+      }
+    }
+
+    function addHingedDoor(faces, hingeX, y0, hingeZ, width, height, thick, side, angle, rgb) {
+      const a = side === 'left' ? -angle : angle;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const dir = side === 'left' ? 1 : -1;
+      function l2w(lx, ly, lz) {
+        return [hingeX + lx * ca - lz * sa, y0 + ly, hingeZ + lx * sa + lz * ca];
+      }
+      const xA = 0, xB = dir * width;
+      const minX = Math.min(xA, xB), maxX = Math.max(xA, xB);
+      const v = [
+        l2w(minX, 0, 0), l2w(maxX, 0, 0), l2w(maxX, height, 0), l2w(minX, height, 0),
+        l2w(minX, 0, thick), l2w(maxX, 0, thick), l2w(maxX, height, thick), l2w(minX, height, thick)
+      ];
+      const quads = [
+        { idx: [4, 5, 6, 7], n: [Math.sin(a), 0, Math.cos(a)] },
+        { idx: [1, 0, 3, 2], n: [-Math.sin(a), 0, -Math.cos(a)] },
+        { idx: [5, 1, 2, 6], n: [Math.cos(a), 0, -Math.sin(a)] },
+        { idx: [0, 4, 7, 3], n: [-Math.cos(a), 0, Math.sin(a)] },
+        { idx: [7, 6, 2, 3], n: [0, 1, 0] },
+        { idx: [0, 1, 5, 4], n: [0, -1, 0] }
+      ];
+      for (const q of quads) {
+        faces.push({ pts: q.idx.map(i => v[i]), n: q.n, rgb, stroke: true, alpha: 1 });
+      }
+    }
+
+    function shade(rgb, nWorld, glow) {
+      const L = [0.35, 0.72, 0.60];
+      const dot = Math.max(0, nWorld[0] * L[0] + nWorld[1] * L[1] + nWorld[2] * L[2]);
+      let f = 0.56 + 0.44 * dot;
+      if (glow) f = Math.min(1.25, f + 0.28);
+      const r = Math.min(255, Math.round(rgb[0] * f + (glow ? 28 : 0)));
+      const g = Math.min(255, Math.round(rgb[1] * f + (glow ? 20 : 0)));
+      const b = Math.min(255, Math.round(rgb[2] * f + (glow ? 6 : 0)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function drawDimLine(pA, pB, text, offset = [0, 0]) {
+      const a = project(rot(pA)), b = project(rot(pB));
+      const ax = a[0] + offset[0], ay = a[1] + offset[1];
+      const bx = b[0] + offset[0], by = b[1] + offset[1];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(139, 94, 52, 0.85)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      const ang = Math.atan2(by - ay, bx - ax) + Math.PI / 2;
+      for (const [px, py] of [[ax, ay], [bx, by]]) {
+        ctx.beginPath();
+        ctx.moveTo(px - Math.cos(ang) * 4, py - Math.sin(ang) * 4);
+        ctx.lineTo(px + Math.cos(ang) * 4, py + Math.sin(ang) * 4);
+        ctx.stroke();
+      }
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      ctx.font = '700 10.5px "JetBrains Mono", Pretendard, monospace';
+      const tw = ctx.measureText(text).width + 10;
+      ctx.fillStyle = 'rgba(255, 250, 244, 0.92)';
+      ctx.beginPath(); ctx.roundRect(mx - tw / 2, my - 8.5, tw, 17, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(139, 94, 52, 0.35)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#5c3c1e';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, mx, my + 0.5);
+      ctx.restore();
+    }
+
+    function render() {
+      const target = state.doorsOpen ? 1 : 0;
+      state.doorProgress += (target - state.doorProgress) * 0.14;
+      if (Math.abs(target - state.doorProgress) < 0.002) state.doorProgress = target;
+
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const faces = [];
+      const zBack = -D_MAIN / 2;
+      const zFrontMain = zBack + D_MAIN;
+      const zFrontRight = zBack + D_RIGHT;
+
+      // 1. Full SUS H/L Kickplate (걸레받이 H.70)
+      addBox(faces, X0 + 10, 0, zBack, X_END - 10, Y_KICK, zFrontMain - 25, MAT.sus);
+
+      // 2. Left Column (930mm wide, full height 70..2680)
+      addBox(faces, X0, Y_KICK, zBack, X_LEFT_END, Y_TOP, zFrontMain, MAT.wood);
+      // Lower-left 현장 컷팅 900*350 panel accent
+      addBox(faces, X0 + 20, Y_KICK + 220, zFrontMain, X_LEFT_END - 10, Y_KICK + 570, zFrontMain + 6, MAT.woodDk);
+
+      // 3. Middle-Left RETURN Section (2450mm wide)
+      // Lower body (70..870)
+      addBox(faces, X_LEFT_END, Y_KICK, zBack, X_OPEN_END, Y_LOW_TOP, zFrontMain, MAT.wood);
+      // 700*600 inspection door on lower right of RETURN
+      addBox(faces, X_OPEN_END - 720, Y_KICK + 80, zFrontMain, X_OPEN_END - 20, Y_KICK + 680, zFrontMain + 8, MAT.woodDk);
+      // Dark recess behind OPEN window (870..2000)
+      addBox(faces, X_LEFT_END, Y_LOW_TOP, zBack, X_OPEN_END, Y_LOW_TOP + 40, zFrontMain, MAT.stone);
+      addBox(faces, X_LEFT_END, Y_LOW_TOP + 40, zBack, X_OPEN_END, Y_UP_MID_TOP, zBack + 40, MAT.dark);
+      // Conveyor belt inside RETURN recess
+      addBox(faces, X_LEFT_END + 20, Y_LOW_TOP + 40, zBack + 120, X_OPEN_END - 20, Y_LOW_TOP + 130, zBack + 560, MAT.belt);
+      // Top header above RETURN (2000..2680)
+      addBox(faces, X_LEFT_END, Y_UP_MID_TOP, zBack, X_OPEN_END, Y_TOP, zFrontMain, MAT.wood);
+
+      // 4. Middle-Right Column (835mm wide, full height)
+      addBox(faces, X_OPEN_END, Y_KICK, zBack, X_COL_END, Y_TOP, zFrontMain, MAT.wood);
+
+      // 5. Right Cabinet Bay (1130mm wide, depth 660mm)
+      const rX0 = X_COL_END;
+      const rX1 = X_END - 20;
+      const rW = rX1 - rX0;
+
+      // Top header (2000..2680)
+      addBox(faces, rX0, Y_UP_MID_TOP, zBack, X_END, Y_TOP, zFrontRight, MAT.wood);
+      // Rightmost 20mm end panel
+      addBox(faces, rX1, Y_KICK, zBack, X_END, Y_UP_MID_TOP, zFrontRight, MAT.wood);
+
+      // Upper-Mid Cabinet (1400..2000, 은경 마감 2-door)
+      addBox(faces, rX0, Y_MID_TOP, zBack, rX1, Y_UP_MID_TOP, zBack + 24, MAT.inner);
+      addBox(faces, rX0, Y_MID_TOP, zBack, rX1, Y_MID_TOP + 24, zFrontRight - 20, MAT.wood);
+      addBox(faces, rX0, Y_MID_TOP + 300, zBack + 24, rX1, Y_MID_TOP + 320, zFrontRight - 40, MAT.inner);
+      // Indirect LED Strip under Upper-Mid cabinet
+      if (state.lightOn) {
+        addBox(faces, rX0 + 30, Y_MID_TOP - 10, zBack + 60, rX1 - 30, Y_MID_TOP, zBack + 110, [255, 232, 165], { glow: true, stroke: false });
+      }
+      const doorAng = state.doorProgress * 1.15;
+      addHingedDoor(faces, rX0 + 4, Y_MID_TOP + 4, zFrontRight - 20, rW / 2 - 6, 592, 20, 'left', doorAng, MAT.mirror);
+      addHingedDoor(faces, rX1 - 4, Y_MID_TOP + 4, zFrontRight - 20, rW / 2 - 6, 592, 20, 'right', doorAng, MAT.mirror);
+
+      // Middle Open Niche (870..1400) with LG RP04 Stone Countertop
+      addBox(faces, rX0, Y_LOW_TOP, zBack, rX1, Y_MID_TOP, zBack + 24, MAT.wood, { glow: state.lightOn });
+      addBox(faces, rX0, Y_LOW_TOP - 35, zBack, rX1, Y_LOW_TOP, zFrontRight + 10, MAT.stone, { glow: state.lightOn });
+
+      // Lower Cabinet (70..835, 2-door + 휴지통 space inside)
+      addBox(faces, rX0, Y_KICK, zBack, rX1, Y_LOW_TOP - 35, zBack + 24, MAT.inner);
+      addBox(faces, rX0, Y_KICK, zBack, rX1, Y_KICK + 20, zFrontRight - 20, MAT.inner);
+      // Trash bin placeholder inside lower cabinet
+      addBox(faces, rX0 + 120, Y_KICK + 20, zBack + 80, rX0 + 480, Y_KICK + 540, zBack + 420, MAT.trash);
+      addBox(faces, rX1 - 480, Y_KICK + 20, zBack + 80, rX1 - 120, Y_KICK + 540, zBack + 420, MAT.trash);
+
+      addHingedDoor(faces, rX0 + 4, Y_KICK + 4, zFrontRight - 20, rW / 2 - 6, 755, 20, 'left', doorAng, MAT.wood);
+      addHingedDoor(faces, rX1 - 4, Y_KICK + 4, zFrontRight - 20, rW / 2 - 6, 755, 20, 'right', doorAng, MAT.wood);
+
+      // Sort & draw
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const projected = faces.map(f => {
+        const pts3 = f.pts.map(rot);
+        const avgZ = pts3.reduce((s, p) => s + p[2], 0) / pts3.length;
+        const nx1 = f.n[0] * cy - f.n[2] * sy;
+        const nz1 = f.n[0] * sy + f.n[2] * cy;
+        const ny2 = f.n[1] * cp - nz1 * sp;
+        const nz2 = f.n[1] * sp + nz1 * cp;
+        return { pts2: pts3.map(project), avgZ, nWorld: [nx1, ny2, nz2], rgb: f.rgb, glow: f.glow, stroke: f.stroke };
+      });
+      projected.sort((a, b) => b.avgZ - a.avgZ);
+
+      for (const f of projected) {
+        ctx.beginPath();
+        ctx.moveTo(f.pts2[0][0], f.pts2[0][1]);
+        for (let i = 1; i < f.pts2.length; i++) ctx.lineTo(f.pts2[i][0], f.pts2[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = shade(f.rgb, f.nWorld, f.glow);
+        ctx.fill();
+        if (f.stroke) {
+          ctx.strokeStyle = 'rgba(30, 24, 18, 0.22)';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+      }
+
+      // Draw "RETURN" Sign Text on front face
+      if (Math.cos(state.yaw) > -0.2) {
+        const rp = project(rot([X_LEFT_END + 420, Y_UP_MID_TOP + 130, zFrontMain + 12]));
+        ctx.save();
+        ctx.font = '800 13px "JetBrains Mono", Pretendard, sans-serif';
+        ctx.fillStyle = '#1d1b18';
+        ctx.textAlign = 'center';
+        ctx.fillText('RETURN', rp[0], rp[1]);
+        ctx.restore();
+      }
+
+      // Dimensions
+      if (state.showDims) {
+        drawDimLine([X0, Y_TOP, zFrontMain], [X_END, Y_TOP, zFrontMain], '5,355', [0, -22]);
+        drawDimLine([X_LEFT_END, Y_UP_MID_TOP, zFrontMain], [X_OPEN_END, Y_UP_MID_TOP, zFrontMain], 'OPEN 2,450', [0, -10]);
+        drawDimLine([rX0, Y_UP_MID_TOP, zFrontRight], [rX1, Y_UP_MID_TOP, zFrontRight], '1,110', [0, -10]);
+        drawDimLine([X0, 0, zFrontMain], [X0, Y_TOP, zFrontMain], '2,680', [-26, 0]);
+        drawDimLine([X_END, Y_LOW_TOP, zBack], [X_END, Y_LOW_TOP, zFrontRight], 'D: 660', [22, 0]);
+        drawDimLine([X_LEFT_END, Y_LOW_TOP, zFrontMain], [X_LEFT_END, Y_UP_MID_TOP, zFrontMain], '1,130', [-22, 0]);
+      }
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // Interaction
+    let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      state.yaw += (e.clientX - lastX) * 0.007;
+      state.pitch = Math.max(-0.45, Math.min(1.05, state.pitch + (e.clientY - lastY) * 0.007));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => dragging = false);
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.zoom = Math.max(0.55, Math.min(2.0, state.zoom - e.deltaY * 0.001));
+    }, { passive: false });
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        dragging = false;
+        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      if (e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (pinchDist > 0) state.zoom = Math.max(0.55, Math.min(2.0, state.zoom * (d / pinchDist)));
+        pinchDist = d;
+      }
+    }, { passive: true });
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.view;
+        if (v === 'iso')   { state.yaw = -0.38; state.pitch = 0.18; }
+        if (v === 'front') { state.yaw = 0;     state.pitch = 0.04; }
+        if (v === 'side')  { state.yaw = -Math.PI / 2; state.pitch = 0.06; }
+        if (v === 'top')   { state.yaw = -0.2;  state.pitch = 1.02; }
+      });
+    });
+    document.getElementById('zoomIn').addEventListener('click', () => state.zoom = Math.min(2.0, state.zoom + 0.15));
+    document.getElementById('zoomOut').addEventListener('click', () => state.zoom = Math.max(0.55, state.zoom - 0.15));
+
+    const btnDoors = document.getElementById('btnDoors');
+    btnDoors.addEventListener('click', () => {
+      state.doorsOpen = !state.doorsOpen;
+      btnDoors.classList.toggle('active', state.doorsOpen);
+      btnDoors.textContent = state.doorsOpen ? '🚪 문 닫기' : '🚪 문 열기';
+    });
+    const btnLight = document.getElementById('btnLight');
+    btnLight.addEventListener('click', () => {
+      state.lightOn = !state.lightOn;
+      btnLight.classList.toggle('active', state.lightOn);
+      btnLight.textContent = state.lightOn ? '💡 간접등 ON' : '💡 간접등 OFF';
+    });
+    const btnDims = document.getElementById('btnDims');
+    btnDims.addEventListener('click', () => {
+      state.showDims = !state.showDims;
+      btnDims.classList.toggle('active', state.showDims);
+      btnDims.textContent = state.showDims ? '📏 치수 ON' : '📏 치수 OFF';
+    });
+  </script>
+</body>
+</html>
