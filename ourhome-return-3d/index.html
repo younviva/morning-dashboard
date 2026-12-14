@@ -6,12 +6,12 @@
   <title>퇴식구 3D 뷰어 (FURNITURE 01)</title>
   <style>
     :root {
-      --bg: #f3f1ed;
-      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e7e3dc 100%);
-      --panel: rgba(255, 255, 255, 0.9);
+      --bg: #f4f1ec;
+      --bg-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #eae5de 100%);
+      --panel: rgba(255, 255, 255, 0.92);
       --panel-border: rgba(36, 30, 24, 0.1);
       --text: #211d18;
-      --muted: #69625a;
+      --muted: #6b645c;
       --accent: #8b5e34;
       --accent-text: #ffffff;
       --chip-bg: rgba(33, 29, 24, 0.07);
@@ -21,7 +21,7 @@
       :root {
         --bg: #161513;
         --bg-grad: radial-gradient(circle at 50% 35%, #26231f 0%, #131210 100%);
-        --panel: rgba(34, 31, 28, 0.9);
+        --panel: rgba(34, 31, 28, 0.92);
         --panel-border: rgba(255, 248, 240, 0.12);
         --text: #f3efe8;
         --muted: #a69c90;
@@ -83,7 +83,7 @@
       position: absolute;
       left: 12px; right: 12px;
       bottom: max(12px, env(safe-area-inset-bottom));
-      max-width: 560px; margin: 0 auto;
+      max-width: 620px; margin: 0 auto;
       pointer-events: none;
     }
     .panel {
@@ -119,7 +119,7 @@
     <div class="topbar">
       <div class="badge-card">
         <div class="badge-title">FURNITURE 01 · 퇴식구 3D</div>
-        <div class="badge-sub">5355 × 2680 × 720(660) · LG DW159 / RP04</div>
+        <div class="badge-sub">5,355 × 2,680 · 20mm 음각 메지 띠 적용 · LG DW159 / RP04</div>
       </div>
       <div class="hint-pill">드래그 회전 · 확대</div>
     </div>
@@ -138,6 +138,7 @@
         <div class="row scroll">
           <button id="btnDoors">🚪 문 열기</button>
           <button id="btnLight" class="active">💡 간접등 ON</button>
+          <button id="btnStripMode" class="active">✨ 20mm 띠 강조: 블랙</button>
           <button id="btnDims" class="active">📏 치수 ON</button>
         </div>
       </div>
@@ -149,13 +150,14 @@
     const ctx = canvas.getContext('2d');
 
     const state = {
-      yaw: -0.38,
-      pitch: 0.18,
+      yaw: -0.36,
+      pitch: 0.16,
       zoom: 1.0,
       doorsOpen: false,
       doorProgress: 0,
       lightOn: true,
-      showDims: true
+      showDims: true,
+      stripMode: 'black' // 'black', 'sus', 'highlight'
     };
 
     // Exact CAD dimensions (mm)
@@ -163,35 +165,67 @@
     const H = 2680;
     const D_MAIN = 720;
     const D_RIGHT = 660; // Section circled 660
-    const KICK_H = 70;   // Handwritten edit: 70mm SUS H/L
+    const KICK_H = 70;   // Handwritten 70mm SUS H/L
 
-    // X segments (left to right from -W/2)
-    const X0 = -W / 2;
-    const X_LEFT_END = X0 + 930;          // 20 + 900 + 10
-    const X_OPEN_END = X_LEFT_END + 2450; // 2450 open size
-    const X_COL_END  = X_OPEN_END + 835;  // 20 + 795 + 20
-    const X_END      = X0 + W;            // +1110 + 20 -> 5355
+    // X coordinates (0 to 5355, shifted to center around 0)
+    // 20 (strip1) | 900 (left col) | 20 (strip2) | 2450 (RETURN) | 20 (strip3) | 795 (mid col) | 20 (strip4) | 1110 (right bay) | 20 (strip5)
+    const xOff = -W / 2;
+    const X_S1_0 = xOff;
+    const X_S1_1 = xOff + 20;
+
+    const X_COL1_0 = X_S1_1;
+    const X_COL1_1 = X_COL1_0 + 900;
+
+    const X_S2_0 = X_COL1_1;
+    const X_S2_1 = X_S2_0 + 20;
+
+    const X_RET_0 = X_S2_1;
+    const X_RET_1 = X_RET_0 + 2450;
+
+    const X_S3_0 = X_RET_1;
+    const X_S3_1 = X_S3_0 + 20;
+
+    const X_COL2_0 = X_S3_1;
+    const X_COL2_1 = X_COL2_0 + 795;
+
+    const X_S4_0 = X_COL2_1;
+    const X_S4_1 = X_S4_0 + 20;
+
+    const X_BAY_0 = X_S4_1;
+    const X_BAY_1 = X_BAY_0 + 1110;
+
+    const X_S5_0 = X_BAY_1;
+    const X_S5_1 = X_S5_0 + 20;
 
     // Y levels
     const Y0 = 0;
-    const Y_KICK = KICK_H;      // 70
-    const Y_LOW_TOP = 870;      // 70 + 750 + 50
-    const Y_MID_TOP = 1400;     // 870 + 530
-    const Y_UP_MID_TOP = 2000;  // 1400 + 600
-    const Y_TOP = 2680;         // 2000 + 680
+    const Y_KICK = 70;      // 70mm kickplate
+    const Y_LOW_DOOR = 820; // 70 + 750
+    const Y_LOW_TOP = 870;  // 820 + 50 인조대리석
+    const Y_NICHE_TOP = 1400; // 870 + 530 niche
+    const Y_H_STRIP1 = 1420;  // 1400 + 20 horizontal strip in right bay
+    const Y_UP_DOOR = 2020;   // 1420 + 600 은경 도어 (or RETURN opening top 2000)
+    const Y_H_STRIP2 = 2040;  // 2020 + 20 continuous top horizontal strip across all sections!
+    const Y_TOP = 2680;       // 2040 + 640 top fascia panel
 
-    // Materials (LG DW159 oak wood, LG RP04 dark gray stone, SUS H/L, Silver Mirror)
+    // Materials (LG DW159 wood, LG RP04 stone, Silver mirror, SUS H/L)
     const MAT = {
-      wood:   [194, 152, 102], // LG DW159
-      woodDk: [164, 124, 78],
-      inner:  [222, 200, 170],
-      stone:  [82, 82, 85],    // LG RP04
-      sus:    [168, 172, 176], // SUS H/L
-      mirror: [182, 194, 204], // 은경
-      dark:   [46, 48, 52],
-      belt:   [68, 74, 82],
-      trash:  [115, 120, 126]
+      wood:   [194, 152, 102], // LG DW159 natural oak
+      woodDk: [162, 122, 78],
+      inner:  [222, 202, 172],
+      stone:  [80, 80, 84],    // LG RP04 dark gray
+      sus:    [170, 174, 178], // SUS H/L
+      mirror: [184, 196, 206], // 은경
+      dark:   [44, 46, 50],
+      belt:   [66, 72, 80],
+      trash:  [112, 118, 124]
     };
+
+    function getStripColor() {
+      if (state.stripMode === 'black') return [42, 38, 34]; // Dark metal shadow groove
+      if (state.stripMode === 'sus') return [165, 170, 176]; // SUS metallic reveal
+      return [230, 95, 30]; // High-contrast orange highlight for checking
+    }
 
     const CENTER_Y = H / 2;
 
@@ -232,12 +266,12 @@
         [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
       ];
       const quads = [
-        { idx: [4, 5, 6, 7], n: [0, 0, 1], kind: 'front' },
-        { idx: [1, 0, 3, 2], n: [0, 0, -1], kind: 'back' },
-        { idx: [5, 1, 2, 6], n: [1, 0, 0], kind: 'right' },
-        { idx: [0, 4, 7, 3], n: [-1, 0, 0], kind: 'left' },
-        { idx: [7, 6, 2, 3], n: [0, 1, 0], kind: 'top' },
-        { idx: [0, 1, 5, 4], n: [0, -1, 0], kind: 'bottom' }
+        { idx: [4, 5, 6, 7], n: [0, 0, 1] },
+        { idx: [1, 0, 3, 2], n: [0, 0, -1] },
+        { idx: [5, 1, 2, 6], n: [1, 0, 0] },
+        { idx: [0, 4, 7, 3], n: [-1, 0, 0] },
+        { idx: [7, 6, 2, 3], n: [0, 1, 0] },
+        { idx: [0, 1, 5, 4], n: [0, -1, 0] }
       ];
       for (const q of quads) {
         faces.push({
@@ -246,13 +280,16 @@
           rgb,
           glow: opts.glow || false,
           stroke: opts.stroke !== false,
-          alpha: opts.alpha || 1
+          isStrip: opts.isStrip || false
         });
       }
     }
 
     function addHingedDoor(faces, hingeX, y0, hingeZ, width, height, thick, side, angle, rgb) {
-      const a = side === 'left' ? -angle : angle;
+      // Swing outward toward +Z:
+      // For left hinge (lx > 0), wz = hingeZ + lx*sin(a) -> need a = +angle
+      // For right hinge (lx < 0), wz = hingeZ + lx*sin(a) -> need a = -angle
+      const a = side === 'left' ? angle : -angle;
       const ca = Math.cos(a), sa = Math.sin(a);
       const dir = side === 'left' ? 1 : -1;
       function l2w(lx, ly, lz) {
@@ -273,15 +310,16 @@
         { idx: [0, 1, 5, 4], n: [0, -1, 0] }
       ];
       for (const q of quads) {
-        faces.push({ pts: q.idx.map(i => v[i]), n: q.n, rgb, stroke: true, alpha: 1 });
+        faces.push({ pts: q.idx.map(i => v[i]), n: q.n, rgb, stroke: true, isDoor: true });
       }
     }
 
-    function shade(rgb, nWorld, glow) {
+    function shade(rgb, nWorld, glow, isStrip) {
       const L = [0.35, 0.72, 0.60];
       const dot = Math.max(0, nWorld[0] * L[0] + nWorld[1] * L[1] + nWorld[2] * L[2]);
       let f = 0.56 + 0.44 * dot;
       if (glow) f = Math.min(1.25, f + 0.28);
+      if (isStrip && state.stripMode === 'black') f *= 0.85;
       const r = Math.min(255, Math.round(rgb[0] * f + (glow ? 28 : 0)));
       const g = Math.min(255, Math.round(rgb[1] * f + (glow ? 20 : 0)));
       const b = Math.min(255, Math.round(rgb[2] * f + (glow ? 6 : 0)));
@@ -294,7 +332,7 @@
       const bx = b[0] + offset[0], by = b[1] + offset[1];
       ctx.save();
       ctx.strokeStyle = 'rgba(139, 94, 52, 0.85)';
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
       const ang = Math.atan2(by - ay, bx - ax) + Math.PI / 2;
       for (const [px, py] of [[ax, ay], [bx, by]]) {
@@ -305,8 +343,8 @@
       }
       const mx = (ax + bx) / 2, my = (ay + by) / 2;
       ctx.font = '700 10.5px "JetBrains Mono", Pretendard, monospace';
-      const tw = ctx.measureText(text).width + 10;
-      ctx.fillStyle = 'rgba(255, 250, 244, 0.92)';
+      const tw = ctx.measureText(text).width + 8;
+      ctx.fillStyle = 'rgba(255, 250, 244, 0.94)';
       ctx.beginPath(); ctx.roundRect(mx - tw / 2, my - 8.5, tw, 17, 5); ctx.fill();
       ctx.strokeStyle = 'rgba(139, 94, 52, 0.35)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = '#5c3c1e';
@@ -324,71 +362,108 @@
       ctx.clearRect(0, 0, w, h);
 
       const faces = [];
+      const stripCol = getStripColor();
       const zBack = -D_MAIN / 2;
       const zFrontMain = zBack + D_MAIN;
       const zFrontRight = zBack + D_RIGHT;
+      const zStripRecess = zFrontMain - 14; // Recessed 14mm groove for 20mm bands!
 
-      // 1. Full SUS H/L Kickplate (걸레받이 H.70)
-      addBox(faces, X0 + 10, 0, zBack, X_END - 10, Y_KICK, zFrontMain - 25, MAT.sus);
+      // ========================================================
+      // 1. Kickplate (걸레받이 H:70 SUS H/L)
+      // ========================================================
+      addBox(faces, X_S1_0 + 8, 0, zBack, X_S5_1 - 8, Y_KICK, zFrontMain - 25, MAT.sus);
 
-      // 2. Left Column (930mm wide, full height 70..2680)
-      addBox(faces, X0, Y_KICK, zBack, X_LEFT_END, Y_TOP, zFrontMain, MAT.wood);
-      // Lower-left 현장 컷팅 900*350 panel accent
-      addBox(faces, X0 + 20, Y_KICK + 220, zFrontMain, X_LEFT_END - 10, Y_KICK + 570, zFrontMain + 6, MAT.woodDk);
+      // ========================================================
+      // 2. 5 Vertical 20mm Strips (세로 20mm 음각 메지 띠)
+      // ========================================================
+      // Strip 1: Far Left (0..20)
+      addBox(faces, X_S1_0, Y_KICK, zBack, X_S1_1, Y_TOP, zStripRecess, stripCol, { isStrip: true });
+      // Strip 2: Between Left Col and RETURN (920..940)
+      addBox(faces, X_S2_0, Y_KICK, zBack, X_S2_1, Y_TOP, zStripRecess, stripCol, { isStrip: true });
+      // Strip 3: Between RETURN and Mid Col (3390..3410)
+      addBox(faces, X_S3_0, Y_KICK, zBack, X_S3_1, Y_TOP, zStripRecess, stripCol, { isStrip: true });
+      // Strip 4: Between Mid Col and Right Bay (4205..4225)
+      addBox(faces, X_S4_0, Y_KICK, zBack, X_S4_1, Y_TOP, zFrontRight - 14, stripCol, { isStrip: true });
+      // Strip 5: Far Right (5335..5355)
+      addBox(faces, X_S5_0, Y_KICK, zBack, X_S5_1, Y_TOP, zFrontRight - 14, stripCol, { isStrip: true });
 
-      // 3. Middle-Left RETURN Section (2450mm wide)
-      // Lower body (70..870)
-      addBox(faces, X_LEFT_END, Y_KICK, zBack, X_OPEN_END, Y_LOW_TOP, zFrontMain, MAT.wood);
-      // 700*600 inspection door on lower right of RETURN
-      addBox(faces, X_OPEN_END - 720, Y_KICK + 80, zFrontMain, X_OPEN_END - 20, Y_KICK + 680, zFrontMain + 8, MAT.woodDk);
-      // Dark recess behind OPEN window (870..2000)
-      addBox(faces, X_LEFT_END, Y_LOW_TOP, zBack, X_OPEN_END, Y_LOW_TOP + 40, zFrontMain, MAT.stone);
-      addBox(faces, X_LEFT_END, Y_LOW_TOP + 40, zBack, X_OPEN_END, Y_UP_MID_TOP, zBack + 40, MAT.dark);
-      // Conveyor belt inside RETURN recess
-      addBox(faces, X_LEFT_END + 20, Y_LOW_TOP + 40, zBack + 120, X_OPEN_END - 20, Y_LOW_TOP + 130, zBack + 560, MAT.belt);
-      // Top header above RETURN (2000..2680)
-      addBox(faces, X_LEFT_END, Y_UP_MID_TOP, zBack, X_OPEN_END, Y_TOP, zFrontMain, MAT.wood);
+      // ========================================================
+      // 3. Horizontal 20mm Strips (가로 20mm 띠)
+      // ========================================================
+      // Continuous Top Horizontal 20mm Strip (Y: 2020..2040) across Left, Return, Mid col
+      addBox(faces, X_S1_1, Y_UP_DOOR, zBack, X_S4_0, Y_H_STRIP2, zStripRecess, stripCol, { isStrip: true });
+      // Top Horizontal 20mm Strip in Right Bay (Y: 2020..2040)
+      addBox(faces, X_BAY_0, Y_UP_DOOR, zBack, X_BAY_1, Y_H_STRIP2, zFrontRight - 14, stripCol, { isStrip: true });
+      // Mid Horizontal 20mm Strip in Right Bay (Y: 1400..1420)
+      addBox(faces, X_BAY_0, Y_NICHE_TOP, zBack, X_BAY_1, Y_H_STRIP1, zFrontRight - 14, stripCol, { isStrip: true });
 
-      // 4. Middle-Right Column (835mm wide, full height)
-      addBox(faces, X_OPEN_END, Y_KICK, zBack, X_COL_END, Y_TOP, zFrontMain, MAT.wood);
+      // ========================================================
+      // 4. Left Column (900mm wide)
+      // ========================================================
+      // Lower body (Y: 70..2020)
+      addBox(faces, X_COL1_0, Y_KICK, zBack, X_COL1_1, Y_UP_DOOR, zFrontMain, MAT.wood);
+      // Field cutting panel (현장 컷팅 900*350)
+      addBox(faces, X_COL1_0 + 20, Y_KICK + 180, zFrontMain, X_COL1_1 - 20, Y_KICK + 530, zFrontMain + 6, MAT.woodDk);
+      // Top fascia panel (Y: 2040..2680, H: 640)
+      addBox(faces, X_COL1_0, Y_H_STRIP2, zBack, X_COL1_1, Y_TOP, zFrontMain, MAT.wood);
 
-      // 5. Right Cabinet Bay (1130mm wide, depth 660mm)
-      const rX0 = X_COL_END;
-      const rX1 = X_END - 20;
-      const rW = rX1 - rX0;
+      // ========================================================
+      // 5. Middle RETURN Section (2450mm wide)
+      // ========================================================
+      // Lower panel (Y: 70..870)
+      addBox(faces, X_RET_0, Y_KICK, zBack, X_RET_1, Y_LOW_TOP, zFrontMain, MAT.wood);
+      // Inspection door (700*600*780 점검구)
+      addBox(faces, X_RET_1 - 720, Y_KICK + 80, zFrontMain, X_RET_1 - 20, Y_KICK + 680, zFrontMain + 8, MAT.woodDk);
+      // RETURN Open niche (Y: 870..2020, H: 1150)
+      addBox(faces, X_RET_0, Y_LOW_TOP, zBack, X_RET_1, Y_LOW_TOP + 40, zFrontMain, MAT.stone);
+      addBox(faces, X_RET_0, Y_LOW_TOP + 40, zBack, X_RET_1, Y_UP_DOOR, zBack + 40, MAT.dark);
+      // Conveyor belt inside RETURN
+      addBox(faces, X_RET_0 + 30, Y_LOW_TOP + 40, zBack + 120, X_RET_1 - 30, Y_LOW_TOP + 125, zBack + 580, MAT.belt);
+      // Top fascia panel (Y: 2040..2680, H: 640)
+      addBox(faces, X_RET_0, Y_H_STRIP2, zBack, X_RET_1, Y_TOP, zFrontMain, MAT.wood);
 
-      // Top header (2000..2680)
-      addBox(faces, rX0, Y_UP_MID_TOP, zBack, X_END, Y_TOP, zFrontRight, MAT.wood);
-      // Rightmost 20mm end panel
-      addBox(faces, rX1, Y_KICK, zBack, X_END, Y_UP_MID_TOP, zFrontRight, MAT.wood);
+      // ========================================================
+      // 6. Middle Column (795mm wide)
+      // ========================================================
+      addBox(faces, X_COL2_0, Y_KICK, zBack, X_COL2_1, Y_UP_DOOR, zFrontMain, MAT.wood);
+      addBox(faces, X_COL2_0, Y_H_STRIP2, zBack, X_COL2_1, Y_TOP, zFrontMain, MAT.wood);
 
-      // Upper-Mid Cabinet (1400..2000, 은경 마감 2-door)
-      addBox(faces, rX0, Y_MID_TOP, zBack, rX1, Y_UP_MID_TOP, zBack + 24, MAT.inner);
-      addBox(faces, rX0, Y_MID_TOP, zBack, rX1, Y_MID_TOP + 24, zFrontRight - 20, MAT.wood);
-      addBox(faces, rX0, Y_MID_TOP + 300, zBack + 24, rX1, Y_MID_TOP + 320, zFrontRight - 40, MAT.inner);
-      // Indirect LED Strip under Upper-Mid cabinet
+      // ========================================================
+      // 7. Right Cabinet Bay (1110mm wide, Depth 660mm)
+      // ========================================================
+      // Top fascia panel (Y: 2040..2680, H: 640)
+      addBox(faces, X_BAY_0, Y_H_STRIP2, zBack, X_BAY_1, Y_TOP, zFrontRight, MAT.wood);
+
+      // Upper Cabinet (Y: 1420..2020, H: 600, 은경 2도어)
+      addBox(faces, X_BAY_0, Y_H_STRIP1, zBack, X_BAY_1, Y_UP_DOOR, zBack + 24, MAT.inner);
+      addBox(faces, X_BAY_0, Y_H_STRIP1, zBack, X_BAY_1, Y_H_STRIP1 + 24, zFrontRight - 20, MAT.wood);
+      addBox(faces, X_BAY_0, Y_H_STRIP1 + 300, zBack + 24, X_BAY_1, Y_H_STRIP1 + 320, zFrontRight - 40, MAT.inner);
+      // Indirect LED strip under upper cabinet
       if (state.lightOn) {
-        addBox(faces, rX0 + 30, Y_MID_TOP - 10, zBack + 60, rX1 - 30, Y_MID_TOP, zBack + 110, [255, 232, 165], { glow: true, stroke: false });
+        addBox(faces, X_BAY_0 + 30, Y_H_STRIP1 - 10, zBack + 60, X_BAY_1 - 30, Y_H_STRIP1, zBack + 110, [255, 232, 165], { glow: true, stroke: false });
       }
       const doorAng = state.doorProgress * 1.15;
-      addHingedDoor(faces, rX0 + 4, Y_MID_TOP + 4, zFrontRight - 20, rW / 2 - 6, 592, 20, 'left', doorAng, MAT.mirror);
-      addHingedDoor(faces, rX1 - 4, Y_MID_TOP + 4, zFrontRight - 20, rW / 2 - 6, 592, 20, 'right', doorAng, MAT.mirror);
+      const rDoorW = (1110 - 8) / 2;
+      addHingedDoor(faces, X_BAY_0 + 2, Y_H_STRIP1 + 2, zFrontRight - 20, rDoorW, 596, 20, 'left', doorAng, MAT.mirror);
+      addHingedDoor(faces, X_BAY_1 - 2, Y_H_STRIP1 + 2, zFrontRight - 20, rDoorW, 596, 20, 'right', doorAng, MAT.mirror);
 
-      // Middle Open Niche (870..1400) with LG RP04 Stone Countertop
-      addBox(faces, rX0, Y_LOW_TOP, zBack, rX1, Y_MID_TOP, zBack + 24, MAT.wood, { glow: state.lightOn });
-      addBox(faces, rX0, Y_LOW_TOP - 35, zBack, rX1, Y_LOW_TOP, zFrontRight + 10, MAT.stone, { glow: state.lightOn });
+      // Open Niche (Y: 870..1400, H: 530)
+      addBox(faces, X_BAY_0, Y_LOW_TOP, zBack, X_BAY_1, Y_NICHE_TOP, zBack + 24, MAT.wood, { glow: state.lightOn });
+      // Countertop (Y: 820..870, H: 50, LG RP04)
+      addBox(faces, X_BAY_0, Y_LOW_DOOR, zBack, X_BAY_1, Y_LOW_TOP, zFrontRight + 8, MAT.stone, { glow: state.lightOn });
 
-      // Lower Cabinet (70..835, 2-door + 휴지통 space inside)
-      addBox(faces, rX0, Y_KICK, zBack, rX1, Y_LOW_TOP - 35, zBack + 24, MAT.inner);
-      addBox(faces, rX0, Y_KICK, zBack, rX1, Y_KICK + 20, zFrontRight - 20, MAT.inner);
-      // Trash bin placeholder inside lower cabinet
-      addBox(faces, rX0 + 120, Y_KICK + 20, zBack + 80, rX0 + 480, Y_KICK + 540, zBack + 420, MAT.trash);
-      addBox(faces, rX1 - 480, Y_KICK + 20, zBack + 80, rX1 - 120, Y_KICK + 540, zBack + 420, MAT.trash);
+      // Lower Cabinet (Y: 70..820, H: 750, 2도어, 안쪽 휴지통)
+      addBox(faces, X_BAY_0, Y_KICK, zBack, X_BAY_1, Y_LOW_DOOR, zBack + 24, MAT.inner);
+      addBox(faces, X_BAY_0, Y_KICK, zBack, X_BAY_1, Y_KICK + 20, zFrontRight - 20, MAT.inner);
+      // Trash bin placeholder inside
+      addBox(faces, X_BAY_0 + 120, Y_KICK + 20, zBack + 80, X_BAY_0 + 480, Y_KICK + 560, zBack + 420, MAT.trash);
+      addBox(faces, X_BAY_1 - 480, Y_KICK + 20, zBack + 80, X_BAY_1 - 120, Y_KICK + 560, zBack + 420, MAT.trash);
+      addHingedDoor(faces, X_BAY_0 + 2, Y_KICK + 2, zFrontRight - 20, rDoorW, 746, 20, 'left', doorAng, MAT.wood);
+      addHingedDoor(faces, X_BAY_1 - 2, Y_KICK + 2, zFrontRight - 20, rDoorW, 746, 20, 'right', doorAng, MAT.wood);
 
-      addHingedDoor(faces, rX0 + 4, Y_KICK + 4, zFrontRight - 20, rW / 2 - 6, 755, 20, 'left', doorAng, MAT.wood);
-      addHingedDoor(faces, rX1 - 4, Y_KICK + 4, zFrontRight - 20, rW / 2 - 6, 755, 20, 'right', doorAng, MAT.wood);
-
-      // Sort & draw
+      // ========================================================
+      // Sort & Draw Faces
+      // ========================================================
       const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
       const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       const projected = faces.map(f => {
@@ -398,27 +473,36 @@
         const nz1 = f.n[0] * sy + f.n[2] * cy;
         const ny2 = f.n[1] * cp - nz1 * sp;
         const nz2 = f.n[1] * sp + nz1 * cp;
-        return { pts2: pts3.map(project), avgZ, nWorld: [nx1, ny2, nz2], rgb: f.rgb, glow: f.glow, stroke: f.stroke };
+        return { pts2: pts3.map(project), avgZ, nWorld: [nx1, ny2, nz2], rgb: f.rgb, glow: f.glow, stroke: f.stroke, isStrip: f.isStrip, isDoor: f.isDoor };
       });
-      projected.sort((a, b) => b.avgZ - a.avgZ);
+      // When facing front (cos(yaw) > -0.2), render doors in a second pass after cabinet body so swinging doors aren't occluded by interior faces
+      const frontFacing = Math.cos(state.yaw) > -0.2;
+      if (frontFacing) {
+        const bodyFaces = projected.filter(f => !f.isDoor).sort((a, b) => b.avgZ - a.avgZ);
+        const doorFaces = projected.filter(f => f.isDoor).sort((a, b) => b.avgZ - a.avgZ);
+        projected.length = 0;
+        projected.push(...bodyFaces, ...doorFaces);
+      } else {
+        projected.sort((a, b) => b.avgZ - a.avgZ);
+      }
 
       for (const f of projected) {
         ctx.beginPath();
         ctx.moveTo(f.pts2[0][0], f.pts2[0][1]);
         for (let i = 1; i < f.pts2.length; i++) ctx.lineTo(f.pts2[i][0], f.pts2[i][1]);
         ctx.closePath();
-        ctx.fillStyle = shade(f.rgb, f.nWorld, f.glow);
+        ctx.fillStyle = shade(f.rgb, f.nWorld, f.glow, f.isStrip);
         ctx.fill();
         if (f.stroke) {
-          ctx.strokeStyle = 'rgba(30, 24, 18, 0.22)';
-          ctx.lineWidth = 0.9;
+          ctx.strokeStyle = f.isStrip ? 'rgba(0, 0, 0, 0.45)' : 'rgba(30, 24, 18, 0.22)';
+          ctx.lineWidth = f.isStrip ? 1.2 : 0.8;
           ctx.stroke();
         }
       }
 
-      // Draw "RETURN" Sign Text on front face
+      // RETURN Signage
       if (Math.cos(state.yaw) > -0.2) {
-        const rp = project(rot([X_LEFT_END + 420, Y_UP_MID_TOP + 130, zFrontMain + 12]));
+        const rp = project(rot([X_RET_0 + 440, Y_UP_DOOR + 140, zFrontMain + 12]));
         ctx.save();
         ctx.font = '800 13px "JetBrains Mono", Pretendard, sans-serif';
         ctx.fillStyle = '#1d1b18';
@@ -427,14 +511,38 @@
         ctx.restore();
       }
 
-      // Dimensions
+      // ========================================================
+      // Dimensions (including 20mm strips!)
+      // ========================================================
       if (state.showDims) {
-        drawDimLine([X0, Y_TOP, zFrontMain], [X_END, Y_TOP, zFrontMain], '5,355', [0, -22]);
-        drawDimLine([X_LEFT_END, Y_UP_MID_TOP, zFrontMain], [X_OPEN_END, Y_UP_MID_TOP, zFrontMain], 'OPEN 2,450', [0, -10]);
-        drawDimLine([rX0, Y_UP_MID_TOP, zFrontRight], [rX1, Y_UP_MID_TOP, zFrontRight], '1,110', [0, -10]);
-        drawDimLine([X0, 0, zFrontMain], [X0, Y_TOP, zFrontMain], '2,680', [-26, 0]);
-        drawDimLine([X_END, Y_LOW_TOP, zBack], [X_END, Y_LOW_TOP, zFrontRight], 'D: 660', [22, 0]);
-        drawDimLine([X_LEFT_END, Y_LOW_TOP, zFrontMain], [X_LEFT_END, Y_UP_MID_TOP, zFrontMain], '1,130', [-22, 0]);
+        // Overall top width
+        drawDimLine([X_S1_0, Y_TOP, zFrontMain], [X_S5_1, Y_TOP, zFrontMain], '전체 5,355', [0, -32]);
+
+        // Modular breakdown along top fascia: 20 | 900 | 20 | 2450 | 20 | 795 | 20 | 1110 | 20
+        drawDimLine([X_S1_0, Y_TOP, zFrontMain], [X_S1_1, Y_TOP, zFrontMain], '20', [0, -12]);
+        drawDimLine([X_COL1_0, Y_TOP, zFrontMain], [X_COL1_1, Y_TOP, zFrontMain], '900', [0, -12]);
+        drawDimLine([X_S2_0, Y_TOP, zFrontMain], [X_S2_1, Y_TOP, zFrontMain], '20', [0, -12]);
+        drawDimLine([X_RET_0, Y_TOP, zFrontMain], [X_RET_1, Y_TOP, zFrontMain], 'OPEN 2,450', [0, -12]);
+        drawDimLine([X_S3_0, Y_TOP, zFrontMain], [X_S3_1, Y_TOP, zFrontMain], '20', [0, -12]);
+        drawDimLine([X_COL2_0, Y_TOP, zFrontMain], [X_COL2_1, Y_TOP, zFrontMain], '795', [0, -12]);
+        drawDimLine([X_S4_0, Y_TOP, zFrontRight], [X_S4_1, Y_TOP, zFrontRight], '20', [0, -12]);
+        drawDimLine([X_BAY_0, Y_TOP, zFrontRight], [X_BAY_1, Y_TOP, zFrontRight], '1,110', [0, -12]);
+        drawDimLine([X_S5_0, Y_TOP, zFrontRight], [X_S5_1, Y_TOP, zFrontRight], '20', [0, -12]);
+
+        // Vertical heights on left
+        drawDimLine([X_S1_0, 0, zFrontMain], [X_S1_0, Y_TOP, zFrontMain], '2,680', [-36, 0]);
+        drawDimLine([X_S1_0, 0, zFrontMain], [X_S1_0, Y_KICK, zFrontMain], '70', [-18, 0]);
+        drawDimLine([X_S1_0, Y_KICK, zFrontMain], [X_S1_0, Y_LOW_TOP, zFrontMain], '800', [-18, 0]);
+        drawDimLine([X_S1_0, Y_LOW_TOP, zFrontMain], [X_S1_0, Y_UP_DOOR, zFrontMain], '1,150', [-18, 0]);
+        drawDimLine([X_S1_0, Y_UP_DOOR, zFrontMain], [X_S1_0, Y_H_STRIP2, zFrontMain], '20', [-18, 0]);
+        drawDimLine([X_S1_0, Y_H_STRIP2, zFrontMain], [X_S1_0, Y_TOP, zFrontMain], '640', [-18, 0]);
+
+        // Vertical heights on right bay
+        drawDimLine([X_S5_1, Y_H_STRIP1, zFrontRight], [X_S5_1, Y_UP_DOOR, zFrontRight], '은경 600', [20, 0]);
+        drawDimLine([X_S5_1, Y_NICHE_TOP, zFrontRight], [X_S5_1, Y_H_STRIP1, zFrontRight], '20', [20, 0]);
+        drawDimLine([X_S5_1, Y_LOW_TOP, zFrontRight], [X_S5_1, Y_NICHE_TOP, zFrontRight], '530', [20, 0]);
+        drawDimLine([X_S5_1, Y_LOW_DOOR, zFrontRight], [X_S5_1, Y_LOW_TOP, zFrontRight], '대리석 50', [20, 0]);
+        drawDimLine([X_S5_1, Y_KICK, zFrontRight], [X_S5_1, Y_LOW_DOOR, zFrontRight], '하부 750', [20, 0]);
       }
 
       requestAnimationFrame(render);
@@ -474,7 +582,7 @@
         document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const v = btn.dataset.view;
-        if (v === 'iso')   { state.yaw = -0.38; state.pitch = 0.18; }
+        if (v === 'iso')   { state.yaw = -0.36; state.pitch = 0.16; }
         if (v === 'front') { state.yaw = 0;     state.pitch = 0.04; }
         if (v === 'side')  { state.yaw = -Math.PI / 2; state.pitch = 0.06; }
         if (v === 'top')   { state.yaw = -0.2;  state.pitch = 1.02; }
@@ -500,6 +608,20 @@
       state.showDims = !state.showDims;
       btnDims.classList.toggle('active', state.showDims);
       btnDims.textContent = state.showDims ? '📏 치수 ON' : '📏 치수 OFF';
+    });
+
+    const btnStripMode = document.getElementById('btnStripMode');
+    btnStripMode.addEventListener('click', () => {
+      if (state.stripMode === 'black') {
+        state.stripMode = 'sus';
+        btnStripMode.textContent = '✨ 20mm 띠 강조: SUS';
+      } else if (state.stripMode === 'sus') {
+        state.stripMode = 'highlight';
+        btnStripMode.textContent = '✨ 20mm 띠 강조: 오렌지';
+      } else {
+        state.stripMode = 'black';
+        btnStripMode.textContent = '✨ 20mm 띠 강조: 블랙';
+      }
     });
   </script>
 </body>
