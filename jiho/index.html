@@ -1004,6 +1004,10 @@ body.theme-rian .word-top h2{color:#7d2c53}
 .wt-page{display:block;font-size:.64rem;font-weight:800;color:#93a0b8;margin-top:2px}
 .wt-am{font-size:1rem;margin-right:3px}
 .wt-none{color:#c3ccdd;font-weight:900}
+.wt tbody td.wt-vac{background:linear-gradient(170deg,#fff7ef,#ffeedd);border-color:#ffd9bd;border-radius:10px;text-align:center;vertical-align:middle;padding:10px 6px}
+.wt-vac .wt-am{display:block;font-size:1.5rem;margin:0 0 2px}
+.wt-vac b{display:block;font-size:.88rem;font-weight:900;color:#c2410c;letter-spacing:.08em}
+.wt-vac small{display:block;font-size:.62rem;font-weight:800;color:#9a5a2b;line-height:1.45;margin-top:5px;word-break:keep-all}
 .week-days{display:none;gap:10px;grid-template-columns:1fr}
 @media(max-width:899px){
   .week-table-wrap{display:none}
@@ -1011,6 +1015,10 @@ body.theme-rian .word-top h2{color:#7d2c53}
 }
 .wd-card{border:1px solid #e7eefb;border-radius:14px;padding:10px 12px;background:#fff}
 .wd-card.today{border-color:#2f6bff;background:linear-gradient(165deg,#fff,#eff5ff);box-shadow:0 0 0 3px rgba(47,107,255,.12)}
+.wd-card.vac{border-color:#ffd9bd;background:linear-gradient(165deg,#fff,#fff6ee)}
+.wd-card.vac.today{border-color:#2f6bff}
+.wd-card.vac .wd-head b{color:#c2410c}
+.wd-card.vac .wd-v b{color:#c2410c}
 .wd-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .wd-head b{font-size:.95rem;font-weight:900;color:#1f4fd8}
 .wd-head span{font-size:.72rem;font-weight:800;color:#8b98b0}
@@ -1288,8 +1296,8 @@ body.theme-rian .word-top h2{color:#7d2c53}
     <section class="card week-card" id="weekCard" aria-labelledby="weekTitle">
       <div class="card-head week-head">
         <h2 id="weekTitle">🏫 학교 주간학습안내</h2>
-        <span class="week-range" id="weekRange">12월 14일 ~ 12월 18일 · 19주</span>
-        <span class="pill accent" id="weekTodayPill">오늘은 목요일</span>
+        <span class="week-range" id="weekRange">12월 21일 ~ 12월 24일 · 20주</span>
+        <span class="pill accent" id="weekTodayPill">다음 주 자료</span>
       </div>
       <div class="week-today" id="weekTodayPrep"></div>
       <div class="week-table-wrap">
@@ -1305,7 +1313,7 @@ body.theme-rian .word-top h2{color:#7d2c53}
     <section class="card notice-card" id="weekNoticeCard">
       <div class="card-head">
         <h2>📮 가정통신</h2>
-        <span class="muted">광주광명초등학교 · 19주</span>
+        <span class="muted">광주광명초등학교 · 20주</span>
       </div>
       <div class="notice-body" id="weekNotice"></div>
     </section>
@@ -1561,70 +1569,63 @@ const WEEK_PERIODS = [
   ['4교시', '11:30~12:10'], ['5교시', '13:00~13:40']
 ];
 const WEEKPLANS = [{
-  week: 19, from: '2026-12-14', to: '2026-12-18',
+  week: 20, from: '2026-12-21', to: '2026-12-24',
   days: [
     {
-      dow: 1, md: '12월 14일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
-        { s: '국어', c: 'kr', t: '인물의 모습과 행동을 상상할 수 있다', p: '250-259 (104-105)쪽' },
-        { s: '국어', c: 'kr', t: '얼굴을 보고 인물의 행동과 생각을 안다', p: '260-263 (106-109)쪽' },
-        { s: '수학', c: 'math', t: '뺄셈을 알아보아요', p: '134-137 (86-89)쪽' },
-        { s: '수학', c: 'math', t: '뺄셈을 알아보아요', p: '134-137 (86-89)쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(즐) 4순 씨름 중심 잡기', p: '62-63, 64-65쪽' }
+      dow: 1, md: '12월 21일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
+        { s: '이야기 1-2', c: 'story', t: '(즐) 4사람이 많은 곳에 왔어요', p: '80-81쪽' },
+        { s: '국어', c: 'kr', t: '배운 내용을 실천할 수 있다', p: '274-275쪽' },
+        { s: '수학', c: 'math', t: '준비해요·계획해요', p: '146-149쪽' },
+        { s: '수학', c: 'math', t: '해 봐요', p: '150-151쪽' },
+        { s: '자율', c: 'self', t: '장애 이해교육', p: '-' }
       ]
     },
     {
-      dow: 2, md: '12월 15일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
-        { s: '이야기 1-2', c: 'story', t: '(전담) 영화관에 왔어요', p: '78-79쪽' },
-        { s: '국어', c: 'kr', t: '얼굴을 보고 인물의 행동과 생각을 안다', p: '260-263 (106-109)쪽' },
-        { s: '국어', c: 'kr', t: '얼굴을 보고 인물의 행동과 생각을 안다', p: '260-263 (106-109)쪽' },
-        { s: '수학', c: 'math', t: '덧셈과 뺄셈을 해 봐요', n: '(1/2)', p: '138-141 (90-93)쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(슬) 20장한 점을 찾아라', p: '56-57쪽' }
+      dow: 2, md: '12월 22일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
+        { s: '국어', c: 'kr', t: '배운 내용을 마무리할 수 있다', n: '(1/2)', p: '276-279쪽' },
+        { s: '수학', c: 'math', t: '마무리해요', p: '152-153쪽' },
+        { s: '이야기 1-2', c: 'story', t: '(슬) 우리 반 주제를 만들어요', p: '82-83쪽' },
+        { s: '이야기 1-2', c: 'story', t: '(바) 2질문으로 수업을 만들어요', p: '84-85쪽' },
+        { s: '자율', c: 'self', t: '겨울철 야외활동 안전교육/겨울 방학 계획세우기', p: '-' }
       ]
     },
     {
-      dow: 3, md: '12월 16일', morning: ['📌', '나침반 5분 안전교육', '8:50~'], p: [
-        { s: '국어', c: 'kr', t: '이야기를 읽고 생각이나 느낌을 나눌 수 있다', n: '(1/2)', p: '264-273 (106-109)쪽' },
-        { s: '수학', c: 'math', t: '덧셈과 뺄셈을 해 봐요', n: '(2/2)', p: '138-141 (90-93)쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(즐) 5살이 술래잡기', p: '66-67쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(즐) 7링보볼링', p: '68-69, 70-71쪽' },
+      dow: 3, md: '12월 23일', morning: ['📌', '나침반 5분 안전교육', '8:50~'], p: [
+        { s: '국어', c: 'kr', t: '배운 내용을 마무리할 수 있다', n: '(2/2)', p: '276-279쪽' },
+        { s: '이야기 1-2', c: 'story', t: '(즐) 3주제 수업 만들기', p: '86-87쪽' },
+        { s: '이야기 1-2', c: 'story', t: '(즐) 4놀이 수업 만들기', p: '88-89쪽' },
+        { s: '이야기 1-2', c: 'story', t: '(바) 5안전 수업 만들기', p: '90-91쪽' },
         null
       ]
     },
     {
-      dow: 4, md: '12월 17일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
-        { s: '진로', c: 'self', t: '다양한 직업 탐구하기', n: '(진로활동)', p: '-' },
-        { s: '진로', c: 'self', t: '꿈을 위해 내가 할 수 있는 일 생각해보기', n: '(진로활동)', p: '-' },
-        { s: '수학', c: 'math', t: '수학이랑 확인해요', p: '142-143 (94)쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(바) 8공 들고 이동하기', p: '72-73쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(바) 도서관에 왔어요', p: '74-75쪽' }
+      dow: 4, md: '12월 24일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
+        { s: '자율', c: 'self', t: '성폭력 및 디지털 성범죄 예방교육/실종유괴 예방교육', p: '-' },
+        { s: '자율', c: 'self', t: '폭설예방교육/교통안전교육', p: '-' },
+        { s: '수학', c: 'math', t: '심화,보충 (담임재량)', p: '-' },
+        { s: '이야기 1-2', c: 'story', t: '(바) 지금 여기 나의 이야기', p: '92-93쪽' },
+        null
       ]
     },
     {
-      dow: 5, md: '12월 18일', morning: ['📖', '아침독서', '그림책 1권 준비'], p: [
-        { s: '국어', c: 'kr', t: '이야기를 읽고 생각이나 느낌을 나눌 수 있다', n: '(2/2)', p: '264-273 (106-109)쪽' },
-        { s: '수학', c: 'math', t: '수학이랑 만들어요', p: '144-145쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(바) 2무대에 올라가요', p: '76-77쪽' },
-        { s: '이야기 1-2', c: 'story', t: '(바) 3영화관에 왔어요', p: '78-79쪽' },
-        null
-      ]
+      dow: 5, md: '12월 25일',
+      vac: { e: '🏖️', t: '겨울방학', p: '12월 25일(금) ~ 2월 28일(일)', g: '개학 3월 2일(화) 09:00 · 2학년 교실' }
     }
   ],
   notice: {
     items: [
-      { e: '🎭', t: '12.21(월) 학예회 안내', s: '친구들 앞에서 보여줄 장기들을 가정에서 미리 준비합니다. (예: 태권도, 춤, 노래, 내가 만든 작품 가져와서 보여주기, 악기 연주하는 거 영상으로 찍어오기 등)', star: true },
-      { e: '😷', t: '가을, 겨울 갑자기 추워지면서 호흡기 질환이나 감기 등 질병이 발생하고 있습니다', s: '기침이 나는 경우 ‘마스크’를 착용하고 등교합니다.' },
-      { e: '🏫', t: '2027학년도 돌봄교실 신청 안내', s: '안내문은 12월 첫 주에 배부했어요(없으면 이알리미 참고). 서류 제출 기한: 12월 15일(화) ~ 12월 17일(목) 오후 12시~5시, 반드시 돌봄교실에 직접 제출 (문의: 돌봄교실 070-5024-6332)', star: true },
-      { e: '🏗️', t: '겨울방학 중 공사 관련 안내', s: '냉난방 개선(본관동·별관동 교실, 강당, 지킴이실) + 급식소 환경개선 공사 · 공사기간 2026년 12월 25일 ~ 2027년 2월 19일 · 방학 중 돌봄교실·유치원은 운영, 도서실·방과후·늘봄교실은 미운영' },
-      { e: '🛡️', t: '[ 안전 교육 ]' }
+      { e: '🎒', t: '종업식(겨울 방학식) 안내 · 12월 24일(목)', s: '종업식(방학식) 날 급식을 하고 하교합니다. 날짜를 미리 확인해 개인 일정 조정에 참고하세요. (원지에 2025년으로 인쇄되어 있지만 2026년 12월 24일 목요일이 맞습니다.)', star: true },
+      { e: '📦', t: '개인 물건은 12월 21일(월)부터 조금씩 가져가요', s: '방학 전에 모든 개인 물건을 집으로 가져갑니다. 방학 중에는 출입이 금지되어 절대 가져갈 수 없으니 12월 21일(월)부터 교실에 있는 개인 물건을 조금씩 집으로 가져갑니다.' },
+      { e: '📚', t: '교과서는 12월 22일(화)에 학교에서 수거 예정', s: '집으로 가져갈 학생들은 미리 선생님께 이야기해 주시기 바랍니다.' },
+      { e: '📜', t: '종업식 당일 1학년 2학기 통지표를 배부합니다' },
+      { e: '📝', t: '현장체험학습 신청서를 제출할 예정이면 미리 알려 주세요', s: '종업식(방학식) 전후로 현장체험학습 신청서를 제출하실 예정인 경우 미리 알려 주시기 바랍니다.' },
+      { e: '🏗️', t: '겨울방학 중 공사(본관동 및 별관동 냉난방 개선 공사 외) 관련 안내', s: '돌봄 학생을 제외한 모든 학생은 방학 중 학교 출입 금지(건물, 운동장, 놀이터 출입 금지)', star: true },
+      { e: '🚪', t: '정문 개방 · 돌봄 학생은 정문으로만 통학', s: '공사 때문에 후문은 개방하지 않으며 차량도 정문으로만 진출입합니다. 가정에서도 교통안전 지도를 각별히 해 주시기 바랍니다.' },
+      { e: '🏫', t: '돌봄교실: 신관동 1층 (1-1, 1-2, 1-3)' },
+      { e: '🏖️', t: '겨울방학 안내 · 12월 25일(금) ~ 2월 28일(일)', s: '개학일: 3월 2일(화) 09:00까지 등교 · 2학년 교실로 등교 · 일과 정상 운영 · 급식 실시 · 실내화, 필기도구 준비', star: true },
+      { e: '📋', t: '반편성 결과(가~바) 확인', s: '2월 22일(월) 14시 이후 학교 홈페이지에서 확인할 수 있습니다.' }
     ],
-    rules: [
-      '교통질서 지키기(횡단보도, 건널목 신호등 지키기, 우측통행 준수)',
-      '공사장 근처에서 놀지 않기, 길가에서 공놀이나 밀치기 장난 하지 않기',
-      '운동하기 전에 반드시 준비운동을 미리 하고, 다쳤을 경우 응급처치 받기',
-      '부모님 동의 없이 사진, 주소, 전화번호 등 개인 신상 정보를 웹상에 공개하지 않기',
-      '다른 친구들 앞에서 귓속말을 하는 행동하지 않고 친구와 둘이 있을 때 대화하기',
-      '겨울철 손발 자주 씻어 감염병을 예방하고, 기침 콧물 감기 시에는 마스크 착용하기'
-    ]
+    rules: []
   }
 }, {
   week: 18, from: '2026-12-07', to: '2026-12-11',
@@ -2772,7 +2773,12 @@ const MY_EVENTS = [
   { date: '2026-12-02', e: '🎂', n: '로기 생일', c: 'bday', note: '축하해 주세요', my: true },
   { date: '2026-12-03', e: '🏥', n: '용인세브란스병원', c: 'hos', note: '병원 가는 날', my: true },
   { date: '2026-12-15', e: '🏫', n: '돌봄교실 서류 제출', c: 'school', note: '12/15~17 오후 12시~5시 · 돌봄교실에 직접 제출', my: true },
-  { date: '2026-12-21', e: '🎭', n: '학예회', c: 'school', note: '장기 발표 준비', my: true }
+  { date: '2026-12-21', e: '🎭', n: '학예회', c: 'school', note: '장기 발표 준비 · 오늘부터 교실 개인 물건을 조금씩 집으로 가져가요', my: true },
+  { date: '2026-12-22', e: '📚', n: '교과서 수거', c: 'school', note: '학교에서 교과서를 걷어요 · 집으로 가져갈 학생은 미리 선생님께 이야기', my: true },
+  { date: '2026-12-24', e: '🎒', n: '종업식·통지표', c: 'school', note: '종업식(겨울 방학식) · 급식 후 하교 · 1학년 2학기 통지표 배부', my: true },
+  { date: '2026-12-25', e: '🏖️', n: '겨울방학 시작', c: 'school', note: '겨울방학 12/25~2/28 · 개학 3월 2일(화) 09:00', my: true },
+  { date: '2027-02-22', e: '📋', n: '반편성 확인', c: 'school', note: '2월 22일(월) 14시 이후 학교 홈페이지에서 확인', my: true },
+  { date: '2027-03-02', e: '🎓', n: '개학', c: 'school', note: '3월 2일(화) 09:00까지 2학년 교실로 등교 · 급식 실시 · 실내화·필기도구', my: true }
 ];
 function myEventsOn(key) { return MY_EVENTS.filter(function (x) { return x.date === key; }); }
 let schEvents = {};   /* 'YYYY-MM-DD' -> [{ n: 이름, k: 종류 }] */
@@ -2949,13 +2955,13 @@ function renderCalendar() {
   let count = 0, myCount = 0;
   for (let d = 1; d <= days; d++) {
     const dt = new Date(y, m, d), key = dk(dt);
-    const ev = (schEvents[key] || []).concat(myEventsOn(key));
+    const ev = myEventsOn(key).concat(schEvents[key] || []);
     /* 방학처럼 여러 날 이어지는 일정은 시작일에만 표시하고, 기간은 배경으로 은은하게 */
     const shown = [], runDay = [];
     ev.forEach(it => {
       if (SCH_RUN.test(it.n)) {
         const r = schRunInfo(key, it.n);
-        if (r.s === key) shown.push({ n: it.n, k: it.k, run: r });
+        if (r.s === key) shown.push(Object.assign({}, it, { run: r }));
         else runDay.push(it);
       } else shown.push(it);
     });
@@ -2968,15 +2974,15 @@ function renderCalendar() {
     if (shown.length) cls.push('has-ev');
     if (shown.some(it => it.my)) cls.push('has-my');
     if (runDay.length && !shown.length) cls.push('in-run');
-    const list = shown.slice(0, 2);
+    const list = shown.slice(0, 3);
     const evs = list.map(it => '<span class="ecal-ev' + (it.my ? ' my' : '') + '" title="' + escHTML(it.my ? it.n : schTitle(it)) + '">' + (it.e || schEmoji(it.n, it.k)) + '</span>').join('')
-      + (shown.length > 2 ? '<span class="ecal-more">+' + (shown.length - 2) + '</span>' : '');
+      + (shown.length > 3 ? '<span class="ecal-more">+' + (shown.length - 3) + '</span>' : '');
     const names = list.map(it => '<span class="ecal-name ' + (it.my ? 'my' : 'sch') + '" title="' + escHTML(it.my ? it.n : schTitle(it)) + '">' + escHTML(it.my ? myShort(it.n) : schShort(it.n)) + '</span>').join('');
     /* 폰(≤560px)에서는 아이콘만으로는 무슨 일정인지 몰라서, 아이콘 아래에 한글 이름을 붙인 뱃지로 보여 준다 */
     const mnames = list.map(it => '<span class="ecal-mpill' + (it.my ? ' my' : ' sch') + '" title="' + escHTML(it.my ? it.n : schTitle(it)) + '">' +
         '<i class="m-ico">' + (it.e || schEmoji(it.n, it.k)) + '</i>' +
         '<b class="m-nm">' + escHTML(it.my ? myShort(it.n) : schShort(it.n)) + '</b></span>').join('')
-      + (shown.length > 2 ? '<span class="ecal-mpill more">+' + (shown.length - 2) + '</span>' : '');
+      + (shown.length > 3 ? '<span class="ecal-mpill more">+' + (shown.length - 3) + '</span>' : '');
     cells += '<div class="' + cls.join(' ') + '" data-d="' + key + '"><span class="dnum">' + d + '</span>' +
       '<span class="ecal-evs">' + evs + '</span><span class="ecal-names">' + names + '</span>' +
       '<span class="ecal-mnames">' + mnames + '</span></div>';
@@ -3029,6 +3035,10 @@ function wpCellHTML(it, on) {
     + (it.t ? '<span class="wt-txt">' + it.t + (it.n ? ' <b>' + it.n + '</b>' : '') + '</span>' : '')
     + (it.p ? '<span class="wt-page">' + it.p + '</span>' : '') + '</td>';
 }
+function weekLastClassDow(w) {
+  const ds = (w.days || []).filter(d => !d.vac);
+  return ds.length ? ds[ds.length - 1].dow : 5;
+}
 function renderWeek() {
   const head = $('#weekTableHead'), body = $('#weekTableBody');
   if (!head || !body) return;
@@ -3038,16 +3048,17 @@ function renderWeek() {
   if (!w) return;
   const todayKey = dk(now);
   const dayKey = d => dk(weekDateOf(w, d.dow));
+  const lastDow = weekLastClassDow(w);
 
   const range = $('#weekRange');
-  if (range) range.textContent = fmtMD(weekDateOf(w, 1)) + ' ~ ' + fmtMD(weekDateOf(w, 5)) + ' · ' + w.week + '주';
+  if (range) range.textContent = fmtMD(weekDateOf(w, 1)) + ' ~ ' + fmtMD(weekDateOf(w, lastDow)) + ' · ' + w.week + '주';
 
   /* 오늘 요일 강조 */
   const isToday = d => dayKey(d) === todayKey;
   const todayDay = w.days.filter(isToday)[0] || null;
   const pill = $('#weekTodayPill');
   if (pill) {
-    pill.textContent = todayDay ? '오늘은 ' + DOW[todayDay.dow] + '요일'
+    pill.textContent = todayDay ? ('오늘은 ' + DOW[todayDay.dow] + '요일' + (todayDay.vac ? ' · ' + todayDay.vac.t : ''))
       : (cur.upcoming ? '다음 주 자료' : (cur.current ? '이번 주 자료' : '지난 주 자료'));
     pill.classList.toggle('warn', !todayDay);
   }
@@ -3055,16 +3066,20 @@ function renderWeek() {
   /* 오늘 아침 준비물 */
   const tp = $('#weekTodayPrep');
   if (tp) {
-    if (todayDay) {
+    if (todayDay && todayDay.vac) {
+      tp.innerHTML = '<b class="wtp-t">' + todayDay.vac.e + ' 오늘(' + DOW[todayDay.dow] + ')부터 ' + todayDay.vac.t + '</b>'
+        + '<span class="wtp-v">' + todayDay.vac.p + '</span>'
+        + '<span class="wtp-v wtp-1">' + todayDay.vac.g + '</span>';
+    } else if (todayDay) {
       const m0 = todayDay.morning || [];
       tp.innerHTML = '<b class="wtp-t">🎒 오늘(' + DOW[todayDay.dow] + ') 아침</b>'
         + '<span class="wtp-v">' + (m0[0] || '') + ' ' + (m0[1] || '') + ' · <b>' + (m0[2] || '') + '</b></span>'
         + (todayDay.p[0] ? '<span class="wtp-v wtp-1">1교시 ' + todayDay.p[0].s + ' · ' + todayDay.p[0].t + (todayDay.p[0].n ? ' ' + todayDay.p[0].n : '') + '</span>' : '');
     } else if (cur.upcoming) {
-      tp.innerHTML = '<b class="wtp-t">📅 다음 주 ' + fmtMD(weekDateOf(w, 1)) + ' ~ ' + fmtMD(weekDateOf(w, 5)) + ' 자료예요</b>'
+      tp.innerHTML = '<b class="wtp-t">📅 다음 주 ' + fmtMD(weekDateOf(w, 1)) + ' ~ ' + fmtMD(weekDateOf(w, lastDow)) + ' 자료예요</b>'
         + '<span class="wtp-v">월요일부터 이 자료로 수업해요.</span>';
     } else {
-      tp.innerHTML = '<b class="wtp-t">📅 ' + fmtMD(weekDateOf(w, 1)) + ' ~ ' + fmtMD(weekDateOf(w, 5)) + ' 자료예요</b>'
+      tp.innerHTML = '<b class="wtp-t">📅 ' + fmtMD(weekDateOf(w, 1)) + ' ~ ' + fmtMD(weekDateOf(w, lastDow)) + ' 자료예요</b>'
         + '<span class="wtp-v">이번 주 주간학습안내가 오면 그 주 자료로 바뀝니다.</span>';
     }
   }
@@ -3074,25 +3089,37 @@ function renderWeek() {
     '<th class="' + (isToday(d) ? 'today' : '') + '"><span class="wt-dow">' + DOW[d.dow] + '</span><small>' + d.md + '</small></th>'
   ).join('');
   let rows = '<tr><th class="wt-rowhead">아침활동</th>' + w.days.map(d => {
+    if (d.vac) {
+      /* 겨울방학처럼 수업이 없는 날은 아침활동~5교시를 한 칸으로 합쳐 보여 준다 */
+      return '<td class="wt-vac' + (isToday(d) ? ' today' : '') + '" rowspan="' + (1 + WEEK_PERIODS.length) + '">'
+        + '<span class="wt-am">' + d.vac.e + '</span><b>' + d.vac.t + '</b>'
+        + '<small>' + d.vac.p + '</small><small>' + d.vac.g + '</small></td>';
+    }
     const m0 = d.morning || [];
     return '<td class="' + (isToday(d) ? 'today' : '') + '"><span class="wt-am">' + (m0[0] || '') + '</span><span class="wt-txt">' + (m0[1] || '') + '</span>' + (m0[2] ? '<span class="wt-page">' + m0[2] + '</span>' : '') + '</td>';
   }).join('') + '</tr>';
   rows += WEEK_PERIODS.map((pp, i) => '<tr><th class="wt-rowhead"><b>' + pp[0] + '</b><small>' + pp[1] + '</small></th>'
-    + w.days.map(d => wpCellHTML(d.p ? d.p[i] : null, isToday(d))).join('') + '</tr>').join('');
+    + w.days.map(d => d.vac ? '' : wpCellHTML(d.p ? d.p[i] : null, isToday(d))).join('') + '</tr>').join('');
   body.innerHTML = rows;
 
   /* 날짜별 카드 (좁은 화면) */
   const cards = $('#weekDays');
   if (cards) {
-    cards.innerHTML = w.days.map(d => '<div class="wd-card' + (isToday(d) ? ' today' : '') + '">'
-      + '<div class="wd-head"><b>' + DOW[d.dow] + '요일</b><span>' + d.md + '</span>' + (isToday(d) ? '<em>오늘</em>' : '') + '</div>'
-      + '<div class="wd-row"><span class="wd-k">아침</span><span class="wd-v">' + (d.morning ? d.morning.join(' ') : '—') + '</span></div>'
-      + WEEK_PERIODS.map((pp, i) => {
-        const it = d.p ? d.p[i] : null;
-        return '<div class="wd-row"><span class="wd-k">' + pp[0] + '</span><span class="wd-v">'
-          + (it ? '<i class="wt-subj ' + it.c + '">' + it.s + '</i> ' + it.t + (it.n ? ' <b>' + it.n + '</b>' : '') + (it.p ? ' <small>' + it.p + '</small>' : '') : '<span class="wt-none">—</span>')
-          + '</span></div>';
-      }).join('') + '</div>').join('');
+    cards.innerHTML = w.days.map(d => {
+      const cardHead = '<div class="wd-head"><b>' + DOW[d.dow] + '요일</b><span>' + d.md + '</span>' + (isToday(d) ? '<em>오늘</em>' : '') + '</div>';
+      if (d.vac) {
+        return '<div class="wd-card vac' + (isToday(d) ? ' today' : '') + '">' + cardHead
+          + '<div class="wd-row"><span class="wd-k">방학</span><span class="wd-v"><b>' + d.vac.e + ' ' + d.vac.t + '</b> <small>' + d.vac.p + ' · ' + d.vac.g + '</small></span></div></div>';
+      }
+      return '<div class="wd-card' + (isToday(d) ? ' today' : '') + '">' + cardHead
+        + '<div class="wd-row"><span class="wd-k">아침</span><span class="wd-v">' + (d.morning ? d.morning.join(' ') : '—') + '</span></div>'
+        + WEEK_PERIODS.map((pp, i) => {
+          const it = d.p ? d.p[i] : null;
+          return '<div class="wd-row"><span class="wd-k">' + pp[0] + '</span><span class="wd-v">'
+            + (it ? '<i class="wt-subj ' + it.c + '">' + it.s + '</i> ' + it.t + (it.n ? ' <b>' + it.n + '</b>' : '') + (it.p ? ' <small>' + it.p + '</small>' : '') : '<span class="wt-none">—</span>')
+            + '</span></div>';
+        }).join('') + '</div>';
+    }).join('');
   }
 
   const note = $('#weekNote');
