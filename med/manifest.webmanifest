@@ -1,7 +1,9 @@
 {
+  "id": "/morning-dashboard/med/",
   "name": "우리집 병원·약 달력",
   "short_name": "병원·약 달력",
-  "start_url": "./",
+  "start_url": "/morning-dashboard/med/",
+  "scope": "/morning-dashboard/med/",
   "display": "standalone",
   "background_color": "#F7F8FA",
   "theme_color": "#0D9488",

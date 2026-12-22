@@ -1,7 +1,9 @@
 {
+  "id": "/morning-dashboard/pantry/",
   "name": "우리집 냉장고",
   "short_name": "냉장고",
-  "start_url": "./",
+  "start_url": "/morning-dashboard/pantry/",
+  "scope": "/morning-dashboard/pantry/",
   "display": "standalone",
   "background_color": "#f6f7f9",
   "theme_color": "#2563eb",
