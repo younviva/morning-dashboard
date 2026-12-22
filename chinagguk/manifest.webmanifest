@@ -1,7 +1,7 @@
 {
   "id": "/morning-dashboard/chinagguk/",
-  "name": "차이나꾹 사입 내역",
-  "short_name": "차이나꾹",
+  "name": "사입내역",
+  "short_name": "사입내역",
   "start_url": "/morning-dashboard/chinagguk/",
   "scope": "/morning-dashboard/chinagguk/",
   "display": "standalone",
