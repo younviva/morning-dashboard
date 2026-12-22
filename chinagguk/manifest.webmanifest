@@ -1,0 +1,30 @@
+{
+  "id": "/morning-dashboard/chinagguk/",
+  "name": "차이나꾹 사입 내역",
+  "short_name": "차이나꾹",
+  "start_url": "/morning-dashboard/chinagguk/",
+  "scope": "/morning-dashboard/chinagguk/",
+  "display": "standalone",
+  "background_color": "#FBF6F0",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "icon-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
