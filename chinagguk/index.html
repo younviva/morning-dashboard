@@ -444,6 +444,8 @@
   .sm-stat.cost .v { color: var(--red); }
   .sm-stat.settle .v { color: var(--green); }
   .sm-stat.qty .v { color: var(--accent); }
+  .sm-stat.profit .v { color: #0f766e; }
+  .sm-stat.margin .v { color: var(--indigo); }
   .sm-table-wrap { margin-top: 9px; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .sm-table { width: 100%; border-collapse: collapse; font-size: 11.2px; font-variant-numeric: tabular-nums; }
   .sm-table th { font-size: 10.3px; color: var(--ink-3); font-weight: 700; text-align: right; padding: 4px 5px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -452,9 +454,13 @@
   .sm-table td.m { font-weight: 800; color: var(--ink-2); }
   .sm-table td.cost { color: var(--red); font-weight: 700; }
   .sm-table td.settle { color: var(--green); font-weight: 700; }
+  .sm-table td.profit { color: #0f766e; font-weight: 700; }
+  .sm-table td.profit.neg { color: var(--red); }
+  .sm-table td.margin { color: var(--indigo); font-weight: 700; }
   .sm-table td.pur { color: var(--ink-2); }
   .sm-table tr.total td { border-top: 1px solid var(--line); border-bottom: 0; font-weight: 800; }
   .sm-note { font-size: 11.3px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; word-break: keep-all; }
+  .sm-scroll-hint { font-size: 10.5px; color: var(--ink-3); text-align: right; margin-top: 6px; margin-bottom: -4px; }
 </style>
 </head>
 <body>
@@ -1003,15 +1009,21 @@ function renderSalesMonthly() {
   const legend = view === 'money'
     ? '<div class="sm-legend"><span><i style="background:var(--indigo)"></i>매출(로켓그로스)</span><span><i style="background:var(--red)"></i>매출 원가(매칭분)</span><span><i style="background:var(--green)"></i>정산금</span></div>'
     : '<div class="sm-legend"><span><i style="background:var(--accent)"></i>1~11월 판매량(개)</span><span><i style="background:var(--accent-2)"></i>12월(12/1~12/23)</span></div>';
-  let rows = sm.months.map(d =>
-    '<tr><td class="m">' + d.m + '월</td>' +
-    '<td>' + fmt(d.qty) + '</td>' +
-    '<td>' + fmt(d.revenue) + '</td>' +
-    '<td class="cost">' + fmt(d.cost) + '</td>' +
-    '<td class="settle">' + fmt(d.settlement) + '</td>' +
-    '<td class="pur">' + (d.purchase ? fmt(d.purchase) : '–') + '</td></tr>'
-  ).join('');
-  rows += '<tr class="total"><td>합계</td><td>' + fmt(t.qty) + '</td><td>' + fmt(t.revenue) + '</td><td class="cost">' + fmt(t.cost) + '</td><td class="settle">' + fmt(t.settlement) + '</td><td class="pur">' + fmt(t.purchase) + '</td></tr>';
+  let rows = sm.months.map(d => {
+    const profit = (d.settlement || 0) - (d.cost || 0);
+    const margin = d.revenue > 0 ? (profit / d.revenue * 100).toFixed(1) + '%' : '–';
+    return '<tr><td class="m">' + d.m + '월</td>' +
+      '<td>' + fmt(d.qty) + '</td>' +
+      '<td>' + fmt(d.revenue) + '</td>' +
+      '<td class="cost">' + fmt(d.cost) + '</td>' +
+      '<td class="settle">' + fmt(d.settlement) + '</td>' +
+      '<td class="profit' + (profit < 0 ? ' neg' : '') + '">' + fmt(profit) + '</td>' +
+      '<td class="margin">' + margin + '</td>' +
+      '<td class="pur">' + (d.purchase ? fmt(d.purchase) : '–') + '</td></tr>';
+  }).join('');
+  const totalProfit = (t.settlement || 0) - (t.cost || 0);
+  const totalMargin = t.revenue > 0 ? (totalProfit / t.revenue * 100).toFixed(1) + '%' : '–';
+  rows += '<tr class="total"><td>합계</td><td>' + fmt(t.qty) + '</td><td>' + fmt(t.revenue) + '</td><td class="cost">' + fmt(t.cost) + '</td><td class="settle">' + fmt(t.settlement) + '</td><td class="profit' + (totalProfit < 0 ? ' neg' : '') + '">' + fmt(totalProfit) + '</td><td class="margin">' + totalMargin + '</td><td class="pur">' + fmt(t.purchase) + '</td></tr>';
   el.innerHTML =
     '<div class="sm-card">' +
       '<div class="sm-title">2026년 월별 판매량 · 매출 원가</div>' +
@@ -1027,12 +1039,15 @@ function renderSalesMonthly() {
         '<div class="sm-stat cost"><div class="k">매출 원가 (매칭분)</div><div class="v num">' + won(t.cost) + '</div><div class="s">매칭 매출 ' + won(t.matchedRevenue) + ' (' + t.revMatchPct + '%)</div></div>' +
         '<div class="sm-stat settle"><div class="k">정산금 (로켓그로스)</div><div class="v num">' + won(t.settlement) + '</div><div class="s">로켓그로스 매출 ' + won(t.revenue) + '</div></div>' +
         '<div class="sm-stat"><div class="k">2026 사입액</div><div class="v num">' + won(t.purchase) + '</div><div class="s">사입 시점 기준 · 재고 포함</div></div>' +
+        '<div class="sm-stat profit"><div class="k">추정 이익 (정산−매칭원가)</div><div class="v num">' + won(totalProfit) + '</div><div class="s">미매칭 원가·광고비 차감 전</div></div>' +
+        '<div class="sm-stat margin"><div class="k">추정 이익률 (매출 대비)</div><div class="v num">' + totalMargin + '</div><div class="s">정산금÷매출 ' + (t.revenue > 0 ? (t.settlement / t.revenue * 100).toFixed(1) + '%' : '–') + '</div></div>' +
       '</div>' +
+      '<div class="sm-scroll-hint">← 표를 옆으로 밀어 보세요 →</div>' +
       '<div class="sm-table-wrap"><table class="sm-table">' +
-        '<thead><tr><th>월</th><th>판매량</th><th>매출(원)</th><th>원가(매칭)</th><th>정산금</th><th>사입액</th></tr></thead>' +
+        '<thead><tr><th>월</th><th>판매량</th><th>매출(원)</th><th>원가(매칭)</th><th>정산금</th><th>이익(추정)</th><th>이익률</th><th>사입액</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
       '</table></div>' +
-      '<div class="sm-note">※ 매출 원가는 쿠팡 재고 탭의 옵션별 매입 단가가 있는 판매분만 판매량×단가로 계산했어요(미매칭 ' + fmt(t.unmatchedQty) + '개·' + won(t.unmatchedRevenue) + ' 제외: 스마일 꽃 DIY, 아기상어·카메라 비눗방울, 곱창머리끈 등). 매출·정산금은 로켓그로스 정산현황(수익 현황) 기준(사입 원가 차감 전)이고, 12월은 12/23 기준 집계 중이에요.</div>' +
+      '<div class="sm-note">※ 매출 원가는 쿠팡 재고 탭의 옵션별 매입 단가가 있는 판매분만 판매량×단가로 계산했어요(미매칭 ' + fmt(t.unmatchedQty) + '개·' + won(t.unmatchedRevenue) + ' 제외: 스마일 꽃 DIY, 아기상어·카메라 비눗방울, 곱창머리끈 등). 이익(추정)·이익률은 정산금−원가(매칭) ÷ 매출 기준이라 미매칭 원가·광고비 등이 빠져 있어 실제보다 높게 보일 수 있고, 12월은 12/23 기준 집계 중이에요.</div>' +
     '</div>';
   el.querySelectorAll('.sm-toggle button').forEach(b => b.addEventListener('click', () => { STATE.smView = b.dataset.smview; renderSalesMonthly(); }));
 }
@@ -1464,8 +1479,24 @@ function openCqSku(vid) {
 }
 
 /* ---------- tabs & init ---------- */
+const TAB_STORE_KEY = 'chinagguk_active_tab_v1';
+const VALID_TABS = ['orders', 'payments', 'monthly', 'coupang'];
+function getSavedTab() {
+  try {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (VALID_TABS.includes(h)) return h;
+    const s = localStorage.getItem(TAB_STORE_KEY);
+    if (VALID_TABS.includes(s)) return s;
+  } catch (e) {}
+  return 'orders';
+}
 function switchTab(tab) {
+  if (!VALID_TABS.includes(tab)) tab = 'orders';
   STATE.tab = tab;
+  try { localStorage.setItem(TAB_STORE_KEY, tab); } catch (e) {}
+  if (location.hash !== '#' + tab) {
+    try { history.replaceState(null, '', '#' + tab); } catch (e) { location.hash = tab; }
+  }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('tabOrders').style.display = tab === 'orders' ? '' : 'none';
   document.getElementById('tabPayments').style.display = tab === 'payments' ? '' : 'none';
@@ -1507,7 +1538,7 @@ function initUI() {
 
   document.getElementById('globalFoot').innerHTML = '기준: ' + esc(DATA.meta.periodStart) + ' ~ ' + esc(DATA.meta.periodEnd) + ' · 수집일 ' + esc(DATA.meta.collectedAt) + ' · ' + esc(DATA.meta.note || '');
   renderAll();
-  switchTab('orders');
+  switchTab(getSavedTab());
 }
 
 /* auto unlock with saved pin */
