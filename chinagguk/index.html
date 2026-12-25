@@ -444,11 +444,11 @@
   .sm-stat.cost .v { color: var(--red); }
   .sm-stat.settle .v { color: var(--green); }
   .sm-stat.qty .v { color: var(--accent); }
-  .sm-table-wrap { margin-top: 9px; }
+  .sm-table-wrap { margin-top: 9px; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .sm-table { width: 100%; border-collapse: collapse; font-size: 11.2px; font-variant-numeric: tabular-nums; }
-  .sm-table th { font-size: 10.3px; color: var(--ink-3); font-weight: 700; text-align: right; padding: 4px 1.5px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .sm-table th:first-child, .sm-table td:first-child { text-align: left; }
-  .sm-table td { padding: 5px 1.5px; text-align: right; border-bottom: 1px dashed var(--line); white-space: nowrap; color: var(--ink); font-weight: 600; }
+  .sm-table th { font-size: 10.3px; color: var(--ink-3); font-weight: 700; text-align: right; padding: 4px 5px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .sm-table th:first-child, .sm-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; padding-left: 2px; padding-right: 8px; }
+  .sm-table td { padding: 5px 5px; text-align: right; border-bottom: 1px dashed var(--line); white-space: nowrap; color: var(--ink); font-weight: 600; }
   .sm-table td.m { font-weight: 800; color: var(--ink-2); }
   .sm-table td.cost { color: var(--red); font-weight: 700; }
   .sm-table td.settle { color: var(--green); font-weight: 700; }
