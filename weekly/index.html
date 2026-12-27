@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>주간 체크</title>
+<meta name="theme-color" content="#F6F7F9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="주간 체크">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F2F3F6;
+  --fill-hover: #E8EAEF;
+  --text: #111214;
+  --quiet: #666B75;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent-sun: #D94848;
+  --accent-sat: #2B6CB0;
+  --green: #169B56;
+  --green-soft: #E5F6EC;
+  --mark-bg: #FFF199;
+  --mark-text: #111214;
+  --week-band: #F0F3F8;
+  --radius-card: 20px;
+  --radius-in: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgba(255,255,255,0.08);
+    --fill-hover: rgba(255,255,255,0.13);
+    --text: #F4F5F7;
+    --quiet: #A9AEB8;
+    --faint: #6D737F;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent-sun: #F27474;
+    --accent-sat: #6BA8F0;
+    --green: #38C97C;
+    --green-soft: rgba(56,201,124,0.16);
+    --mark-bg: rgba(255,220,70,0.34);
+    --mark-text: #FFF6C2;
+    --week-band: rgba(255,255,255,0.045);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+button, input, textarea {
+  font-family: inherit;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+}
+button { cursor: pointer; }
+svg.glyph { display: block; width: 18px; height: 18px; flex: 0 0 auto; }
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 1px;
+}
+
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 820px) {
+  .app {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 20px 20px calc(32px + env(safe-area-inset-bottom));
+  }
+  .cal-col { position: sticky; top: 16px; }
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  min-width: 0;
+}
+
+/* Top bar inside calendar card */
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.cal-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cal-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill);
+  color: var(--text);
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.icon-btn svg { width: 18px; height: 18px; }
+.pill-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: transform 120ms ease-out;
+}
+.pill-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.dow-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-bottom: 4px;
+}
+.dow-row span.sun { color: var(--accent-sun); }
+.dow-row span.sat { color: var(--accent-sat); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+.day-cell {
+  position: relative;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 10px;
+  color: var(--text);
+  transition: transform 120ms ease-out;
+}
+.day-cell.in-week {
+  background: var(--week-band);
+  border-radius: 0;
+}
+.day-cell.in-week.week-start { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+.day-cell.in-week.week-end { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+.day-cell.other-month { color: var(--faint); }
+.day-cell.sun:not(.other-month) { color: var(--accent-sun); }
+.day-cell.sat:not(.other-month) { color: var(--accent-sat); }
+.day-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.day-cell.today .day-num {
+  box-shadow: inset 0 0 0 1.5px var(--key);
+  font-weight: 700;
+}
+.day-cell.selected .day-num {
+  background: var(--key);
+  color: var(--on-key);
+  font-weight: 700;
+  box-shadow: none;
+}
+.day-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  margin-top: 2px;
+  background: transparent;
+}
+.day-dot.partial { background: var(--faint); }
+.day-dot.done { background: var(--green); }
+.day-dot.memo { background: var(--accent-sat); }
+
+.cal-body { margin-top: 10px; }
+.cal-body.collapsed { display: none; }
+.cal-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding: 6px 8px;
+  margin-left: -8px;
+  border-radius: 10px;
+}
+.cal-toggle svg {
+  width: 17px;
+  height: 17px;
+  color: var(--quiet);
+  transition: transform 150ms ease-out;
+}
+.cal-toggle.open svg { transform: rotate(180deg); }
+.cal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fill);
+  font-size: 13px;
+  color: var(--quiet);
+}
+.cal-foot strong { color: var(--text); font-weight: 700; }
+
+/* Weekly header */
+.week-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.week-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.week-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.week-label {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.mode-tabs {
+  display: inline-flex;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.mode-tab {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.mode-tab.active {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* Day schedule cards */
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.day-card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  transition: transform 120ms ease-out;
+}
+.day-card.is-selected {
+  box-shadow: inset 0 0 0 1.5px var(--key);
+}
+.day-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  width: 100%;
+  text-align: left;
+}
+.day-card-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.day-card-title .dow.sun { color: var(--accent-sun); }
+.day-card-title .dow.sat { color: var(--accent-sat); }
+.today-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+}
+.day-progress {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.day-progress.all-done {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+/* Compact checklist row */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  width: 100%;
+  text-align: left;
+}
+.check-box {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1.6px var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-key);
+  transition: background 120ms ease-out, box-shadow 120ms ease-out;
+}
+.check-row.done .check-box {
+  background: var(--key);
+  box-shadow: none;
+}
+.check-box svg { width: 14px; height: 14px; opacity: 0; }
+.check-row.done .check-box svg { opacity: 1; }
+.check-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.check-row.done .check-text {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+.check-text.is-bold { font-weight: 800; }
+.check-text.is-mark {
+  display: inline;
+  background: linear-gradient(transparent 32%, var(--mark-bg) 32%);
+  color: var(--mark-text);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+.check-text-wrap { flex: 1; min-width: 0; }
+.style-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.fmt-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fmt-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.fmt-btn.mark-btn.active {
+  background: var(--mark-bg);
+  color: var(--mark-text);
+}
+.memo-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.memo-fmt-group {
+  display: inline-flex;
+  gap: 4px;
+}
+.past-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 13px;
+  color: var(--quiet);
+}
+.hl-mark {
+  background: var(--mark-bg);
+  color: var(--mark-text);
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.check-badge {
+  font-size: 11px;
+  color: var(--quiet);
+  background: var(--fill);
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.check-del {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--faint);
+}
+.check-del svg { width: 16px; height: 16px; }
+
+/* Inline memo preview (collapsed day) */
+.memo-preview {
+  margin-top: 6px;
+  padding: 9px 11px;
+  border-radius: var(--radius-in);
+  background: var(--fill);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text);
+  white-space: pre-wrap;
+  width: 100%;
+  text-align: left;
+}
+.memo-preview.empty {
+  color: var(--faint);
+}
+
+/* Open editor inside expanded/selected day */
+.day-editor {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.add-task-row {
+  display: flex;
+  gap: 6px;
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-in);
+  background: var(--fill);
+  font-size: 14.5px;
+  color: var(--text);
+}
+.field::placeholder, .memo-area::placeholder { color: var(--faint); }
+.add-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-in);
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.memo-area {
+  width: 100%;
+  min-height: 82px;
+  padding: 11px 12px;
+  border-radius: var(--radius-in);
+  background: var(--fill);
+  font-size: 14.5px;
+  line-height: 1.5;
+  resize: vertical;
+  color: var(--text);
+}
+.memo-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--quiet);
+  padding: 0 2px;
+}
+
+/* Bottom sheet for managing daily routines */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.38);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+}
+.backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+}
+@media (min-width: 640px) {
+  .backdrop { align-items: center; }
+  .sheet { border-radius: 22px; }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.sheet-title { font-size: 17px; font-weight: 700; }
+.sheet-desc {
+  font-size: 13px;
+  color: var(--quiet);
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+.routine-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 2px;
+  font-size: 14.5px;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+  z-index: 60;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></g></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"/><path d="M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14"/><path d="M10 11v6M14 11v6"/></g></symbol>
+</svg>
+<div class="app">
+  <section class="cal-col">
+    <div class="card">
+      <div class="cal-head" style="margin-bottom:0;">
+        <button class="cal-toggle" id="calToggleBtn" type="button" aria-expanded="false">
+          <span id="calTitle">2026년 12월</span>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+        </button>
+        <div class="cal-actions">
+          <button class="pill-btn" id="todayBtn" type="button">오늘</button>
+          <button class="pill-btn" id="openRoutineBtn" type="button">
+            <svg class="glyph" width="15" height="15" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
+            루틴
+          </button>
+        </div>
+      </div>
+      <div class="cal-body collapsed" id="calBody">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span id="weekStat" style="font-size:13px;color:var(--quiet);">이번 주 체크 <strong>0/0</strong></span>
+          <div class="cal-actions">
+            <button class="icon-btn" id="prevMonthBtn" type="button" aria-label="이전 달">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+            </button>
+            <button class="icon-btn" id="nextMonthBtn" type="button" aria-label="다음 달">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="dow-row">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="week-col">
+    <div class="week-bar">
+      <div class="week-range">
+        <button class="icon-btn" id="prevWeekBtn" type="button" aria-label="이전 주">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="week-label" id="weekLabel">12.27 ~ 01.02</div>
+        <button class="icon-btn" id="nextWeekBtn" type="button" aria-label="다음 주">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="보기 모드">
+        <button class="mode-tab active" data-mode="week" type="button" role="tab" aria-selected="true">주간 표</button>
+        <button class="mode-tab" data-mode="day" type="button" role="tab" aria-selected="false">선택일만</button>
+      </div>
+    </div>
+    <div class="day-list" id="dayList"></div>
+  </section>
+</div>
+
+<div class="backdrop" id="routineSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="routineSheetTitle">
+    <div class="sheet-head">
+      <div class="sheet-title" id="routineSheetTitle">매일 할 일 루틴</div>
+      <button class="icon-btn" id="closeRoutineBtn" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p class="sheet-desc">여기에 넣은 항목은 모든 날짜에 자동으로 떠요. 자유롭게 추가하거나 지울 수 있어요.</p>
+    <div class="add-task-row" style="margin-bottom:10px;">
+      <input class="field" id="routineInput" type="text" aria-label="매일 루틴 입력">
+      <button class="add-btn" id="addRoutineBtn" type="button">추가</button>
+    </div>
+    <div id="routineList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const DEFAULT_ROUTINES = [];
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let selectedDate = new Date(today);
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let viewMode = sessionStorage.getItem('wm.viewMode') || 'week';
+  let calOpen = sessionStorage.getItem('wm.calOpen') === '1';
+  const openMemoDays = new Set();
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmtMD(d) { return (d.getMonth() + 1) + '.' + pad(d.getDate()); }
+  function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function startOfWeek(d) { return addDays(d, -d.getDay()); } // 일요일 시작 (달력과 일치)
+  function sameDay(a, b) { return fmtKey(a) === fmtKey(b); }
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : fallback;
+    } catch (_) { return fallback; }
+  }
+
+  function getRoutines() {
+    const raw = localStorage.getItem('wm.routines');
+    if (raw === null) return DEFAULT_ROUTINES.slice();
+    return readJSON('wm.routines', DEFAULT_ROUTINES);
+  }
+  function saveRoutines(list) {
+    localStorage.setItem('wm.routines', JSON.stringify(list));
+  }
+
+  function getTasks(dateKey) { return readJSON('wm.tasks.' + dateKey, []); }
+  function saveTasks(dateKey, list) {
+    if (list.length === 0) localStorage.removeItem('wm.tasks.' + dateKey);
+    else localStorage.setItem('wm.tasks.' + dateKey, JSON.stringify(list));
+  }
+
+  function getDone(dateKey) { return readJSON('wm.done.' + dateKey, []); }
+  function saveDone(dateKey, list) {
+    if (list.length === 0) localStorage.removeItem('wm.done.' + dateKey);
+    else localStorage.setItem('wm.done.' + dateKey, JSON.stringify(list));
+  }
+
+  function getMemo(dateKey) {
+    return localStorage.getItem('wm.memo.' + dateKey) || '';
+  }
+  function saveMemo(dateKey, text) {
+    if (text.trim() === '') localStorage.removeItem('wm.memo.' + dateKey);
+    else localStorage.setItem('wm.memo.' + dateKey, text);
+  }
+
+  function getStyle(itemId) {
+    return localStorage.getItem('wm.style.' + itemId) || '';
+  }
+  function setStyle(itemId, style) {
+    if (!style) localStorage.removeItem('wm.style.' + itemId);
+    else localStorage.setItem('wm.style.' + itemId, style);
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  function renderMemoHTML(text) {
+    let s = escapeHtml(text);
+    s = s.replace(/==([^=\n]+)==/g, '<span class="hl-mark">$1</span>');
+    s = s.replace(/\*\*([^\*\n]+)\*\*/g, '<strong>$1</strong>');
+    return s;
+  }
+
+  function dayStats(dateKey, routines) {
+    const tasks = getTasks(dateKey);
+    const allIds = routines.map(r => r.id).concat(tasks.map(t => t.id));
+    const doneSet = new Set(getDone(dateKey));
+    let doneCount = 0;
+    for (const id of allIds) { if (doneSet.has(id)) doneCount++; }
+    const hasMemo = getMemo(dateKey).trim().length > 0;
+    return { total: allIds.length, done: doneCount, hasMemo, tasks, doneSet };
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  function makeGlyph(name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'glyph');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#glyph-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function renderCalendar() {
+    const calTitle = document.getElementById('calTitle');
+    calTitle.textContent = viewYear + '년 ' + (viewMonth + 1) + '월';
+
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    const routines = getRoutines();
+    const first = new Date(viewYear, viewMonth, 1);
+    const start = addDays(first, -first.getDay());
+    const selWeekStart = fmtKey(startOfWeek(selectedDate));
+    const selWeekEnd = fmtKey(addDays(startOfWeek(selectedDate), 6));
+
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(start, i);
+      const key = fmtKey(d);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-cell';
+      if (d.getMonth() !== viewMonth) btn.classList.add('other-month');
+      if (d.getDay() === 0) btn.classList.add('sun');
+      if (d.getDay() === 6) btn.classList.add('sat');
+      if (sameDay(d, today)) btn.classList.add('today');
+      if (sameDay(d, selectedDate)) btn.classList.add('selected');
+      if (key >= selWeekStart && key <= selWeekEnd) {
+        btn.classList.add('in-week');
+        if (d.getDay() === 0) btn.classList.add('week-start');
+        if (d.getDay() === 6) btn.classList.add('week-end');
+      }
+
+      const num = document.createElement('span');
+      num.className = 'day-num';
+      num.textContent = d.getDate();
+      btn.appendChild(num);
+
+      const st = dayStats(key, routines);
+      const dot = document.createElement('span');
+      dot.className = 'day-dot';
+      if (st.total > 0 && st.done === st.total) dot.classList.add('done');
+      else if (st.hasMemo) dot.classList.add('memo');
+      else if (st.done > 0) dot.classList.add('partial');
+      btn.appendChild(dot);
+
+      btn.addEventListener('click', () => {
+        selectedDate = new Date(d);
+        viewYear = d.getFullYear();
+        viewMonth = d.getMonth();
+        renderAll();
+      });
+
+      grid.appendChild(btn);
+    }
+
+    // Weekly stat
+    const ws = startOfWeek(selectedDate);
+    let wDone = 0, wTotal = 0;
+    for (let i = 0; i < 7; i++) {
+      const st = dayStats(fmtKey(addDays(ws, i)), routines);
+      wDone += st.done;
+      wTotal += st.total;
+    }
+    const statEl = document.getElementById('weekStat');
+    statEl.innerHTML = '이번 주 체크 <strong>' + wDone + '/' + wTotal + '</strong>';
+  }
+
+  function renderWeek() {
+    const ws = startOfWeek(selectedDate);
+    const we = addDays(ws, 6);
+    document.getElementById('weekLabel').textContent = fmtMD(ws) + ' ~ ' + fmtMD(we);
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      const active = tab.dataset.mode === viewMode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+
+    const list = document.getElementById('dayList');
+    list.innerHTML = '';
+    const routines = getRoutines();
+
+    const todayKey = fmtKey(today);
+    const selKey = fmtKey(selectedDate);
+    const isPastSelected = selKey < todayKey;
+
+    let days;
+    if (viewMode === 'day' || isPastSelected) {
+      days = [selectedDate];
+    } else {
+      const weekDays = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+      // 오늘 이후(오늘 포함)만 주간 표에 표시, 지나간 날은 달력 눌러서 조회
+      const upcoming = weekDays.filter(d => fmtKey(d) >= todayKey);
+      days = upcoming.length > 0 ? upcoming : weekDays;
+    }
+
+    if (isPastSelected && viewMode === 'week') {
+      const banner = document.createElement('div');
+      banner.className = 'past-banner';
+      banner.innerHTML = '<span>지나간 날짜(' + fmtMD(selectedDate) + ')를 보고 있어요.</span>';
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'pill-btn active';
+      backBtn.textContent = '오늘로';
+      backBtn.addEventListener('click', () => {
+        selectedDate = new Date(today);
+        viewYear = today.getFullYear();
+        viewMonth = today.getMonth();
+        renderAll();
+      });
+      banner.appendChild(backBtn);
+      list.appendChild(banner);
+    }
+
+    for (const d of days) {
+      const key = fmtKey(d);
+      const isSelected = sameDay(d, selectedDate);
+      const isToday = sameDay(d, today);
+      const st = dayStats(key, routines);
+
+      const card = document.createElement('div');
+      card.className = 'day-card' + (isSelected && viewMode === 'week' ? ' is-selected' : '');
+
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'day-card-head';
+
+      const title = document.createElement('div');
+      title.className = 'day-card-title';
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = fmtMD(d);
+      const dowSpan = document.createElement('span');
+      dowSpan.className = 'dow' + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '');
+      dowSpan.textContent = DOW[d.getDay()];
+      title.appendChild(dateSpan);
+      title.appendChild(dowSpan);
+      if (isToday) {
+        const tg = document.createElement('span');
+        tg.className = 'today-tag';
+        tg.textContent = '오늘';
+        title.appendChild(tg);
+      }
+
+      const prog = document.createElement('span');
+      prog.className = 'day-progress' + (st.total > 0 && st.done === st.total ? ' all-done' : '');
+      prog.textContent = st.done + '/' + st.total;
+
+      head.appendChild(title);
+      head.appendChild(prog);
+      head.addEventListener('click', () => {
+        selectedDate = new Date(d);
+        viewYear = d.getFullYear();
+        viewMonth = d.getMonth();
+        renderAll();
+      });
+      card.appendChild(head);
+
+      const items = routines.map(r => ({ ...r, kind: 'routine' }))
+        .concat(st.tasks.map(t => ({ ...t, kind: 'task' })));
+
+      if (items.length > 0) {
+        const cl = document.createElement('div');
+        cl.className = 'check-list';
+        for (const item of items) {
+          const row = document.createElement('div');
+          row.className = 'check-row' + (st.doneSet.has(item.id) ? ' done' : '');
+          row.style.cursor = 'pointer';
+
+          const box = document.createElement('button');
+          box.type = 'button';
+          box.className = 'check-box';
+          box.setAttribute('aria-label', item.text + (st.doneSet.has(item.id) ? ' 완료 취소' : ' 완료'));
+          box.appendChild(makeGlyph('check'));
+
+          const txtWrap = document.createElement('div');
+          txtWrap.className = 'check-text-wrap';
+          const txt = document.createElement('span');
+          const stName = getStyle(item.id);
+          txt.className = 'check-text' + (stName === 'bold' ? ' is-bold' : stName === 'mark' ? ' is-mark' : '');
+          txt.textContent = item.text;
+          txtWrap.appendChild(txt);
+
+          const toggle = () => {
+            const cur = new Set(getDone(key));
+            if (cur.has(item.id)) cur.delete(item.id);
+            else cur.add(item.id);
+            saveDone(key, Array.from(cur));
+            renderAll();
+          };
+          box.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+          txtWrap.addEventListener('click', toggle);
+
+          row.appendChild(box);
+          row.appendChild(txtWrap);
+
+          if (isSelected) {
+            const sbtns = document.createElement('div');
+            sbtns.className = 'style-btns';
+            const bBtn = document.createElement('button');
+            bBtn.type = 'button';
+            bBtn.className = 'fmt-btn' + (stName === 'bold' ? ' active' : '');
+            bBtn.textContent = 'B';
+            bBtn.setAttribute('aria-label', item.text + ' 굵게');
+            bBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              setStyle(item.id, stName === 'bold' ? '' : 'bold');
+              renderAll();
+            });
+            const mBtn = document.createElement('button');
+            mBtn.type = 'button';
+            mBtn.className = 'fmt-btn mark-btn' + (stName === 'mark' ? ' active' : '');
+            mBtn.textContent = '형광';
+            mBtn.setAttribute('aria-label', item.text + ' 형광펜');
+            mBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              setStyle(item.id, stName === 'mark' ? '' : 'mark');
+              renderAll();
+            });
+            sbtns.appendChild(bBtn);
+            sbtns.appendChild(mBtn);
+            row.appendChild(sbtns);
+          }
+
+          if (item.kind === 'task' && isSelected) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'check-del';
+            del.setAttribute('aria-label', item.text + ' 삭제');
+            del.appendChild(makeGlyph('x'));
+            del.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const nextTasks = getTasks(key).filter(t => t.id !== item.id);
+              saveTasks(key, nextTasks);
+              const cur = new Set(getDone(key));
+              cur.delete(item.id);
+              saveDone(key, Array.from(cur));
+              setStyle(item.id, '');
+              renderAll();
+            });
+            row.appendChild(del);
+          } else if (item.kind === 'task') {
+            const b = document.createElement('span');
+            b.className = 'check-badge';
+            b.textContent = '이날';
+            row.appendChild(b);
+          }
+
+          cl.appendChild(row);
+        }
+        card.appendChild(cl);
+      }
+
+      const memoVal = getMemo(key);
+
+      if (isSelected) {
+        const editor = document.createElement('div');
+        editor.className = 'day-editor';
+
+        const addRow = document.createElement('div');
+        addRow.className = 'add-task-row';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'field';
+        inp.setAttribute('aria-label', fmtMD(d) + ' 할 일 입력');
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'add-btn';
+        addBtn.textContent = '추가';
+
+        const doAdd = () => {
+          const v = inp.value.trim();
+          if (!v) return;
+          const next = getTasks(key).concat({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), text: v });
+          saveTasks(key, next);
+          inp.value = '';
+          renderAll();
+          showToast('할 일 추가했어요');
+        };
+        addBtn.addEventListener('click', doAdd);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') doAdd(); });
+        addRow.appendChild(inp);
+        addRow.appendChild(addBtn);
+        editor.appendChild(addRow);
+
+        const memoOpen = openMemoDays.has(key);
+        if (memoOpen) {
+          const ta = document.createElement('textarea');
+          ta.className = 'memo-area';
+          ta.setAttribute('aria-label', fmtMD(d) + ' 메모');
+          ta.value = memoVal;
+
+          const tools = document.createElement('div');
+          tools.className = 'memo-tools';
+          const fmtGroup = document.createElement('div');
+          fmtGroup.className = 'memo-fmt-group';
+
+          const wrapSelection = (marker, label) => {
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            if (start === end) {
+              const insert = marker + label + marker;
+              ta.setRangeText(insert, start, end, 'select');
+            } else {
+              const sel = ta.value.slice(start, end);
+              ta.setRangeText(marker + sel + marker, start, end, 'end');
+            }
+            saveMemo(key, ta.value);
+            renderCalendar();
+            ta.focus();
+            const s = document.getElementById('saveState-' + key);
+            if (s) s.textContent = ta.value.trim() ? '저장됨' : '';
+          };
+
+          const mbBtn = document.createElement('button');
+          mbBtn.type = 'button';
+          mbBtn.className = 'fmt-btn';
+          mbBtn.textContent = 'B 굵게';
+          mbBtn.addEventListener('click', () => wrapSelection('**', '중요'));
+
+          const mmBtn = document.createElement('button');
+          mmBtn.type = 'button';
+          mmBtn.className = 'fmt-btn mark-btn';
+          mmBtn.textContent = '형광펜';
+          mmBtn.addEventListener('click', () => wrapSelection('==', '중요'));
+
+          const foldBtn = document.createElement('button');
+          foldBtn.type = 'button';
+          foldBtn.className = 'fmt-btn';
+          foldBtn.textContent = '접기';
+          foldBtn.addEventListener('click', () => {
+            openMemoDays.delete(key);
+            renderWeek();
+          });
+
+          fmtGroup.appendChild(mbBtn);
+          fmtGroup.appendChild(mmBtn);
+          fmtGroup.appendChild(foldBtn);
+
+          const stateSpan = document.createElement('span');
+          stateSpan.id = 'saveState-' + key;
+          stateSpan.style.fontSize = '12px';
+          stateSpan.style.color = 'var(--quiet)';
+          stateSpan.textContent = memoVal.trim() ? '저장됨' : '';
+
+          tools.appendChild(fmtGroup);
+          tools.appendChild(stateSpan);
+
+          ta.addEventListener('input', () => {
+            saveMemo(key, ta.value);
+            const s = document.getElementById('saveState-' + key);
+            if (s) s.textContent = ta.value.trim() ? '저장됨' : '';
+            renderCalendar();
+          });
+
+          editor.appendChild(ta);
+          editor.appendChild(tools);
+        } else if (memoVal.trim()) {
+          const preview = document.createElement('button');
+          preview.type = 'button';
+          preview.className = 'memo-preview';
+          preview.innerHTML = renderMemoHTML(memoVal.trim());
+          preview.addEventListener('click', () => {
+            openMemoDays.add(key);
+            renderWeek();
+            setTimeout(() => {
+              const ta = document.querySelector('.memo-area');
+              if (ta) ta.focus();
+            }, 30);
+          });
+          editor.appendChild(preview);
+        } else {
+          const openRow = document.createElement('div');
+          openRow.style.display = 'flex';
+          openRow.style.justifyContent = 'flex-start';
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'pill-btn';
+          openBtn.style.height = '32px';
+          openBtn.style.fontSize = '12.5px';
+          openBtn.textContent = '+ 메모';
+          openBtn.addEventListener('click', () => {
+            openMemoDays.add(key);
+            renderWeek();
+            setTimeout(() => {
+              const ta = document.querySelector('.memo-area');
+              if (ta) ta.focus();
+            }, 30);
+          });
+          openRow.appendChild(openBtn);
+          editor.appendChild(openRow);
+        }
+        card.appendChild(editor);
+      } else if (memoVal.trim()) {
+        const preview = document.createElement('button');
+        preview.type = 'button';
+        preview.className = 'memo-preview';
+        preview.innerHTML = renderMemoHTML(memoVal.trim());
+        preview.addEventListener('click', () => {
+          selectedDate = new Date(d);
+          viewYear = d.getFullYear();
+          viewMonth = d.getMonth();
+          openMemoDays.add(key);
+          renderAll();
+          setTimeout(() => {
+            const ta = document.querySelector('.memo-area');
+            if (ta) ta.focus();
+          }, 30);
+        });
+        card.appendChild(preview);
+      }
+
+      list.appendChild(card);
+    }
+  }
+
+  function renderRoutineSheet() {
+    const container = document.getElementById('routineList');
+    container.innerHTML = '';
+    const list = getRoutines();
+    for (const r of list) {
+      const row = document.createElement('div');
+      row.className = 'routine-item';
+      const span = document.createElement('span');
+      span.textContent = r.text;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'check-del';
+      del.setAttribute('aria-label', r.text + ' 삭제');
+      del.appendChild(makeGlyph('trash'));
+      del.addEventListener('click', () => {
+        const next = getRoutines().filter(x => x.id !== r.id);
+        saveRoutines(next);
+        renderRoutineSheet();
+        renderAll();
+        showToast('루틴에서 뺐어요');
+      });
+      row.appendChild(span);
+      row.appendChild(del);
+      container.appendChild(row);
+    }
+  }
+
+  function renderAll() {
+    renderCalendar();
+    renderWeek();
+  }
+
+  // Controls
+  const calBodyEl = document.getElementById('calBody');
+  const calToggleBtn = document.getElementById('calToggleBtn');
+  function syncCalToggle() {
+    calBodyEl.classList.toggle('collapsed', !calOpen);
+    calToggleBtn.classList.toggle('open', calOpen);
+    calToggleBtn.setAttribute('aria-expanded', String(calOpen));
+  }
+  calToggleBtn.addEventListener('click', () => {
+    calOpen = !calOpen;
+    sessionStorage.setItem('wm.calOpen', calOpen ? '1' : '0');
+    syncCalToggle();
+  });
+  syncCalToggle();
+
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    selectedDate = new Date(today);
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    renderAll();
+  });
+  document.getElementById('prevMonthBtn').addEventListener('click', () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar();
+  });
+  document.getElementById('nextMonthBtn').addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+  });
+  document.getElementById('prevWeekBtn').addEventListener('click', () => {
+    selectedDate = addDays(selectedDate, -7);
+    viewYear = selectedDate.getFullYear();
+    viewMonth = selectedDate.getMonth();
+    renderAll();
+  });
+  document.getElementById('nextWeekBtn').addEventListener('click', () => {
+    selectedDate = addDays(selectedDate, 7);
+    viewYear = selectedDate.getFullYear();
+    viewMonth = selectedDate.getMonth();
+    renderAll();
+  });
+
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      viewMode = tab.dataset.mode;
+      sessionStorage.setItem('wm.viewMode', viewMode);
+      renderWeek();
+    });
+  });
+
+  const sheet = document.getElementById('routineSheet');
+  document.getElementById('openRoutineBtn').addEventListener('click', () => {
+    renderRoutineSheet();
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+  });
+  const closeSheet = () => {
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+  };
+  document.getElementById('closeRoutineBtn').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+
+  const addRoutine = () => {
+    const inp = document.getElementById('routineInput');
+    const v = inp.value.trim();
+    if (!v) return;
+    const next = getRoutines().concat({ id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), text: v });
+    saveRoutines(next);
+    inp.value = '';
+    renderRoutineSheet();
+    renderAll();
+    showToast('매일 루틴 추가했어요');
+  };
+  document.getElementById('addRoutineBtn').addEventListener('click', addRoutine);
+  document.getElementById('routineInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addRoutine();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
