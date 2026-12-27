@@ -671,6 +671,29 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
         <div class="cal-grid" id="calGrid"></div>
       </div>
     </div>
+
+    <div class="card" id="fixedMemoCard" style="margin-top:10px;padding:12px 14px;">
+      <div class="cal-head" style="margin-bottom:0;">
+        <button class="cal-toggle" id="memoToggleBtn" type="button" aria-expanded="false">
+          <span>메모</span>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+        </button>
+        <span id="fixedMemoState" style="font-size:12px;color:var(--quiet);"></span>
+      </div>
+      <div id="fixedMemoPreviewWrap" style="display:none;margin-top:8px;">
+        <button type="button" class="memo-preview" id="fixedMemoPreview" style="width:100%;text-align:left;"></button>
+      </div>
+      <div id="fixedMemoBody" style="display:none;margin-top:10px;">
+        <textarea class="memo-area" id="fixedMemoArea" aria-label="고정 메모"></textarea>
+        <div class="memo-tools" style="margin-top:8px;">
+          <div class="memo-fmt-group">
+            <button type="button" class="fmt-btn" id="fixedMemoBoldBtn">B 굵게</button>
+            <button type="button" class="fmt-btn mark-btn" id="fixedMemoMarkBtn">형광펜</button>
+            <button type="button" class="fmt-btn" id="fixedMemoFoldBtn">접기</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="week-col">
@@ -725,7 +748,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   let viewMonth = today.getMonth();
   let viewMode = sessionStorage.getItem('wm.viewMode') || 'week';
   let calOpen = sessionStorage.getItem('wm.calOpen') === '1';
-  const openMemoDays = new Set();
+  let fixedMemoOpen = sessionStorage.getItem('wm.fixedMemoOpen') === '1';
+
+  function getFixedMemo() {
+    return localStorage.getItem('wm.memo.fixed') || '';
+  }
+  function saveFixedMemo(text) {
+    if (text.trim() === '') localStorage.removeItem('wm.memo.fixed');
+    else localStorage.setItem('wm.memo.fixed', text);
+  }
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function fmtKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -1073,8 +1104,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
         card.appendChild(cl);
       }
 
-      const memoVal = getMemo(key);
-
       if (isSelected) {
         const editor = document.createElement('div');
         editor.className = 'day-editor';
@@ -1104,132 +1133,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
         addRow.appendChild(inp);
         addRow.appendChild(addBtn);
         editor.appendChild(addRow);
-
-        const memoOpen = openMemoDays.has(key);
-        if (memoOpen) {
-          const ta = document.createElement('textarea');
-          ta.className = 'memo-area';
-          ta.setAttribute('aria-label', fmtMD(d) + ' 메모');
-          ta.value = memoVal;
-
-          const tools = document.createElement('div');
-          tools.className = 'memo-tools';
-          const fmtGroup = document.createElement('div');
-          fmtGroup.className = 'memo-fmt-group';
-
-          const wrapSelection = (marker, label) => {
-            const start = ta.selectionStart;
-            const end = ta.selectionEnd;
-            if (start === end) {
-              const insert = marker + label + marker;
-              ta.setRangeText(insert, start, end, 'select');
-            } else {
-              const sel = ta.value.slice(start, end);
-              ta.setRangeText(marker + sel + marker, start, end, 'end');
-            }
-            saveMemo(key, ta.value);
-            renderCalendar();
-            ta.focus();
-            const s = document.getElementById('saveState-' + key);
-            if (s) s.textContent = ta.value.trim() ? '저장됨' : '';
-          };
-
-          const mbBtn = document.createElement('button');
-          mbBtn.type = 'button';
-          mbBtn.className = 'fmt-btn';
-          mbBtn.textContent = 'B 굵게';
-          mbBtn.addEventListener('click', () => wrapSelection('**', '중요'));
-
-          const mmBtn = document.createElement('button');
-          mmBtn.type = 'button';
-          mmBtn.className = 'fmt-btn mark-btn';
-          mmBtn.textContent = '형광펜';
-          mmBtn.addEventListener('click', () => wrapSelection('==', '중요'));
-
-          const foldBtn = document.createElement('button');
-          foldBtn.type = 'button';
-          foldBtn.className = 'fmt-btn';
-          foldBtn.textContent = '접기';
-          foldBtn.addEventListener('click', () => {
-            openMemoDays.delete(key);
-            renderWeek();
-          });
-
-          fmtGroup.appendChild(mbBtn);
-          fmtGroup.appendChild(mmBtn);
-          fmtGroup.appendChild(foldBtn);
-
-          const stateSpan = document.createElement('span');
-          stateSpan.id = 'saveState-' + key;
-          stateSpan.style.fontSize = '12px';
-          stateSpan.style.color = 'var(--quiet)';
-          stateSpan.textContent = memoVal.trim() ? '저장됨' : '';
-
-          tools.appendChild(fmtGroup);
-          tools.appendChild(stateSpan);
-
-          ta.addEventListener('input', () => {
-            saveMemo(key, ta.value);
-            const s = document.getElementById('saveState-' + key);
-            if (s) s.textContent = ta.value.trim() ? '저장됨' : '';
-            renderCalendar();
-          });
-
-          editor.appendChild(ta);
-          editor.appendChild(tools);
-        } else if (memoVal.trim()) {
-          const preview = document.createElement('button');
-          preview.type = 'button';
-          preview.className = 'memo-preview';
-          preview.innerHTML = renderMemoHTML(memoVal.trim());
-          preview.addEventListener('click', () => {
-            openMemoDays.add(key);
-            renderWeek();
-            setTimeout(() => {
-              const ta = document.querySelector('.memo-area');
-              if (ta) ta.focus();
-            }, 30);
-          });
-          editor.appendChild(preview);
-        } else {
-          const openRow = document.createElement('div');
-          openRow.style.display = 'flex';
-          openRow.style.justifyContent = 'flex-start';
-          const openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'pill-btn';
-          openBtn.style.height = '32px';
-          openBtn.style.fontSize = '12.5px';
-          openBtn.textContent = '+ 메모';
-          openBtn.addEventListener('click', () => {
-            openMemoDays.add(key);
-            renderWeek();
-            setTimeout(() => {
-              const ta = document.querySelector('.memo-area');
-              if (ta) ta.focus();
-            }, 30);
-          });
-          openRow.appendChild(openBtn);
-          editor.appendChild(openRow);
-        }
         card.appendChild(editor);
-      } else if (memoVal.trim()) {
-        const preview = document.createElement('button');
-        preview.type = 'button';
-        preview.className = 'memo-preview';
-        preview.innerHTML = renderMemoHTML(memoVal.trim());
-        preview.addEventListener('click', () => {
-          selectedDate = new Date(d);
-          viewYear = d.getFullYear();
-          viewMonth = d.getMonth();
-          openMemoDays.add(key);
-          renderAll();
-          setTimeout(() => {
-            const ta = document.querySelector('.memo-area');
-            if (ta) ta.focus();
-          }, 30);
-        });
-        card.appendChild(preview);
       }
 
       list.appendChild(card);
@@ -1282,6 +1186,68 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     syncCalToggle();
   });
   syncCalToggle();
+
+  const memoToggleBtn = document.getElementById('memoToggleBtn');
+  const fixedMemoBody = document.getElementById('fixedMemoBody');
+  const fixedMemoArea = document.getElementById('fixedMemoArea');
+  const fixedMemoState = document.getElementById('fixedMemoState');
+  const fixedMemoPreviewWrap = document.getElementById('fixedMemoPreviewWrap');
+  const fixedMemoPreview = document.getElementById('fixedMemoPreview');
+
+  function syncFixedMemo() {
+    const val = getFixedMemo();
+    if (document.activeElement !== fixedMemoArea) {
+      fixedMemoArea.value = val;
+    }
+    memoToggleBtn.classList.toggle('open', fixedMemoOpen);
+    memoToggleBtn.setAttribute('aria-expanded', String(fixedMemoOpen));
+    fixedMemoBody.style.display = fixedMemoOpen ? 'block' : 'none';
+    const hasText = val.trim().length > 0;
+    fixedMemoState.textContent = hasText ? '저장됨' : '';
+    if (!fixedMemoOpen && hasText) {
+      fixedMemoPreview.innerHTML = renderMemoHTML(val.trim());
+      fixedMemoPreviewWrap.style.display = 'block';
+    } else {
+      fixedMemoPreviewWrap.style.display = 'none';
+    }
+  }
+  function wrapFixedMemo(marker, label) {
+    const start = fixedMemoArea.selectionStart;
+    const end = fixedMemoArea.selectionEnd;
+    if (start === end) {
+      fixedMemoArea.setRangeText(marker + label + marker, start, end, 'select');
+    } else {
+      const sel = fixedMemoArea.value.slice(start, end);
+      fixedMemoArea.setRangeText(marker + sel + marker, start, end, 'end');
+    }
+    saveFixedMemo(fixedMemoArea.value);
+    fixedMemoState.textContent = fixedMemoArea.value.trim() ? '저장됨' : '';
+    fixedMemoArea.focus();
+  }
+  memoToggleBtn.addEventListener('click', () => {
+    fixedMemoOpen = !fixedMemoOpen;
+    sessionStorage.setItem('wm.fixedMemoOpen', fixedMemoOpen ? '1' : '0');
+    syncFixedMemo();
+    if (fixedMemoOpen) setTimeout(() => fixedMemoArea.focus(), 30);
+  });
+  fixedMemoPreview.addEventListener('click', () => {
+    fixedMemoOpen = true;
+    sessionStorage.setItem('wm.fixedMemoOpen', '1');
+    syncFixedMemo();
+    setTimeout(() => fixedMemoArea.focus(), 30);
+  });
+  fixedMemoArea.addEventListener('input', () => {
+    saveFixedMemo(fixedMemoArea.value);
+    fixedMemoState.textContent = fixedMemoArea.value.trim() ? '저장됨' : '';
+  });
+  document.getElementById('fixedMemoBoldBtn').addEventListener('click', () => wrapFixedMemo('**', '중요'));
+  document.getElementById('fixedMemoMarkBtn').addEventListener('click', () => wrapFixedMemo('==', '중요'));
+  document.getElementById('fixedMemoFoldBtn').addEventListener('click', () => {
+    fixedMemoOpen = false;
+    sessionStorage.setItem('wm.fixedMemoOpen', '0');
+    syncFixedMemo();
+  });
+  syncFixedMemo();
 
   document.getElementById('todayBtn').addEventListener('click', () => {
     selectedDate = new Date(today);
