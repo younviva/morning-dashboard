@@ -78,6 +78,10 @@
     color: var(--quiet);
     margin-top: 2px;
   }
+  .stock-total {
+    color: var(--green);
+    font-weight: 700;
+  }
   .btn-add {
     appearance: none;
     border: 0;
@@ -209,6 +213,66 @@
   .badge-stock.out { background: var(--red); color: #FFFFFF; }
   .badge-stock.low { background: var(--amber); color: #FFFFFF; }
 
+  .stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 6px 8px 6px 12px;
+  }
+  .stock-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+  .stock-row.has .stock-label { color: var(--text); }
+  .stock-ctl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stock-btn {
+    appearance: none;
+    border: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .stock-btn:active { transform: scale(.94); }
+  .stock-btn:disabled { opacity: .35; cursor: default; }
+  .stock-input {
+    appearance: textfield;
+    -moz-appearance: textfield;
+    width: 52px;
+    height: 38px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    padding: 0 2px;
+    outline: none;
+    transition: box-shadow 120ms ease-out, color 120ms ease-out;
+  }
+  .stock-input::-webkit-outer-spin-button,
+  .stock-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stock-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .stock-row.has .stock-input { color: var(--green); }
+
   .info-col {
     flex: 1;
     min-width: 0;
@@ -260,6 +324,38 @@
     cursor: pointer;
     flex-shrink: 0;
   }
+  .btn-hide {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 10px;
+    min-height: 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .btn-hide:active { transform: scale(.95); }
+  .btn-restore {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 0 12px;
+    min-height: 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .btn-restore:active { transform: scale(.95); }
 
   .memo-label {
     font-size: 12px;
@@ -363,6 +459,57 @@
   }
   .btn-cancel { background: var(--fill); color: var(--text); }
   .btn-save { background: var(--key); color: var(--on-key); }
+
+  /* Backup bar & toast */
+  .backup-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .backup-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 38px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .backup-btn:active { transform: scale(.96); }
+  .backup-hint {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--faint);
+    line-height: 1.45;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+    z-index: 80;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -370,6 +517,7 @@
     <div>
       <h1>diy구성</h1>
       <div class="count" id="summary">총 33개 · 메모 0개</div>
+      <div class="count stock-total" id="stockTotal">집 재고 총 17개</div>
     </div>
     <button type="button" class="btn-add" id="openAdd">+ 상품 추가</button>
   </div>
@@ -380,14 +528,25 @@
 
   <div class="chips" id="chips">
     <button type="button" class="chip active" data-cat="전체">전체</button>
+    <button type="button" class="chip" data-cat="집 재고 있음">집 재고 있음</button>
     <button type="button" class="chip" data-cat="구디백·답례품">구디백·답례품</button>
     <button type="button" class="chip" data-cat="풍선 파티">풍선 파티</button>
     <button type="button" class="chip" data-cat="리본 풍선">리본 풍선</button>
     <button type="button" class="chip" data-cat="블럭 DIY">블럭 DIY</button>
     <button type="button" class="chip" data-cat="메모 있음">메모 있음</button>
+    <button type="button" class="chip" id="hiddenChip" data-cat="숨김">숨김(0)</button>
   </div>
 
   <div class="grid" id="grid"></div>
+
+  <div class="backup-bar">
+    <button type="button" class="backup-btn" id="exportBtn">JSON 내보내기</button>
+    <button type="button" class="backup-btn" id="importBtn">JSON 가져오기</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="backup-hint">집 재고 · 메모 · 추가한 상품을 한 파일로 백업해요.<br>기기를 바꾸거나 초기화하기 전에 내보내 두세요.</p>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="overlay" id="lightbox">
     <img class="lightbox-img" id="lightboxImg" src="" alt="상품 사진">
@@ -452,10 +611,23 @@ const BASE_ITEMS = [
 
 const EXTRA_KEY = "diy_extra_items_v1";
 const MEMO_PREFIX = "diy_memo_";
+const STOCK_PREFIX = "diy_stock_";
+const HIDDEN_KEY = "diy_hidden_ids";
+// 윤아 님이 바코드 사진으로 알려 준 초기 집 재고 (localStorage 값이 있으면 그 값 우선)
+const STOCK_SEED = {
+  tca4e2bc0a: 3,  // 15.블랙&골드 (바코드 S0038501530899)
+  tc4db8fca3: 5,  // 12.베이지&브라운 (바코드 S0038501530893)
+  tca4b178a0: 7,  // 07.핑크&베이지 (바코드 S0038501530882) — 2개 + 5개 추가
+  tcc466da54: 2   // 04.레드&골드 (바코드 S0038501530876)
+};
 const grid = document.getElementById("grid");
 const summary = document.getElementById("summary");
+const stockTotal = document.getElementById("stockTotal");
 const searchInput = document.getElementById("search");
+const toastEl = document.getElementById("toast");
 let activeCat = "전체";
+let toastTimer = null;
+let hiddenIds = getHiddenIds();
 
 function getExtras() {
   try {
@@ -478,6 +650,69 @@ function setMemo(id, text) {
   if (text === "") localStorage.removeItem(MEMO_PREFIX + id);
   else localStorage.setItem(MEMO_PREFIX + id, text);
 }
+function getHiddenIds() {
+  try {
+    const v = JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]");
+    return Array.isArray(v) ? v.filter(x => typeof x === "string" && x) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function saveHiddenIds() {
+  try {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenIds));
+  } catch (e) {
+    showToast("저장 공간이 부족해 저장하지 못했어요");
+  }
+}
+function clampStock(v) {
+  const n = Math.floor(Number(v));
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(9999, n));
+}
+function getStock(id) {
+  const raw = localStorage.getItem(STOCK_PREFIX + id);
+  if (raw !== null) {
+    const n = Number(raw);
+    if (Number.isFinite(n)) return Math.max(0, Math.min(9999, Math.floor(n)));
+  }
+  return Object.prototype.hasOwnProperty.call(STOCK_SEED, id) ? STOCK_SEED[id] : 0;
+}
+function setStock(id, val) {
+  const n = clampStock(val);
+  try {
+    localStorage.setItem(STOCK_PREFIX + id, String(n));
+  } catch (e) {
+    showToast("저장 공간이 부족해 저장하지 못했어요");
+  }
+  return n;
+}
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+}
+function updateSummary() {
+  const hiddenSet = new Set(hiddenIds);
+  const all = getAllItems().filter(it => !hiddenSet.has(it.id));
+  const withMemoCount = all.filter(it => getMemo(it.id).trim().length > 0).length;
+  const totalStock = all.reduce((sum, it) => sum + getStock(it.id), 0);
+  summary.textContent = `총 ${all.length}개 · 메모 ${withMemoCount}개`;
+  stockTotal.textContent = `집 재고 총 ${totalStock.toLocaleString("ko-KR")}개`;
+  const hiddenChip = document.getElementById("hiddenChip");
+  if (hiddenChip) hiddenChip.textContent = `숨김(${hiddenIds.length})`;
+}
+function paintStockCard(card, id) {
+  if (!card) return;
+  const q = getStock(id);
+  const row = card.querySelector(".stock-row");
+  const input = card.querySelector("input[data-stock-input]");
+  const minus = card.querySelector('button[data-stock-step="-1"]');
+  if (row) row.classList.toggle("has", q > 0);
+  if (input && document.activeElement !== input) input.value = q;
+  if (minus) minus.disabled = q === 0;
+}
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -486,13 +721,52 @@ function escapeHtml(s) {
 function render() {
   const q = searchInput.value.trim().toLowerCase();
   const all = getAllItems();
-  const withMemoCount = all.filter(it => getMemo(it.id).trim().length > 0).length;
-  summary.textContent = `총 ${all.length}개 · 메모 ${withMemoCount}개`;
+  const hiddenSet = new Set(hiddenIds);
+  updateSummary();
+
+  if (activeCat === "숨김") {
+    let hiddenItems = all.filter(it => hiddenSet.has(it.id));
+    if (q) {
+      hiddenItems = hiddenItems.filter(it => (it.name + " " + it.cat + " " + getMemo(it.id)).toLowerCase().includes(q));
+    }
+    if (hiddenItems.length === 0) {
+      grid.innerHTML = `<div class="empty">숨긴 상품이 없어요.<br>카드의 숨기기 버튼을 누르면 여기 모여요.</div>`;
+      return;
+    }
+    grid.innerHTML = hiddenItems.map(it => {
+      const priceText = it.price ? `${Number(it.price).toLocaleString("ko-KR")}원` : "";
+      const metaParts = [it.cat, priceText].filter(Boolean).join(" · ");
+      const imgSrc = it.img || "";
+      return `
+      <article class="card" data-id="${escapeHtml(it.id)}">
+        <div class="item-top">
+          <button type="button" class="photo-btn" data-zoom="${escapeHtml(imgSrc)}" aria-label="사진 크게 보기">
+            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy">` : ``}
+          </button>
+          <div class="info-col">
+            <div class="head-row">
+              <h2 class="title">${escapeHtml(it.name)}</h2>
+              <button type="button" class="btn-restore" data-restore="${escapeHtml(it.id)}">복원</button>
+            </div>
+            <div class="meta">
+              <span>${escapeHtml(metaParts)}</span>
+              <span class="badge-stock">집 재고 ${getStock(it.id)}개</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+    }).join("");
+    return;
+  }
 
   const filtered = all.filter(it => {
+    if (hiddenSet.has(it.id)) return false;
     const memo = getMemo(it.id);
     if (activeCat === "메모 있음") {
       if (!memo.trim()) return false;
+    } else if (activeCat === "집 재고 있음") {
+      if (!(getStock(it.id) > 0)) return false;
     } else if (activeCat !== "전체" && it.cat !== activeCat) {
       return false;
     }
@@ -510,11 +784,12 @@ function render() {
 
   grid.innerHTML = filtered.map(it => {
     const memo = getMemo(it.id);
+    const qty = getStock(it.id);
     let badge = "";
     if (!it.custom) {
-      if (it.stock === 0) badge = `<span class="badge-stock out">품절</span>`;
-      else if (it.stock <= 3) badge = `<span class="badge-stock low">재고 ${it.stock}개</span>`;
-      else badge = `<span class="badge-stock">재고 ${it.stock}개</span>`;
+      if (it.stock === 0) badge = `<span class="badge-stock out">쿠팡 품절</span>`;
+      else if (it.stock <= 3) badge = `<span class="badge-stock low">쿠팡 재고 ${it.stock}개</span>`;
+      else badge = `<span class="badge-stock">쿠팡 재고 ${it.stock}개</span>`;
     }
     const priceText = it.price ? `${Number(it.price).toLocaleString("ko-KR")}원` : "";
     const metaParts = [it.cat, priceText].filter(Boolean).join(" · ");
@@ -536,9 +811,17 @@ function render() {
             </div>
           </div>
         </div>
+        <div class="stock-row${qty > 0 ? " has" : ""}">
+          <span class="stock-label">집 재고</span>
+          <div class="stock-ctl">
+            <button type="button" class="stock-btn" data-stock-step="-1" data-stock-id="${escapeHtml(it.id)}" aria-label="집 재고 빼기"${qty === 0 ? " disabled" : ""}>−</button>
+            <input type="number" class="stock-input" inputmode="numeric" min="0" max="9999" step="1" value="${qty}" data-stock-input="${escapeHtml(it.id)}" aria-label="집 재고 수량">
+            <button type="button" class="stock-btn" data-stock-step="1" data-stock-id="${escapeHtml(it.id)}" aria-label="집 재고 더하기">+</button>
+          </div>
+        </div>
         <div class="memo-label">
-          <span>구성 · 작업 메모</span>
-          <span class="saved-dot" id="saved-${escapeHtml(it.id)}">저장됨</span>
+          <span>구성 · 작업 메모 <span class="saved-dot" id="saved-${escapeHtml(it.id)}">저장됨</span></span>
+          <button type="button" class="btn-hide" data-hide="${escapeHtml(it.id)}">숨기기</button>
         </div>
         <textarea class="memo" data-memo="${escapeHtml(it.id)}" placeholder="구성품, 봉투/스티커 규격, 부자재, 포장 팁 등을 적어두세요.">${escapeHtml(memo)}</textarea>
       </article>
@@ -548,18 +831,42 @@ function render() {
 
 grid.addEventListener("input", e => {
   const ta = e.target.closest("textarea[data-memo]");
-  if (!ta) return;
-  const id = ta.dataset.memo;
-  setMemo(id, ta.value);
-  const dot = document.getElementById("saved-" + id);
-  if (dot) {
-    dot.classList.add("show");
-    clearTimeout(ta._t);
-    ta._t = setTimeout(() => dot.classList.remove("show"), 900);
+  if (ta) {
+    const id = ta.dataset.memo;
+    setMemo(id, ta.value);
+    const dot = document.getElementById("saved-" + id);
+    if (dot) {
+      dot.classList.add("show");
+      clearTimeout(ta._t);
+      ta._t = setTimeout(() => dot.classList.remove("show"), 900);
+    }
+    updateSummary();
+    return;
   }
-  const all = getAllItems();
-  const withMemoCount = all.filter(it => getMemo(it.id).trim().length > 0).length;
-  summary.textContent = `총 ${all.length}개 · 메모 ${withMemoCount}개`;
+  const inp = e.target.closest("input[data-stock-input]");
+  if (inp) {
+    const id = inp.dataset.stockInput;
+    if (inp.value === "") return;
+    const n = setStock(id, inp.value);
+    if (String(n) !== inp.value) inp.value = n;
+    const card = inp.closest(".card");
+    const row = card && card.querySelector(".stock-row");
+    const minus = card && card.querySelector('button[data-stock-step="-1"]');
+    if (row) row.classList.toggle("has", n > 0);
+    if (minus) minus.disabled = n === 0;
+    updateSummary();
+  }
+});
+
+grid.addEventListener("change", e => {
+  const inp = e.target.closest("input[data-stock-input]");
+  if (!inp) return;
+  const id = inp.dataset.stockInput;
+  const n = setStock(id, inp.value === "" ? 0 : inp.value);
+  inp.value = n;
+  paintStockCard(inp.closest(".card"), id);
+  updateSummary();
+  if (activeCat === "집 재고 있음" && n === 0) render();
 });
 
 grid.addEventListener("click", e => {
@@ -569,13 +876,51 @@ grid.addEventListener("click", e => {
     document.getElementById("lightbox").classList.add("open");
     return;
   }
+  const hideBtn = e.target.closest("button[data-hide]");
+  if (hideBtn) {
+    const id = hideBtn.dataset.hide;
+    if (id && !hiddenIds.includes(id)) {
+      hiddenIds.push(id);
+      saveHiddenIds();
+      render();
+      showToast("숨겼어요 · 숨김 칩에서 복원할 수 있어요");
+    }
+    return;
+  }
+  const restoreBtn = e.target.closest("button[data-restore]");
+  if (restoreBtn) {
+    const id = restoreBtn.dataset.restore;
+    hiddenIds = hiddenIds.filter(x => x !== id);
+    saveHiddenIds();
+    if (activeCat === "숨김" && hiddenIds.length === 0) {
+      activeCat = "전체";
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "전체"));
+    }
+    render();
+    showToast("복원했어요");
+    return;
+  }
   const delBtn = e.target.closest("button[data-del]");
   if (delBtn) {
     const id = delBtn.dataset.del;
     const extras = getExtras().filter(x => x.id !== id);
     saveExtras(extras);
     localStorage.removeItem(MEMO_PREFIX + id);
+    localStorage.removeItem(STOCK_PREFIX + id);
     render();
+    return;
+  }
+  const stepBtn = e.target.closest("button[data-stock-step]");
+  if (stepBtn) {
+    const id = stepBtn.dataset.stockId;
+    const step = parseInt(stepBtn.dataset.stockStep, 10) || 0;
+    const next = setStock(id, getStock(id) + step);
+    const card = stepBtn.closest(".card");
+    const inp = card && card.querySelector("input[data-stock-input]");
+    if (inp) inp.value = next;
+    paintStockCard(card, id);
+    updateSummary();
+    if (activeCat === "집 재고 있음" && next === 0) render();
   }
 });
 
@@ -656,6 +1001,140 @@ document.getElementById("saveAdd").addEventListener("click", async () => {
   activeCat = "전체";
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "전체"));
   render();
+});
+
+// JSON 내보내기 / 가져오기 백업
+function collectBackup() {
+  const all = getAllItems();
+  const stocks = {};
+  const memos = {};
+  all.forEach(it => {
+    stocks[it.id] = getStock(it.id);
+    const m = getMemo(it.id);
+    if (m) memos[it.id] = m;
+  });
+  return {
+    app: "diy-config",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    note: "diy구성 백업 (집 재고·메모·직접 추가 상품)",
+    stocks,
+    memos,
+    extras: getExtras(),
+    hidden_ids: hiddenIds.slice()
+  };
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  try {
+    const data = collectBackup();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `diy-config-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast("백업 파일을 저장했어요");
+  } catch (e) {
+    showToast("백업 파일을 만들지 못했어요");
+  }
+});
+
+function normalizeBackup(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (!("stocks" in raw) && !("memos" in raw) && !("extras" in raw)) return null;
+  const stocks = {};
+  if (raw.stocks && typeof raw.stocks === "object" && !Array.isArray(raw.stocks)) {
+    for (const [id, v] of Object.entries(raw.stocks)) {
+      if (typeof id !== "string" || !id) continue;
+      const n = Number(v);
+      if (!Number.isFinite(n)) continue;
+      stocks[id] = clampStock(n);
+    }
+  }
+  const memos = {};
+  if (raw.memos && typeof raw.memos === "object" && !Array.isArray(raw.memos)) {
+    for (const [id, v] of Object.entries(raw.memos)) {
+      if (typeof id !== "string" || !id) continue;
+      if (typeof v === "string" && v !== "") memos[id] = v;
+    }
+  }
+  let extras = null;
+  if (Array.isArray(raw.extras)) {
+    extras = raw.extras
+      .filter(x => x && typeof x === "object" && typeof x.id === "string" && typeof x.name === "string" && x.name.trim())
+      .map(x => ({
+        id: x.id,
+        name: String(x.name).slice(0, 120),
+        cat: typeof x.cat === "string" ? x.cat : "구디백·답례품",
+        price: Number(x.price) || 0,
+        stock: Number(x.stock) || 0,
+        img: typeof x.img === "string" ? x.img : ""
+      }));
+  }
+  let hiddenIdsRaw = null;
+  if (Array.isArray(raw.hidden_ids)) {
+    hiddenIdsRaw = Array.from(new Set(raw.hidden_ids.filter(x => typeof x === "string" && x)));
+  }
+  return { stocks, memos, extras, hiddenIds: hiddenIdsRaw };
+}
+
+const importFile = document.getElementById("importFile");
+document.getElementById("importBtn").addEventListener("click", () => {
+  importFile.value = "";
+  importFile.click();
+});
+
+importFile.addEventListener("change", () => {
+  const file = importFile.files && importFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let backup = null;
+    try { backup = normalizeBackup(JSON.parse(String(reader.result))); } catch (e) { backup = null; }
+    if (!backup) {
+      showToast("백업 파일을 읽지 못했어요");
+      importFile.value = "";
+      return;
+    }
+    const ok = confirm("지금 저장된 집 재고·메모·추가 상품을 백업 파일로 덮어써요. 계속할까요?");
+    if (!ok) {
+      importFile.value = "";
+      return;
+    }
+    try {
+      const kill = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith(STOCK_PREFIX) || k.startsWith(MEMO_PREFIX))) kill.push(k);
+      }
+      kill.forEach(k => localStorage.removeItem(k));
+      if (backup.extras !== null) saveExtras(backup.extras);
+      Object.entries(backup.stocks).forEach(([id, q]) => localStorage.setItem(STOCK_PREFIX + id, String(q)));
+      Object.entries(backup.memos).forEach(([id, m]) => localStorage.setItem(MEMO_PREFIX + id, m));
+      if (backup.hiddenIds !== null) {
+        hiddenIds = backup.hiddenIds;
+        saveHiddenIds();
+      }
+      activeCat = "전체";
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "전체"));
+      searchInput.value = "";
+      render();
+      showToast("백업을 불러왔어요");
+    } catch (e) {
+      showToast("저장 공간이 부족해 불러오지 못했어요");
+    }
+    importFile.value = "";
+  };
+  reader.onerror = () => {
+    showToast("백업 파일을 읽지 못했어요");
+    importFile.value = "";
+  };
+  reader.readAsText(file);
 });
 
 render();
