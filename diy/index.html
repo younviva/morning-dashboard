@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>diy구성</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="diy구성">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --red: #D9383A;
+    --amber: #B4690E;
+    --green: #18794E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #FF6B6E;
+      --amber: #F5B841;
+      --green: #4CC38A;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .count {
+    font-size: 13px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .btn-add {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 16px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .btn-add:active { transform: scale(.96); }
+
+  .search-wrap {
+    margin-bottom: 12px;
+  }
+  .search {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 12px 16px;
+    min-height: 46px;
+    border-radius: 14px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  .search::placeholder { color: var(--faint); }
+  .search:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 40px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .item-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .photo-btn {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: var(--fill);
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    display: block;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .photo-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 160ms ease-out;
+  }
+  .photo-btn:active img { transform: scale(.96); }
+  .badge-stock {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+  }
+  .badge-stock.out { background: var(--red); color: #FFFFFF; }
+  .badge-stock.low { background: var(--amber); color: #FFFFFF; }
+
+  .info-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.32;
+    text-wrap: balance;
+  }
+  .meta {
+    font-size: 12.5px;
+    color: var(--quiet);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .saved-dot {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .saved-dot.show { opacity: 1; }
+
+  .btn-del {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--red);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 10px;
+    min-height: 32px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .memo-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .memo {
+    appearance: none;
+    width: 100%;
+    min-height: 74px;
+    resize: vertical;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.48;
+    padding: 10px 12px;
+    border-radius: 12px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  .memo::placeholder { color: var(--faint); }
+  .memo:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--quiet);
+    font-size: 15px;
+    grid-column: 1 / -1;
+  }
+
+  /* Lightbox & Add modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .overlay.open { display: flex; }
+  .lightbox-img {
+    max-width: 100%;
+    max-height: 82vh;
+    border-radius: 16px;
+    background: var(--card);
+    display: block;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .24);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .field {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 12px 14px;
+    min-height: 46px;
+    border-radius: 12px;
+    outline: none;
+  }
+  .field:focus { box-shadow: 0 0 0 2px var(--key); }
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .sheet-actions button {
+    flex: 1;
+    appearance: none;
+    border: 0;
+    min-height: 46px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-cancel { background: var(--fill); color: var(--text); }
+  .btn-save { background: var(--key); color: var(--on-key); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>diy구성</h1>
+      <div class="count" id="summary">총 33개 · 메모 0개</div>
+    </div>
+    <button type="button" class="btn-add" id="openAdd">+ 상품 추가</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="search" class="search" id="search" placeholder="상품명이나 메모 내용 검색">
+  </div>
+
+  <div class="chips" id="chips">
+    <button type="button" class="chip active" data-cat="전체">전체</button>
+    <button type="button" class="chip" data-cat="구디백·답례품">구디백·답례품</button>
+    <button type="button" class="chip" data-cat="풍선 파티">풍선 파티</button>
+    <button type="button" class="chip" data-cat="리본 풍선">리본 풍선</button>
+    <button type="button" class="chip" data-cat="블럭 DIY">블럭 DIY</button>
+    <button type="button" class="chip" data-cat="메모 있음">메모 있음</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="overlay" id="lightbox">
+    <img class="lightbox-img" id="lightboxImg" src="" alt="상품 사진">
+  </div>
+
+  <div class="overlay" id="addModal">
+    <div class="sheet">
+      <h2>새 DIY 상품 추가</h2>
+      <input type="text" class="field" id="addName" placeholder="상품 이름">
+      <select class="field" id="addCat">
+        <option value="구디백·답례품">구디백·답례품</option>
+        <option value="풍선 파티">풍선 파티</option>
+        <option value="리본 풍선">리본 풍선</option>
+        <option value="블럭 DIY">블럭 DIY</option>
+      </select>
+      <input type="number" class="field" id="addPrice" placeholder="판매가 (선택, 숫자만)">
+      <input type="file" class="field" id="addPhoto" accept="image/*" style="padding:10px 12px;">
+      <textarea class="memo" id="addMemo" placeholder="구성품, 포장 규격, 부자재 메모"></textarea>
+      <div class="sheet-actions">
+        <button type="button" class="btn-cancel" id="cancelAdd">취소</button>
+        <button type="button" class="btn-save" id="saveAdd">추가</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const BASE_ITEMS = [
+  { id: "tc7643e557", name: "비눗방울 구디백 DIY 세트", cat: "구디백·답례품", price: 12600, stock: 1, img: "images/tc7643e557.webp" },
+  { id: "tca02ee152", name: "율리픽 여름 공룡물총 DIY 구디백 5세트", cat: "구디백·답례품", price: 13700, stock: 1, img: "images/tca02ee152.webp" },
+  { id: "tce9296be2", name: "입학식 졸업식 스마일 한송이 꽃 DIY 7컬러 1세트", cat: "구디백·답례품", price: 17000, stock: 6, img: "images/tce9296be2.webp" },
+  { id: "tcee8e11fc", name: "문구 구디백 5개 1세트 입학 생일 답례품", cat: "구디백·답례품", price: 23600, stock: 6, img: "images/tcee8e11fc.webp" },
+  { id: "tce0aeabd8", name: "[라라율리] 어린이집 답례품 10개 세트 구성 비눗방울 색연필 세트", cat: "구디백·답례품", price: 19700, stock: 0, img: "images/tce0aeabd8.webp" },
+  { id: "tc7fd2a174", name: "레인보우 컵케이크 생일파티 풍선 DIY", cat: "풍선 파티", price: 7900, stock: 7, img: "images/tc7fd2a174.webp" },
+  { id: "tca2523756", name: "아기상어 DIY 레인보우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 2, img: "images/tca2523756.webp" },
+  { id: "tc50b1bd02", name: "아기상어 DIY 옐로우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 5, img: "images/tc50b1bd02.webp" },
+  { id: "tccc0e4c96", name: "율리픽 러블리 하트프레임 DIY 풍선세트 파티패키지", cat: "풍선 파티", price: 16800, stock: 3, img: "images/tccc0e4c96.webp" },
+  { id: "tce7024b36", name: "율리픽 아기 상어 DIY 파스텔 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 4, img: "images/tce7024b36.webp" },
+  { id: "tc2d3c5028", name: "율리픽 인어 공주 생일 DIY 풍선 파티세트", cat: "풍선 파티", price: 19800, stock: 0, img: "images/tc2d3c5028.webp" },
+  { id: "tc904d8adb", name: "슬라임 파티세트 생일파티 선물 (1개 혼합)", cat: "풍선 파티", price: 6800, stock: 0, img: "images/tc904d8adb.webp" },
+  { id: "tc6dba4e1a", name: "할로윈 파티 풍선 세트 해피할로윈 가랜드 홈파티 포토존 꾸미기 (1세트 혼합)", cat: "풍선 파티", price: 9900, stock: 6, img: "images/tc6dba4e1a.webp" },
+  { id: "tc92c4cc49", name: "리본 풍선 파티세트 (01.핑크세트)", cat: "리본 풍선", price: 13800, stock: 9, img: "images/tc92c4cc49.webp" },
+  { id: "tc3047879c", name: "리본 풍선 파티세트 (02.스카이블루&골드)", cat: "리본 풍선", price: 13800, stock: 2, img: "images/tc3047879c.webp" },
+  { id: "tc7caeaac3", name: "리본 풍선 파티세트 (03.레드&핑크)", cat: "리본 풍선", price: 13800, stock: 7, img: "images/tc7caeaac3.webp" },
+  { id: "tcc466da54", name: "리본 풍선 파티세트 (04.레드&골드)", cat: "리본 풍선", price: 13800, stock: 6, img: "images/tcc466da54.webp" },
+  { id: "tc4bbd8502", name: "리본 풍선 파티세트 (05.퍼플세트)", cat: "리본 풍선", price: 13800, stock: 7, img: "images/tc4bbd8502.webp" },
+  { id: "tcdbf69080", name: "리본 풍선 파티세트 (06.핑크&골드)", cat: "리본 풍선", price: 13800, stock: 3, img: "images/tcdbf69080.webp" },
+  { id: "tca4b178a0", name: "리본 풍선 파티세트 (07.핑크&베이지)", cat: "리본 풍선", price: 13800, stock: 7, img: "images/tca4b178a0.webp" },
+  { id: "tc27f3d3b4", name: "리본 풍선 파티세트 (08.스카이블루&핑크)", cat: "리본 풍선", price: 13800, stock: 9, img: "images/tc27f3d3b4.webp" },
+  { id: "tc6a4301b8", name: "리본 풍선 파티세트 (09.블랙&핑크)", cat: "리본 풍선", price: 13800, stock: 9, img: "images/tc6a4301b8.webp" },
+  { id: "tcc9ffb7ca", name: "리본 풍선 파티세트 (10.그린&골드베이지)", cat: "리본 풍선", price: 13800, stock: 7, img: "images/tcc9ffb7ca.webp" },
+  { id: "tc847b3dc0", name: "리본 풍선 파티세트 (11.핑크&퍼플)", cat: "리본 풍선", price: 13800, stock: 10, img: "images/tc847b3dc0.webp" },
+  { id: "tc4db8fca3", name: "리본 풍선 파티세트 (12.베이지&브라운)", cat: "리본 풍선", price: 13800, stock: 5, img: "images/tc4db8fca3.webp" },
+  { id: "tcc1d78347", name: "리본 풍선 파티세트 (13.아이보리&골드)", cat: "리본 풍선", price: 13800, stock: 8, img: "images/tcc1d78347.webp" },
+  { id: "tc25f4b5f8", name: "리본 풍선 파티세트 (14.스카이블루세트)", cat: "리본 풍선", price: 13800, stock: 3, img: "images/tc25f4b5f8.webp" },
+  { id: "tca4e2bc0a", name: "리본 풍선 파티세트 (15.블랙&골드)", cat: "리본 풍선", price: 13800, stock: 5, img: "images/tca4e2bc0a.webp" },
+  { id: "tcaa0327fe", name: "미니 블럭 생일 축하 케이크 DIY 살구색", cat: "블럭 DIY", price: 12300, stock: 8, img: "images/tcaa0327fe.webp" },
+  { id: "tc5b03afa9", name: "미니 블럭 생일 축하 케이크 DIY 핑크", cat: "블럭 DIY", price: 12300, stock: 11, img: "images/tc5b03afa9.webp" },
+  { id: "tcd3f7e02d", name: "미니 블럭 생일 축하 케이크 DIY 화이트", cat: "블럭 DIY", price: 12300, stock: 23, img: "images/tcd3f7e02d.webp" },
+  { id: "tc9d5a215c", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (A루돌프친구들)", cat: "블럭 DIY", price: 11800, stock: 2, img: "images/tc9d5a215c.webp" },
+  { id: "tcd39d87fd", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (B산타친구들)", cat: "블럭 DIY", price: 11800, stock: 1, img: "images/tcd39d87fd.webp" }
+];
+
+const EXTRA_KEY = "diy_extra_items_v1";
+const MEMO_PREFIX = "diy_memo_";
+const grid = document.getElementById("grid");
+const summary = document.getElementById("summary");
+const searchInput = document.getElementById("search");
+let activeCat = "전체";
+
+function getExtras() {
+  try {
+    const v = localStorage.getItem(EXTRA_KEY);
+    return v ? JSON.parse(v) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function saveExtras(list) {
+  localStorage.setItem(EXTRA_KEY, JSON.stringify(list));
+}
+function getAllItems() {
+  return [...BASE_ITEMS, ...getExtras().map(x => ({ ...x, custom: true }))];
+}
+function getMemo(id) {
+  return localStorage.getItem(MEMO_PREFIX + id) || "";
+}
+function setMemo(id, text) {
+  if (text === "") localStorage.removeItem(MEMO_PREFIX + id);
+  else localStorage.setItem(MEMO_PREFIX + id, text);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function render() {
+  const q = searchInput.value.trim().toLowerCase();
+  const all = getAllItems();
+  const withMemoCount = all.filter(it => getMemo(it.id).trim().length > 0).length;
+  summary.textContent = `총 ${all.length}개 · 메모 ${withMemoCount}개`;
+
+  const filtered = all.filter(it => {
+    const memo = getMemo(it.id);
+    if (activeCat === "메모 있음") {
+      if (!memo.trim()) return false;
+    } else if (activeCat !== "전체" && it.cat !== activeCat) {
+      return false;
+    }
+    if (q) {
+      const hay = (it.name + " " + it.cat + " " + memo).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty">조건에 맞는 DIY 상품이 없어요.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(it => {
+    const memo = getMemo(it.id);
+    let badge = "";
+    if (!it.custom) {
+      if (it.stock === 0) badge = `<span class="badge-stock out">품절</span>`;
+      else if (it.stock <= 3) badge = `<span class="badge-stock low">재고 ${it.stock}개</span>`;
+      else badge = `<span class="badge-stock">재고 ${it.stock}개</span>`;
+    }
+    const priceText = it.price ? `${Number(it.price).toLocaleString("ko-KR")}원` : "";
+    const metaParts = [it.cat, priceText].filter(Boolean).join(" · ");
+    const imgSrc = it.img || "";
+    return `
+      <article class="card" data-id="${escapeHtml(it.id)}">
+        <div class="item-top">
+          <button type="button" class="photo-btn" data-zoom="${escapeHtml(imgSrc)}" aria-label="사진 크게 보기">
+            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy">` : ``}
+          </button>
+          <div class="info-col">
+            <div class="head-row">
+              <h2 class="title">${escapeHtml(it.name)}</h2>
+              ${it.custom ? `<button type="button" class="btn-del" data-del="${escapeHtml(it.id)}">삭제</button>` : ``}
+            </div>
+            <div class="meta">
+              <span>${escapeHtml(metaParts)}</span>
+              ${badge}
+            </div>
+          </div>
+        </div>
+        <div class="memo-label">
+          <span>구성 · 작업 메모</span>
+          <span class="saved-dot" id="saved-${escapeHtml(it.id)}">저장됨</span>
+        </div>
+        <textarea class="memo" data-memo="${escapeHtml(it.id)}" placeholder="구성품, 봉투/스티커 규격, 부자재, 포장 팁 등을 적어두세요.">${escapeHtml(memo)}</textarea>
+      </article>
+    `;
+  }).join("");
+}
+
+grid.addEventListener("input", e => {
+  const ta = e.target.closest("textarea[data-memo]");
+  if (!ta) return;
+  const id = ta.dataset.memo;
+  setMemo(id, ta.value);
+  const dot = document.getElementById("saved-" + id);
+  if (dot) {
+    dot.classList.add("show");
+    clearTimeout(ta._t);
+    ta._t = setTimeout(() => dot.classList.remove("show"), 900);
+  }
+  const all = getAllItems();
+  const withMemoCount = all.filter(it => getMemo(it.id).trim().length > 0).length;
+  summary.textContent = `총 ${all.length}개 · 메모 ${withMemoCount}개`;
+});
+
+grid.addEventListener("click", e => {
+  const zoomBtn = e.target.closest("button[data-zoom]");
+  if (zoomBtn && zoomBtn.dataset.zoom) {
+    document.getElementById("lightboxImg").src = zoomBtn.dataset.zoom;
+    document.getElementById("lightbox").classList.add("open");
+    return;
+  }
+  const delBtn = e.target.closest("button[data-del]");
+  if (delBtn) {
+    const id = delBtn.dataset.del;
+    const extras = getExtras().filter(x => x.id !== id);
+    saveExtras(extras);
+    localStorage.removeItem(MEMO_PREFIX + id);
+    render();
+  }
+});
+
+document.getElementById("lightbox").addEventListener("click", () => {
+  document.getElementById("lightbox").classList.remove("open");
+});
+
+document.getElementById("chips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  activeCat = btn.dataset.cat;
+  render();
+});
+
+searchInput.addEventListener("input", render);
+
+// Add modal
+const addModal = document.getElementById("addModal");
+document.getElementById("openAdd").addEventListener("click", () => {
+  document.getElementById("addName").value = "";
+  document.getElementById("addPrice").value = "";
+  document.getElementById("addMemo").value = "";
+  document.getElementById("addPhoto").value = "";
+  addModal.classList.add("open");
+});
+document.getElementById("cancelAdd").addEventListener("click", () => addModal.classList.remove("open"));
+addModal.addEventListener("click", e => {
+  if (e.target === addModal) addModal.classList.remove("open");
+});
+
+function resizeImageFile(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 560;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w >= h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => resolve("");
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("saveAdd").addEventListener("click", async () => {
+  const name = document.getElementById("addName").value.trim();
+  if (!name) {
+    document.getElementById("addName").focus();
+    return;
+  }
+  const cat = document.getElementById("addCat").value;
+  const price = parseInt(document.getElementById("addPrice").value || "0", 10) || 0;
+  const memo = document.getElementById("addMemo").value;
+  const fileInput = document.getElementById("addPhoto");
+  let imgData = "";
+  if (fileInput.files && fileInput.files[0]) {
+    imgData = await resizeImageFile(fileInput.files[0]);
+  }
+  const id = "custom_" + Date.now();
+  const extras = getExtras();
+  extras.unshift({ id, name, cat, price, stock: 0, img: imgData });
+  saveExtras(extras);
+  if (memo) setMemo(id, memo);
+  addModal.classList.remove("open");
+  activeCat = "전체";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "전체"));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
