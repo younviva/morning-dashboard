@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리집 재고">
+<meta name="format-detection" content="telephone=no">
+<title>우리집 재고</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root {
+    --ground: #F7F4EF;
+    --card: #FFFFFF;
+    --fill: #F2EEE8;
+    --text: #1D1A16;
+    --quiet: #6F6961;
+    --faint: #A29B92;
+    --key: #1F1B17;
+    --on-key: #FFFFFF;
+    --red: #D53A36;
+    --amber: #BC6C04;
+    --green: #18794E;
+    --overlay: rgb(22 18 14 / .64);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #121110;
+      --card: #1C1A18;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F5F2ED;
+      --quiet: #B9B3AA;
+      --faint: #837C73;
+      --key: #F5F2ED;
+      --on-key: #121110;
+      --red: #FF6B6E;
+      --amber: #F2B24A;
+      --green: #4CC38A;
+      --overlay: rgb(0 0 0 / .72);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  body.no-scroll { overflow: hidden; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .title-block { min-width: 0; }
+  h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 3px;
+    transition: color 160ms ease-out;
+  }
+  .sub.saved { color: var(--green); }
+  .btn-add {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 15px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+    white-space: nowrap;
+  }
+  .btn-add:active { transform: scale(.96); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 10px 10px 9px;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stat-val {
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+  .stat-sub {
+    font-size: 10.5px;
+    color: var(--quiet);
+    opacity: .78;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .search-wrap { margin-bottom: 10px; }
+  .search {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 12px 16px;
+    min-height: 46px;
+    border-radius: 14px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  .search::placeholder { color: var(--faint); }
+  .search:focus { box-shadow: 0 0 0 2px var(--key); }
+  .search::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 0 13px;
+    min-height: 40px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip.active { background: var(--key); color: var(--on-key); }
+  .chip-n { font-size: 11.5px; font-weight: 600; opacity: .62; }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 10px;
+  }
+  .snap {
+    font-size: 11px;
+    color: var(--faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .tools { display: flex; gap: 6px; flex-shrink: 0; }
+  .tool {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 11px;
+    min-height: 34px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tool:active { transform: scale(.96); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .item-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+  }
+  .photo {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: var(--fill);
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    display: block;
+    flex-shrink: 0;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 160ms ease-out;
+  }
+  .photo:active img { transform: scale(.95); }
+  .photo.static {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    background: #FFF1DF;
+  }
+  .photo.static img { width: 46px; height: 46px; object-fit: contain; }
+
+  .info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.34;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .subline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 20px;
+  }
+  .opt {
+    font-size: 12px;
+    color: var(--quiet);
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge.out { background: var(--red); color: #FFFFFF; }
+  .badge.low { background: var(--amber); color: #FFFFFF; }
+  .badge.custom { background: transparent; box-shadow: inset 0 0 0 1px var(--faint); color: var(--quiet); padding: 2px 7px; }
+  .del {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    line-height: 1;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .del:active { color: var(--red); }
+
+  .stock-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  .step {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 100ms ease-out;
+  }
+  .step:active:not(:disabled) { transform: scale(.92); }
+  .step:disabled { opacity: .35; cursor: default; }
+  .qty {
+    appearance: textfield;
+    -moz-appearance: textfield;
+    width: 38px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--faint);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0;
+    margin: 0;
+    outline: none;
+    transition: background 120ms ease-out, color 120ms ease-out;
+  }
+  .qty::-webkit-inner-spin-button,
+  .qty::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .qty:focus { box-shadow: 0 0 0 2px var(--key); color: var(--text); }
+  .card.has .qty { background: var(--key); color: var(--on-key); }
+  .memo {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 0 12px;
+    border-radius: 12px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  .memo::placeholder { color: var(--faint); }
+  .memo:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .empty {
+    text-align: center;
+    padding: 44px 16px;
+    color: var(--quiet);
+    font-size: 14px;
+    grid-column: 1 / -1;
+  }
+  .empty-sub {
+    font-size: 12.5px;
+    color: var(--faint);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .foot {
+    margin: 18px 8px 0;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--faint);
+  }
+
+  /* overlay base */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .overlay.open { display: flex; }
+
+  /* lightbox */
+  .lightbox-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+  }
+  .lightbox-img {
+    width: min(72vw, 260px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: 22px;
+    background: var(--card);
+    display: block;
+    box-shadow: 0 10px 32px rgb(0 0 0 / .28);
+  }
+  .lightbox-cap {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    max-width: 300px;
+    text-shadow: 0 1px 4px rgb(0 0 0 / .5);
+    overflow-wrap: anywhere;
+  }
+  .lightbox-cap .lx-sub {
+    display: block;
+    font-weight: 500;
+    font-size: 12px;
+    opacity: .86;
+    margin-top: 2px;
+  }
+  .lx-close {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 14px;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .18);
+    color: #FFFFFF;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* add sheet */
+  .sheet {
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    overflow: auto;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .26);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .flabel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    min-width: 0;
+  }
+  .field {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 11px 13px;
+    min-height: 44px;
+    border-radius: 12px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  .field::placeholder { color: var(--faint); font-weight: 400; }
+  .field:focus { box-shadow: 0 0 0 2px var(--key); }
+  .row2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 10px;
+  }
+  .err {
+    display: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--red);
+    margin-top: -4px;
+  }
+  .err.show { display: block; }
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .btn-cancel, .btn-save {
+    flex: 1;
+    min-height: 46px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-cancel:active, .btn-save:active { transform: scale(.97); }
+  .btn-cancel { background: var(--fill); color: var(--text); }
+  .btn-save { background: var(--key); color: var(--on-key); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 11px 17px;
+    border-radius: 999px;
+    max-width: 86vw;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 80;
+    box-shadow: 0 6px 20px rgb(0 0 0 / .18);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="title-block">
+      <h1>우리집 재고</h1>
+      <div class="sub" id="saveState">쿠팡 168개 · 자동 저장</div>
+    </div>
+    <button type="button" class="btn-add" id="openAdd">+ 상품 추가</button>
+  </header>
+
+  <section class="stats" aria-label="요약">
+    <div class="stat">
+      <div class="stat-label">집 보관 상품</div>
+      <div class="stat-val" id="statHomeCount">0</div>
+      <div class="stat-sub">1개 이상</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">집 재고 총 수량</div>
+      <div class="stat-val" id="statHomeQty">0</div>
+      <div class="stat-sub">전체 합계</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">쿠팡 품절·임박</div>
+      <div class="stat-val" id="statRocket">0</div>
+      <div class="stat-sub" id="statRocketSub">품절 0 · 임박 0</div>
+    </div>
+  </section>
+
+  <div class="search-wrap">
+    <input type="search" class="search" id="search" placeholder="상품명·옵션·보관 메모 검색" autocomplete="off" enterkeyhint="search" aria-label="상품 검색">
+  </div>
+
+  <div class="chips" id="chips" role="tablist" aria-label="필터">
+    <button type="button" class="chip active" role="tab" aria-selected="true" data-filter="all">전체 <span class="chip-n" data-n="all"></span></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-filter="home">집에 있음 <span class="chip-n" data-n="home"></span></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-filter="out">쿠팡 품절 <span class="chip-n" data-n="out"></span></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-filter="low">쿠팡 임박 <span class="chip-n" data-n="low"></span></button>
+  </div>
+
+  <div class="meta-row">
+    <span class="snap">쿠팡 로켓 재고 · 12/23 기준</span>
+    <span class="tools">
+      <button type="button" class="tool" id="exportBtn">내보내기</button>
+      <button type="button" class="tool" id="importBtn">가져오기</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </span>
+  </div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <footer class="foot">
+    집 재고와 보관 메모는 이 기기 브라우저에만 저장돼요.<br>
+    기기를 바꾸기 전에는 <b>내보내기</b>로 백업해 두세요.
+  </footer>
+
+  <div class="overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="상품 사진 크게 보기">
+    <button type="button" class="lx-close" id="lxClose" aria-label="닫기">×</button>
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" alt="">
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet">
+      <h2 id="addTitle">상품 직접 추가</h2>
+      <label class="flabel">상품 이름 <span style="display:none">(필수)</span>
+        <input type="text" class="field" id="addName" placeholder="예: 쿠팡 등록 전 사입템, 박스 단위 재고" maxlength="80" autocomplete="off" enterkeyhint="next">
+      </label>
+      <div class="row2">
+        <label class="flabel">옵션
+          <input type="text" class="field" id="addOpt" placeholder="예: 화이트 1세트" maxlength="60" autocomplete="off" enterkeyhint="next">
+        </label>
+        <label class="flabel">수량
+          <input type="number" class="field" id="addQty" inputmode="numeric" pattern="[0-9]*" min="0" max="9999" value="1" enterkeyhint="next">
+        </label>
+      </div>
+      <label class="flabel">보관 위치·메모
+        <input type="text" class="field" id="addMemo" placeholder="예: 베란다 왼쪽 박스" maxlength="120" autocomplete="off" enterkeyhint="done">
+      </label>
+      <div class="err" id="addErr">상품 이름을 적어 주세요.</div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-cancel" id="cancelAdd">취소</button>
+        <button type="button" class="btn-save" id="saveAdd">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ITEMS = [{"id":"79595376","name":"미니 블럭 생일 축하 케이크 DIY 화이트","opt":"1개","rocket":23,"img":"tcd3f7e02d"},{"id":"85032070","name":"엉뚱 친구들 입체 수면 양말 6종","opt":"혼합 FREE","rocket":21,"img":"tc6e23425f"},{"id":"79902406","name":"리본 퍼 쿠션커버","opt":"핑크 45x45","rocket":15,"img":"tcddb7d65f"},{"id":"75001438","name":"율리픽 감사 스티커 원형 땡큐 스티커 선물포장 라벨 60pcs (10장)","opt":"1세트 원형스티커","rocket":13,"img":"tc8e716687"},{"id":"75009931","name":"율리픽 네일스티커 파스텔무드 리본 체리 강아지 셀프 네일아트 데코스티커","opt":"1개 단일색상","rocket":13,"img":"tc198decf4"},{"id":"76025764","name":"레인보우 배드민턴 키링 동호회 기념품 커플 키링","opt":"1개 블루 1개입","rocket":13,"img":"tcc540ea4d"},{"id":"76025765","name":"레인보우 배드민턴 키링 동호회 기념품 커플 키링","opt":"1개 핑크 1개입","rocket":13,"img":"tc9c6f5620"},{"id":"75001524","name":"1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드","opt":"혼합색상","rocket":12,"img":"tcbff37d30"},{"id":"75001437","name":"율리픽 감사 스티커 원형 땡큐 스티커 선물포장 라벨 60pcs (10장)","opt":"1세트 사각스티커","rocket":11,"img":"tc2ccfcfe3"},{"id":"77392030","name":"미니 블럭 생일 축하 케이크 DIY 핑크","opt":"1개","rocket":11,"img":"tc5b03afa9"},{"id":"76093109","name":"생일 선물 포장 박스 구디백 포장 단체 선물 포장 10매","opt":"1세트 옐로우","rocket":10,"img":"tc23b06848"},{"id":"76241506","name":"플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"아이보리+아이보리 Free","rocket":10,"img":"tcdc606b63"},{"id":"76229690","name":"테니스공 키링 테니스라켓 키링 테니스 열쇠고리 테니스 동호회 선물","opt":"핑크 1개","rocket":10,"img":"tcd55b8db4"},{"id":"76229689","name":"테니스공 키링 테니스라켓 키링 테니스 열쇠고리 테니스 동호회 선물","opt":"블루 1개","rocket":10,"img":"tc76bc45c5"},{"id":"79022648","name":"패브릭 봉제 필통 180도 오픈 필통","opt":"1개 블랙","rocket":10,"img":"tcff7b921d"},{"id":"80033377","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 11.핑크&퍼플","rocket":10,"img":"tc847b3dc0"},{"id":"76244296","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"블루 1개 free","rocket":9,"img":"tc6af2fe87"},{"id":"79022653","name":"패브릭 봉제 필통 180도 오픈 필통","opt":"1개 블루","rocket":9,"img":"tc6b678a4a"},{"id":"80033381","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 01.핑크세트","rocket":9,"img":"tc92c4cc49"},{"id":"80033375","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 09.블랙&핑크","rocket":9,"img":"tc6a4301b8"},{"id":"80033387","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 08.스카이블루&핑크","rocket":9,"img":"tc27f3d3b4"},{"id":"84480217","name":"리본 퍼 쿠션커버","opt":"화이트 45x45","rocket":9,"img":"tca7f35ba7"},{"id":"79595339","name":"미니 블럭 생일 축하 케이크 DIY 살구색","opt":"1개","rocket":8,"img":"tcaa0327fe"},{"id":"80033383","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 13.아이보리&골드","rocket":8,"img":"tcc1d78347"},{"id":"82969996","name":"감성 포토 카드 가을 무드 빈티지 레트로 엽서 20매","opt":"무드한컷 1팩","rocket":8,"img":"tc4bf62974"},{"id":"82969995","name":"감성 포토 카드 가을 무드 빈티지 레트로 엽서 20매","opt":"감성한컷 1팩","rocket":8,"img":"tcc79c4d4b"},{"id":"71318481","name":"레인보우 컵케이크  생일파티 풍선 DIY","opt":"단일상품","rocket":7,"img":"tc7fd2a174"},{"id":"76244335","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"아이보리 1개 free","rocket":7,"img":"tca79f7a5b"},{"id":"77442010","name":"율리픽 플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"아이보리 4개 1세트","rocket":7,"img":"tcbab2df87"},{"id":"80033376","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 03.레드&핑크","rocket":7,"img":"tc7caeaac3"},{"id":"80033378","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 05.퍼플세트","rocket":7,"img":"tc4bbd8502"},{"id":"80033384","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 07.핑크&베이지","rocket":7,"img":"tca4b178a0"},{"id":"80033385","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 10.그린&골드베이지","rocket":7,"img":"tcc9ffb7ca"},{"id":"68655196","name":"문구 구디백 5개 1세트 입학 생일 답례품","opt":"단일상품","rocket":6,"img":"tcee8e11fc"},{"id":"69269593","name":"입학식 졸업식 스마일 한송이 꽃 DIY 7컬러 1세트","opt":"단일상품","rocket":6,"img":"tce9296be2"},{"id":"75001591","name":"핑크 리본 스티커 10장 (120pcs)","opt":"1세트 대형 10장","rocket":6,"img":"tcc254aa0f"},{"id":"75001340","name":"리본패턴 선물봉투 포장봉투  떙큐스티커 세트 12매","opt":"1세트 실버","rocket":6,"img":"tc0763eef0"},{"id":"76103689","name":"다이어리꾸미기 스티커 100매 세트","opt":"1개 혼합색상","rocket":6,"img":"tc1330cd85"},{"id":"76103691","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"퍼플2종 free","rocket":6,"img":"tc24e80d68"},{"id":"80033374","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 04.레드&골드","rocket":6,"img":"tcc466da54"},{"id":"81301191","name":"할로윈 파티 풍선 세트 해피할로윈 가랜드 홈파티 포토존 꾸미기","opt":"1세트 혼합","rocket":6,"img":"tc6dba4e1a"},{"id":"86216905","name":"여성 파스텔 배색 중목 양말 5켤레 1세트","opt":"FREE 혼합","rocket":6,"img":"tcadc6c083"},{"id":"75001590","name":"핑크 리본 스티커 10장 (120pcs)","opt":"1세트 소형 10장","rocket":5,"img":"tcb1ca7294"},{"id":"75001342","name":"리본패턴 선물봉투 포장봉투  떙큐스티커 세트 12매","opt":"1세트 골드","rocket":5,"img":"tc8d99583c"},{"id":"76100913","name":"율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물","opt":"레드 1개","rocket":5,"img":"tc00b8d382"},{"id":"76103693","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"민트2종 free","rocket":5,"img":"tc9a7369c3"},{"id":"77392451","name":"집모양 칫솔 치약 걸이 무타공","opt":"옐로우지붕 1개","rocket":5,"img":"tc0884df38"},{"id":"78932168","name":"아기상어 DIY 옐로우 풍선 파티패키지","opt":"단일상품","rocket":5,"img":"tc50b1bd02"},{"id":"79022651","name":"패브릭 봉제 필통 180도 오픈 필통","opt":"1개 그린","rocket":5,"img":"tcb7a4d1e5"},{"id":"79022652","name":"패브릭 봉제 필통 180도 오픈 필통","opt":"1개 스카이","rocket":5,"img":"tcc6690ddb"},{"id":"79022650","name":"패브릭 봉제 필통 180도 오픈 필통","opt":"1개 핑크","rocket":5,"img":"tc9fa070f0"},{"id":"79901733","name":"고양이 입체 자수 쿠션커버 리본 패턴 인테리어 소파쿠션","opt":"리본패턴 45x45","rocket":5,"img":"tc1f71075b"},{"id":"80033380","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 12.베이지&브라운","rocket":5,"img":"tc4db8fca3"},{"id":"80033382","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 15.블랙&골드","rocket":5,"img":"tca4e2bc0a"},{"id":"85031545","name":"크리스마스 무드 리스 네일스티커","opt":"그린 1개","rocket":5,"img":"tcefdc018b"},{"id":"86296855","name":"컬러팝 투명 6색 볼펜 10개 세트","opt":"혼합 1세트","rocket":5,"img":"tc2e9fdf5f"},{"id":"69919926","name":"율리픽 아기 상어 DIY 파스텔 풍선 파티패키지","opt":"단일상품","rocket":4,"img":"tce7024b36"},{"id":"76244324","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"핫핑크 1개 free","rocket":4,"img":"tcdac0b048"},{"id":"76244312","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"핑크 1개 free","rocket":4,"img":"tcce3b3cd9"},{"id":"76103690","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"핑크2종 free","rocket":4,"img":"tc1c2b17ce"},{"id":"76103694","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"핫핑크2종 free","rocket":4,"img":"tcc2880bc8"},{"id":"76227148","name":"플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"베이지+베이지 Free","rocket":4,"img":"tc3ede5e5e"},{"id":"76241498","name":"플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"베이지+아이보리 Free","rocket":4,"img":"tcb62ff6b5"},{"id":"77442012","name":"율리픽 플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"베이지 4개 1세트","rocket":4,"img":"tcaf92f775"},{"id":"77442011","name":"율리픽 플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"혼합 4개 1세트","rocket":4,"img":"tc4559f62b"},{"id":"79022649","name":"패브릭 봉제 필통 180도 오픈 필통","opt":"1개 퍼플","rocket":4,"img":"tc2a8d0b63"},{"id":"79980912","name":"빅사이즈 봉투 6종 1세트 현금 봉투 티켓 봉투","opt":"혼합 1팩","rocket":4,"img":"tc731e5676"},{"id":"85030028","name":"파스텔 크리스마스 트리 네일아트 스티커","opt":"1개 혼합","rocket":4,"img":"tc88820760"},{"id":"85031025","name":"라벤더 달 행성 무늬 네일스티커","opt":"1개 퍼플","rocket":4,"img":"tc35278a7a"},{"id":"85191452","name":"크리스마스 체크 간식 포장 봉투 20매","opt":"1세트 레드옐로우","rocket":4,"img":"tc10549cab"},{"id":"60841981","name":"율리픽 러블리 하트프레임 DIY 풍선세트 파티패키지","opt":"단일상품","rocket":3,"img":"tccc0e4c96"},{"id":"76100915","name":"율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물","opt":"레드+블루 1개","rocket":3,"img":"tca3993b81"},{"id":"76100914","name":"율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물","opt":"블루 1개","rocket":3,"img":"tc7f7334b2"},{"id":"80033373","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 06.핑크&골드","rocket":3,"img":"tcdbf69080"},{"id":"80033386","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 14.스카이블루세트","rocket":3,"img":"tc25f4b5f8"},{"id":"85029050","name":"크리스마스 네일아트 스티커 2종 세트","opt":"1개 홀리데이리스&진저브레드쿠키","rocket":3,"img":"tc5de6b152"},{"id":"86221201","name":"캔디볼 6구 옷장 멀티걸이 2개 세트","opt":"1세트 레드+옐로우","rocket":3,"img":"tc61525d9a"},{"id":"86291150","name":"파스텔 미니 체크리스트 메모패드 8개","opt":"혼합 30매 1세트","rocket":3,"img":"tc6d030962"},{"id":"60802563","name":"아기상어 DIY 레인보우 풍선 파티패키지","opt":"1개","rocket":2,"img":"tca2523756"},{"id":"76866166","name":"율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩","opt":"1개 옐로우","rocket":2,"img":"tcb0e3e59c"},{"id":"78999109","name":"율리픽 메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"옐로우2종 free","rocket":2,"img":"tc0e665a12"},{"id":"79228981","name":"율리픽 생일 선물 포장 박스 구디백 포장 단체 선물 포장 10매","opt":"옐로우 1세트","rocket":2,"img":"tc23b06848"},{"id":"79653725","name":"율리픽 레인보우 배드민턴 키링 동호회 기념품 커플 키링","opt":"블루 1개입 1개","rocket":2,"img":"tcc540ea4d"},{"id":"80033379","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 02.스카이블루&골드","rocket":2,"img":"tc3047879c"},{"id":"83431064","name":"리본 퍼 쿠션커버","opt":"핑크 45x45","rocket":2,"img":"tcddb7d65f"},{"id":"83451280","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"핑크 1개 free","rocket":2,"img":"tcce3b3cd9"},{"id":"85002506","name":"파스텔 레인보우 러브 스팽글 퍼다이어리","opt":"1개 멀티색상 14.5cmx21.5cm","rocket":2,"img":"tc0e01a708"},{"id":"85191819","name":"크리스마스 답례품 손잡이 봉투 소형 총15P","opt":"레드 1세트","rocket":2,"img":"tc4b5a573c"},{"id":"85331310","name":"크리스마스 나노블럭 6종 DIY 선물 세트","opt":"1세트 A루돌프친구들","rocket":2,"img":"tc9d5a215c"},{"id":"84086734","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 12.베이지&브라운","rocket":1,"img":"tc4db8fca3"},{"id":"69326279","name":"비눗방울 구디백 DIY 세트","opt":"단일상품","rocket":1,"img":"tc7643e557"},{"id":"72476127","name":"율리픽 여름 공룡물총 DIY 구디백 5세트","opt":"단일상품","rocket":1,"img":"tca02ee152"},{"id":"72873541","name":"[라라율리] 비눗방울 구디백 DIY 세트","opt":"단일상품","rocket":1,"img":"tc7643e557"},{"id":"73380227","name":"[라라율리] 카메라 비눗방울 포장 완제품 생일선물","opt":"1개 펭귄(검정)+꼬꼬(노랑)","rocket":1,"img":"tc4f7f2240"},{"id":"73412691","name":"[라라율리] 카메라 비눗방울 포장 완제품 생일선물","opt":"1개 펭귄(검정)+펭귄(검정)","rocket":1,"img":"tc2c90bcf6"},{"id":"75001592","name":"핑크 리본 스티커 10장 (120pcs)","opt":"1세트 대형5장+소형5장","rocket":1,"img":"tca52e6aa8"},{"id":"75001341","name":"리본패턴 선물봉투 포장봉투  떙큐스티커 세트 12매","opt":"1세트 혼합","rocket":1,"img":"tc126a65b3"},{"id":"76866167","name":"율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩","opt":"1개 화이트","rocket":1,"img":"tc8b25317f"},{"id":"76103692","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"옐로우2종 free","rocket":1,"img":"tc0e665a12"},{"id":"76226485","name":"여름 바다 네일스티커 입체 엠보 불가사리 조개 셀프 젤네일 데코","opt":"1개 블루화이트","rocket":1,"img":"tc8218e09f"},{"id":"77829351","name":"율리픽 1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드","opt":"혼합색상","rocket":1,"img":"tcbff37d30"},{"id":"78261686","name":"율리픽 생일 선물 포장 박스 구디백 포장 단체 선물 포장 10매","opt":"옐로우 1세트","rocket":1,"img":"tc23b06848"},{"id":"78585110","name":"율리픽 마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"블루 free 1개","rocket":1,"img":"tc6ea88966"},{"id":"78715399","name":"율리픽 마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"핫핑크 free 1개","rocket":1,"img":"tc3f1258ca"},{"id":"79794851","name":"율리픽 마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"아이보리 free 1개","rocket":1,"img":"tca622a5b9"},{"id":"79901588","name":"고양이 자수 뽀글이 쿠션커버 인테리어 소파쿠션","opt":"핑크 45x45","rocket":1,"img":"tc76dbe741"},{"id":"80699018","name":"율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물","opt":"레드+블루 1개","rocket":1,"img":"tca3993b81"},{"id":"81129971","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"핑크2종 free","rocket":1,"img":"tc1c2b17ce"},{"id":"81769773","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"핫핑크2종 free","rocket":1,"img":"tcc2880bc8"},{"id":"82088001","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"아이보리 1개 free","rocket":1,"img":"tca79f7a5b"},{"id":"82535779","name":"율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩","opt":"1개 옐로우","rocket":1,"img":"tcb0e3e59c"},{"id":"82904527","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"옐로우2종 free","rocket":1,"img":"tc0e665a12"},{"id":"83451047","name":"마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"핑크 1개 free","rocket":1,"img":"tcce3b3cd9"},{"id":"85191817","name":"크리스마스 답례품 손잡이 봉투 소형 총15P","opt":"그린 1세트","rocket":1,"img":"tc8d7e6346"},{"id":"85331309","name":"크리스마스 나노블럭 6종 DIY 선물 세트","opt":"1세트 B산타친구들","rocket":1,"img":"tcd39d87fd"},{"id":"86004370","name":"메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"옐로우2종 free","rocket":1,"img":"tc0e665a12"},{"id":"79519016","name":"율리픽 인어 공주 생일 DIY 풍선 파티세트","opt":"단일상품","rocket":1,"img":"tc2d3c5028"},{"id":"84027455","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 13.아이보리&골드","rocket":0,"img":"tcc1d78347"},{"id":"68661155","name":"[라라율리] 어린이집 답례품 10개 세트 구성 비눗방울 색연필 세트","opt":"단일상품","rocket":0,"img":"tce0aeabd8"},{"id":"68915481","name":"카메라 비눗방울 포장 완제품 생일선물","opt":"1개 펭귄(검정)+꼬꼬(노랑)","rocket":0,"img":"tc4f7f2240"},{"id":"68915480","name":"카메라 비눗방울 포장 완제품 생일선물","opt":"1개 꼬꼬(노랑)+꼬꼬(노랑)","rocket":0,"img":"tc53e699ca"},{"id":"68915479","name":"카메라 비눗방울 포장 완제품 생일선물","opt":"1개 펭귄(검정)+펭귄(검정)","rocket":0,"img":"tc2c90bcf6"},{"id":"68925400","name":"율리픽 개구리 토끼 카메라 비눗방울 포장 완제품 생일선물","opt":"1개 토끼+개구리","rocket":0,"img":"tc210b92a7"},{"id":"68925399","name":"율리픽 개구리 토끼 카메라 비눗방울 포장 완제품 생일선물","opt":"1개 개구리+개구리","rocket":0,"img":"tcb4d364de"},{"id":"68925398","name":"율리픽 개구리 토끼 카메라 비눗방울 포장 완제품 생일선물","opt":"1개 토끼+토끼","rocket":0,"img":"tc6f125cd9"},{"id":"69919740","name":"사각 쁘띠 하트 패턴 스카프 4가지 색 1세트","opt":"단일상품","rocket":0,"img":"tcba57fcd7"},{"id":"69991840","name":"유아 스카프 4종 1세트","opt":"단일상품","rocket":0,"img":"tcba57fcd7"},{"id":"70194977","name":"사칙 연산 큐브","opt":"1세트 혼합","rocket":0,"img":"tc6e5983f3"},{"id":"70235185","name":"슬라임 파티세트 생일파티 선물","opt":"1개 혼합","rocket":0,"img":"tc904d8adb"},{"id":"72047064","name":"율리픽 인어 공주 생일 DIY 풍선 파티세트","opt":"단일상품","rocket":0,"img":"tc2d3c5028"},{"id":"72324112","name":"비누꽃 카네이션 추석 선물 플라워 박스 스승의날 꽃바구니","opt":"레드","rocket":0,"img":"tce75f4daa"},{"id":"72323671","name":"율리픽 중장비 풍선 5종 1세트","opt":"단일상품","rocket":0,"img":"tcdda8c7e6"},{"id":"73173394","name":"율리픽 중장비 풍선 5종 1세트","opt":"단일상품","rocket":0,"img":"tcaec230fa"},{"id":"73352753","name":"다용도 투명 PVC 손잡이 플라워 케이스 5개","opt":"1세트 핑크","rocket":0,"img":"tc0adce72c"},{"id":"75001455","name":"율리픽 파스텔 물결 하트 집게핀 파스텔 올림머리 헤어핀 2종 1세트","opt":"단일상품","rocket":0,"img":"tc80d9a120"},{"id":"75001525","name":"1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드","opt":"노란줄무늬+노란줄무늬","rocket":0,"img":"tcea8743a9"},{"id":"75001527","name":"1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드","opt":"화이트+화이트","rocket":0,"img":"tc2202f85f"},{"id":"75001526","name":"1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드","opt":"화이트+노란줄무늬","rocket":0,"img":"tc33846f18"},{"id":"75001528","name":"1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드","opt":"블루+블루","rocket":0,"img":"tcf0c64d54"},{"id":"75001436","name":"율리픽 감사 스티커 원형 땡큐 스티커 선물포장 라벨 60pcs (10장)","opt":"1세트 혼합스티커","rocket":0,"img":"tc2ad1278c"},{"id":"74962708","name":"감성 플라워 일러스트 엽서 세트 30종 인테리어 포스터 카드 벽꾸미기 홈데코","opt":"혼합색상 1개","rocket":0,"img":"tc1be28f40"},{"id":"75129660","name":"문구 구디백 5개 1세트 입학 생일 답례품","opt":"단일상품","rocket":0,"img":"tcee8e11fc"},{"id":"75159721","name":"여름 공룡물총 DIY 구디백 5세트","opt":"단일상품","rocket":0,"img":"tca02ee152"},{"id":"76866165","name":"율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩","opt":"1개 옐로우+화이트","rocket":0,"img":"tcc11d6f3b"},{"id":"76092124","name":"틈새 전용 미니 변기 청소솔 욕실 청소브러쉬","opt":"1개 그린","rocket":0,"img":"tc1607d17d"},{"id":"76092123","name":"틈새 전용 미니 변기 청소솔 욕실 청소브러쉬","opt":"1개 블루","rocket":0,"img":"tcbf404be5"},{"id":"76092125","name":"틈새 전용 미니 변기 청소솔 욕실 청소브러쉬","opt":"1개 핑크","rocket":0,"img":"tca8874349"},{"id":"76092401","name":"플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버","opt":"혼합색상 Free","rocket":0,"img":"tcfe124340"},{"id":"76226484","name":"여름 바다 네일스티커 입체 엠보 불가사리 조개 셀프 젤네일 데코","opt":"1개 코랄골드","rocket":0,"img":"tc41a3b3aa"},{"id":"77138053","name":"율리픽 마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"아이보리 free 1개","rocket":0,"img":"tca622a5b9"},{"id":"77392450","name":"집모양 칫솔 치약 걸이 무타공","opt":"핑크지붕 1개","rocket":0,"img":"tc0f9c9ab9"},{"id":"77392452","name":"집모양 칫솔 치약 걸이 무타공","opt":"레드지붕 1개","rocket":0,"img":"tc6b321d87"},{"id":"77399142","name":"율리픽 메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방","opt":"민트2종 free","rocket":0,"img":"tc9a7369c3"},{"id":"77817478","name":"율리픽 마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대","opt":"핫핑크 free 1개","rocket":0,"img":"tc3f1258ca"},{"id":"78637799","name":"미니 블럭 생일 축하 케이크 DIY 핑크","opt":"1개","rocket":0,"img":"tc5b03afa9"},{"id":"79439639","name":"율리픽 레인보우 배드민턴 키링 동호회 기념품 커플 키링","opt":"핑크 1개입 1개","rocket":0,"img":"tc9c6f5620"},{"id":"80034403","name":"강아지 자수 쿠션커버 닥스훈트 소파 쿠션","opt":"단일색상 45x45","rocket":0,"img":"tc8ab3f70c"},{"id":"81747938","name":"리본 풍선 파티세트 하트 벌룬 생일 파티 풍선","opt":"1세트 01.핑크세트","rocket":0,"img":"tc92c4cc49"},{"id":"84483748","name":"리본 퍼 쿠션커버","opt":"핑크 45x45","rocket":0,"img":"tcddb7d65f"},{"id":"85023761","name":"파스텔 레인보우 러브 스팽글 털 다이어리","opt":"멀티색상 1개 14.5cmx21.5cm","rocket":0,"img":"tc0e01a708"},{"id":"85024148","name":"포근포근 하트쉐이커 비밀 퍼다이어리","opt":"1개 핑크 10.5cmx14.8cm","rocket":0,"img":"tc32703754"},{"id":"85031752","name":"겨울 눈꽃송이 네일 스티커 2장","opt":"1개 화이트","rocket":0,"img":"tc219f607e"},{"id":"85032122","name":"크리스마스 답례품 손잡이 봉투 소형 총15P","opt":"1세트 혼합","rocket":0,"img":"tc6ea42d47"},{"id":"85191818","name":"크리스마스 답례품 손잡이 봉투 소형 총15P","opt":"화이트 1세트","rocket":0,"img":"tc91c18580"},{"id":"85330117","name":"크리스마스 터치 장갑 선물 세트","opt":"FREE 베이지","rocket":0,"img":"tc17cb6978"},{"id":"86219584","name":"펀치 볼펜 3종 세트","opt":"1세트 혼합색상","rocket":0,"img":"tce2de993d"},{"id":"86302006","name":"컬러팁 연필 모양 인덱스 스티커","opt":"1세트 one size 10개입","rocket":0,"img":"tcc00d0d7e"},{"id":"86425207","name":"엉뚱 친구들 입체 수면 양말 6종","opt":"혼합 FREE","rocket":0,"img":"tc6e23425f"}];
+const META = {"snapshot":"2026-12-23 01:30~01:40 KST","snapshotShort":"2026-12-23","skuCount":168,"soldout":51,"low":107};
+const SEED = {"80033382":{"q":3,"m":"바코드 S0038501530899"},"80033380":{"q":5,"m":"바코드 S0038501530893"},"80033384":{"q":7,"m":"바코드 S0038501530882"},"80033374":{"q":2,"m":"바코드 S0038501530876"}};
+const SEED_IDS = new Set(Object.keys(SEED));
+const STORE_KEY = 'home_stock_v1';
+const ITEM_BY_ID = Object.create(null);
+ITEMS.forEach(it => { ITEM_BY_ID[it.id] = it; });
+
+const $ = (id) => document.getElementById(id);
+const grid = $('grid');
+const searchInput = $('search');
+const chipsEl = $('chips');
+const saveStateEl = $('saveState');
+const toastEl = $('toast');
+
+const ROCKET_SOLDOUT = ITEMS.filter(it => it.rocket === 0).length;
+const ROCKET_LOW = ITEMS.filter(it => it.rocket >= 1 && it.rocket <= 10).length;
+
+let filter = 'all';
+let query = '';
+let saveFlashTimer = null;
+let toastTimer = null;
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clampInt(v, def) {
+  const n = parseInt(v, 10);
+  if (!isFinite(n)) return def;
+  return Math.max(0, Math.min(9999, n));
+}
+function isCustomId(id) { return typeof id === 'string' && id.startsWith('c_'); }
+
+/* ---------- state ---------- */
+function emptyState() { return { items: {}, custom: [] }; }
+
+function normalizeState(raw) {
+  const st = emptyState();
+  if (!raw || typeof raw !== 'object') return st;
+  if (raw.items && typeof raw.items === 'object' && !Array.isArray(raw.items)) {
+    for (const [id, rec] of Object.entries(raw.items)) {
+      if (!ITEM_BY_ID[id] || !rec || typeof rec !== 'object') continue;
+      const q = clampInt(rec.q, 0);
+      const m = String(rec.m == null ? '' : rec.m).slice(0, 120);
+      // 기본 seed 상품은 q=0·메모 없음으로 저장해 둔 것도 '사용자가 0으로 바꿨다'는 기록이므로 남긴다
+      if (q > 0 || m || SEED_IDS.has(id)) st.items[id] = { q, m };
+    }
+  }
+  if (Array.isArray(raw.custom)) {
+    const seen = new Set();
+    for (const c of raw.custom) {
+      if (!c || typeof c !== 'object') continue;
+      const name = String(c.name == null ? '' : c.name).trim().slice(0, 80);
+      if (!name) continue;
+      let id = typeof c.id === 'string' && c.id.startsWith('c_') ? c.id : ('c_' + Math.random().toString(36).slice(2, 9));
+      while (seen.has(id)) id = 'c_' + Math.random().toString(36).slice(2, 9);
+      seen.add(id);
+      st.custom.push({
+        id,
+        name,
+        opt: String(c.opt == null ? '' : c.opt).slice(0, 60),
+        q: clampInt(c.q, 0),
+        m: String(c.m == null ? '' : c.m).slice(0, 120),
+        createdAt: Number(c.createdAt) || Date.now()
+      });
+    }
+  }
+  return st;
+}
+
+function seedState() {
+  const st = emptyState();
+  for (const [id, rec] of Object.entries(SEED)) st.items[id] = { q: rec.q, m: rec.m };
+  return st;
+}
+
+function loadState() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { raw = null; }
+  if (!raw || typeof raw !== 'object') return seedState();
+  const st = normalizeState(raw);
+  // 저장된 적 없는 기본 seed 상품만 기본값으로 채운다 (한 번이라도 수정한 값이 있으면 그 값을 우선)
+  for (const [id, rec] of Object.entries(SEED)) {
+    if (!(id in st.items)) st.items[id] = { q: rec.q, m: rec.m };
+  }
+  return st;
+}
+
+let state = loadState();
+
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      v: 1, items: state.items, custom: state.custom, updatedAt: Date.now()
+    }));
+    queueSavedFlash();
+  } catch (e) {
+    showToast('저장 공간이 부족해 저장하지 못했어요');
+  }
+}
+
+function queueSavedFlash() {
+  if (saveFlashTimer) clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(() => {
+    saveStateEl.textContent = '쿠팡 ' + ITEMS.length + '개 · 저장됨';
+    saveStateEl.classList.add('saved');
+    saveFlashTimer = setTimeout(() => {
+      saveStateEl.textContent = '쿠팡 ' + ITEMS.length + '개 · 자동 저장';
+      saveStateEl.classList.remove('saved');
+    }, 1300);
+  }, 450);
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function getBaseRec(id) { return state.items[id] || null; }
+function getCustom(id) { return state.custom.find(c => c.id === id) || null; }
+function getQty(id) {
+  if (isCustomId(id)) { const c = getCustom(id); return c ? c.q : 0; }
+  const r = getBaseRec(id); return r ? r.q : 0;
+}
+function getMemo(id) {
+  if (isCustomId(id)) { const c = getCustom(id); return c ? c.m : ''; }
+  const r = getBaseRec(id); return r ? r.m : '';
+}
+
+function setQty(id, q) {
+  q = clampInt(q, 0);
+  if (isCustomId(id)) {
+    const c = getCustom(id); if (!c) return;
+    c.q = q;
+  } else {
+    if (!ITEM_BY_ID[id]) return;
+    let rec = state.items[id];
+    if (!rec) { if (q === 0) return; rec = state.items[id] = { q: 0, m: '' }; }
+    rec.q = q;
+    if (rec.q === 0 && !rec.m && !SEED_IDS.has(id)) delete state.items[id];
+  }
+  save();
+  syncCard(id);
+  updateStats();
+}
+function setMemo(id, text) {
+  text = String(text == null ? '' : text).slice(0, 120);
+  if (isCustomId(id)) {
+    const c = getCustom(id); if (!c) return;
+    c.m = text;
+  } else {
+    if (!ITEM_BY_ID[id]) return;
+    let rec = state.items[id];
+    if (!rec) { if (!text) return; rec = state.items[id] = { q: 0, m: '' }; }
+    rec.m = text;
+    if (rec.q === 0 && !rec.m && !SEED_IDS.has(id)) delete state.items[id];
+  }
+  save();
+}
+
+/* ---------- summary ---------- */
+function homeTotals() {
+  let count = 0, qty = 0;
+  for (const rec of Object.values(state.items)) { if (rec.q > 0) { count++; qty += rec.q; } }
+  for (const c of state.custom) { if (c.q > 0) { count++; qty += c.q; } }
+  return { count, qty };
+}
+
+function updateStats() {
+  const t = homeTotals();
+  $('statHomeCount').textContent = t.count;
+  $('statHomeQty').textContent = t.qty;
+  $('statRocket').textContent = ROCKET_SOLDOUT + ROCKET_LOW;
+  $('statRocketSub').textContent = '품절 ' + ROCKET_SOLDOUT + ' · 임박 ' + ROCKET_LOW;
+  const nums = { all: ITEMS.length + state.custom.length, home: t.count, out: ROCKET_SOLDOUT, low: ROCKET_LOW };
+  document.querySelectorAll('.chip-n').forEach(el => { el.textContent = nums[el.dataset.n]; });
+}
+
+function syncCard(id) {
+  const card = grid.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (!card) return;
+  const q = getQty(id);
+  card.classList.toggle('has', q > 0);
+  const qtyEl = card.querySelector('.qty');
+  if (qtyEl && document.activeElement !== qtyEl) qtyEl.value = q;
+  const dec = card.querySelector('[data-act="dec"]');
+  if (dec) dec.disabled = q <= 0;
+}
+
+/* ---------- rendering ---------- */
+function stepperHTML(q) {
+  return '<div class="stepper">' +
+    '<button type="button" class="step" data-act="dec" aria-label="빼기"' + (q <= 0 ? ' disabled' : '') + '>−</button>' +
+    '<input class="qty" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="9999" value="' + q + '" aria-label="집 재고 수량">' +
+    '<button type="button" class="step" data-act="inc" aria-label="더하기">+</button>' +
+  '</div>';
+}
+
+function baseCardHTML(it) {
+  const rec = state.items[it.id] || { q: 0, m: '' };
+  const r = it.rocket;
+  const cls = r === 0 ? 'out' : (r <= 10 ? 'low' : 'ok');
+  const badge = r === 0 ? '쿠팡 품절 0' : (r <= 10 ? '쿠팡 임박 ' + r : '쿠팡 재고 ' + r);
+  return '<article class="card' + (rec.q > 0 ? ' has' : '') + '" data-id="' + esc(it.id) + '" data-kind="base">' +
+    '<div class="item-top">' +
+      '<button type="button" class="photo" data-act="photo" aria-label="' + esc(it.name) + ' 사진 크게 보기">' +
+        '<img src="images/' + esc(it.img) + '.webp" alt="" width="64" height="64" loading="lazy" decoding="async">' +
+      '</button>' +
+      '<div class="info">' +
+        '<h3 class="name">' + esc(it.name) + '</h3>' +
+        '<div class="subline">' +
+          '<span class="opt" title="' + esc(it.opt) + '">' + esc(it.opt) + '</span>' +
+          '<span class="badge ' + cls + '" title="쿠팡 로켓 재고 ' + r + '개 (' + esc(META.snapshotShort || '') + ' 기준)">' + badge + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="stock-row">' +
+      stepperHTML(rec.q) +
+      '<input class="memo" type="text" placeholder="보관 위치·메모" value="' + esc(rec.m) + '" maxlength="120" aria-label="' + esc(it.name) + ' 보관 위치·메모" enterkeyhint="done">' +
+    '</div>' +
+  '</article>';
+}
+
+function customCardHTML(c) {
+  return '<article class="card custom' + (c.q > 0 ? ' has' : '') + '" data-id="' + esc(c.id) + '" data-kind="custom">' +
+    '<div class="item-top">' +
+      '<div class="photo static" aria-hidden="true"><img src="icons/box-tile.png" alt="" width="46" height="46"></div>' +
+      '<div class="info">' +
+        '<h3 class="name">' + esc(c.name) + '</h3>' +
+        '<div class="subline">' +
+          '<span class="opt" title="' + esc(c.opt) + '">' + esc(c.opt || '직접 추가한 상품') + '</span>' +
+          '<span class="badge custom">직접 추가</span>' +
+          '<button type="button" class="del" data-act="del" aria-label="' + esc(c.name) + ' 삭제" title="삭제">×</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="stock-row">' +
+      stepperHTML(c.q) +
+      '<input class="memo" type="text" placeholder="보관 위치·메모" value="' + esc(c.m) + '" maxlength="120" aria-label="' + esc(c.name) + ' 보관 위치·메모" enterkeyhint="done">' +
+    '</div>' +
+  '</article>';
+}
+
+function tokensOf(q) {
+  return q.toLowerCase().split(/\s+/).filter(Boolean);
+}
+function matches(tokens, parts) {
+  if (!tokens.length) return true;
+  const hay = parts.join(' ').toLowerCase();
+  return tokens.every(t => hay.indexOf(t) !== -1);
+}
+
+function visibleItems() {
+  const tokens = tokensOf(query);
+  const out = [];
+  // 직접 추가 상품이 먼저 (최근 추가가 위로)
+  for (const c of state.custom) {
+    if (filter === 'out' || filter === 'low') break;
+    if (filter === 'home' && c.q <= 0) continue;
+    if (!matches(tokens, [c.name, c.opt, c.m])) continue;
+    out.push({ kind: 'custom', rec: c });
+  }
+  for (const it of ITEMS) {
+    const rec = state.items[it.id] || { q: 0, m: '' };
+    if (filter === 'home' && rec.q <= 0) continue;
+    if (filter === 'out' && it.rocket !== 0) continue;
+    if (filter === 'low' && !(it.rocket >= 1 && it.rocket <= 10)) continue;
+    if (!matches(tokens, [it.name, it.opt, rec.m])) continue;
+    out.push({ kind: 'base', item: it, rec });
+  }
+  return out;
+}
+
+function emptyHTML() {
+  if (query.trim()) {
+    return '<div class="empty">검색 결과가 없어요<div class="empty-sub">다른 검색어로 찾아보거나, 상품명·옵션·보관 메모 중 일부만 넣어 보세요</div></div>';
+  }
+  if (filter === 'home') {
+    return '<div class="empty">아직 집에 있다고 표시한 상품이 없어요<div class="empty-sub">카드의 − + 로 수량을 넣으면 여기에 모여요</div></div>';
+  }
+  if (filter === 'out') {
+    return '<div class="empty">쿠팡 품절 상품이 없어요</div>';
+  }
+  if (filter === 'low') {
+    return '<div class="empty">쿠팡 재고 임박(1~10개) 상품이 없어요</div>';
+  }
+  return '<div class="empty">표시할 상품이 없어요</div>';
+}
+
+function render() {
+  const list = visibleItems();
+  if (!list.length) {
+    grid.innerHTML = emptyHTML();
+  } else {
+    grid.innerHTML = list.map(x => x.kind === 'custom' ? customCardHTML(x.rec) : baseCardHTML(x.item)).join('');
+  }
+  updateStats();
+}
+
+/* ---------- events: grid ---------- */
+grid.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const card = btn.closest('.card');
+  if (!card) return;
+  const id = card.dataset.id;
+  const act = btn.dataset.act;
+  if (act === 'photo') {
+    openLightbox(id);
+  } else if (act === 'inc') {
+    changeQty(id, 1);
+  } else if (act === 'dec') {
+    changeQty(id, -1);
+  } else if (act === 'del') {
+    deleteCustom(id);
+  }
+});
+
+function changeQty(id, delta) {
+  const cur = getQty(id);
+  const next = Math.max(0, Math.min(9999, cur + delta));
+  if (next === cur) return;
+  setQty(id, next);
+  if (filter === 'home' && next === 0) render();
+}
+
+grid.addEventListener('input', (e) => {
+  const el = e.target;
+  const card = el.closest('.card');
+  if (!card) return;
+  const id = card.dataset.id;
+  if (el.classList.contains('memo')) {
+    setMemo(id, el.value);
+  } else if (el.classList.contains('qty')) {
+    const raw = el.value.trim();
+    if (raw === '') return; // 입력 중 빈칸은 잠시 허용
+    const v = clampInt(raw, NaN);
+    if (isFinite(v)) setQty(id, v);
+  }
+});
+
+grid.addEventListener('change', (e) => {
+  const el = e.target;
+  const card = el.closest('.card');
+  if (!card) return;
+  const id = card.dataset.id;
+  if (el.classList.contains('qty')) {
+    const q = getQty(id);
+    el.value = q;
+    const dec = card.querySelector('[data-act="dec"]');
+    if (dec) dec.disabled = q <= 0;
+    if (filter === 'home' && q === 0) render();
+  }
+});
+
+grid.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.classList.contains('memo')) {
+    e.target.blur();
+  }
+});
+
+/* ---------- filters & search ---------- */
+chipsEl.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  filter = chip.dataset.filter;
+  chipsEl.querySelectorAll('.chip').forEach(c => {
+    const on = c === chip;
+    c.classList.toggle('active', on);
+    c.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  render();
+});
+
+searchInput.addEventListener('input', () => {
+  query = searchInput.value;
+  render();
+});
+
+/* ---------- lightbox ---------- */
+const lightbox = $('lightbox');
+function openLightbox(id) {
+  const it = ITEM_BY_ID[id];
+  if (!it) return;
+  const img = $('lightboxImg');
+  img.src = 'images/' + it.img + '.webp';
+  img.alt = it.name;
+  const memo = getMemo(id);
+  $('lightboxCap').innerHTML = esc(it.name) +
+    '<span class="lx-sub">' + esc(it.opt) + ' · 쿠팡 로켓 재고 ' + it.rocket + '개' + (memo ? ' · ' + esc(memo) : '') + '</span>';
+  lightbox.classList.add('open');
+  document.body.classList.add('no-scroll');
+}
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.classList.remove('no-scroll');
+  $('lightboxImg').removeAttribute('src');
+}
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox || e.target.closest('#lxClose')) closeLightbox();
+});
+
+/* ---------- add modal ---------- */
+const addModal = $('addModal');
+const addName = $('addName');
+const addOpt = $('addOpt');
+const addQty = $('addQty');
+const addMemo = $('addMemo');
+const addErr = $('addErr');
+
+function openAdd() {
+  addName.value = '';
+  addOpt.value = '';
+  addQty.value = '1';
+  addMemo.value = '';
+  addErr.classList.remove('show');
+  addModal.classList.add('open');
+  document.body.classList.add('no-scroll');
+  setTimeout(() => addName.focus(), 60);
+}
+function closeAdd() {
+  addModal.classList.remove('open');
+  document.body.classList.remove('no-scroll');
+}
+$('openAdd').addEventListener('click', openAdd);
+$('cancelAdd').addEventListener('click', closeAdd);
+$('saveAdd').addEventListener('click', saveAdd);
+addModal.addEventListener('click', (e) => {
+  if (e.target === addModal) closeAdd();
+});
+[addName, addOpt, addQty, addMemo].forEach(el => {
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveAdd(); } });
+});
+addName.addEventListener('input', () => addErr.classList.remove('show'));
+
+function saveAdd() {
+  const name = addName.value.trim();
+  if (!name) {
+    addErr.classList.add('show');
+    addName.focus();
+    return;
+  }
+  const q = clampInt(addQty.value, 1);
+  const item = {
+    id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name: name.slice(0, 80),
+    opt: addOpt.value.trim().slice(0, 60),
+    q,
+    m: addMemo.value.slice(0, 120),
+    createdAt: Date.now()
+  };
+  state.custom.unshift(item);
+  save();
+  closeAdd();
+  // 새 상품이 보이도록 필터·검색을 전체로 되돌림
+  filter = 'all';
+  query = '';
+  searchInput.value = '';
+  chipsEl.querySelectorAll('.chip').forEach(c => {
+    const on = c.dataset.filter === 'all';
+    c.classList.toggle('active', on);
+    c.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  render();
+  showToast('상품을 추가했어요');
+  requestAnimationFrame(() => {
+    const first = grid.querySelector('.card');
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
+function deleteCustom(id) {
+  const c = getCustom(id);
+  if (!c) return;
+  if (!window.confirm('“' + c.name + '” 항목을 삭제할까요?')) return;
+  state.custom = state.custom.filter(x => x.id !== id);
+  save();
+  render();
+  showToast('삭제했어요');
+}
+
+/* ---------- export / import ---------- */
+function todayStamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+
+$('exportBtn').addEventListener('click', () => {
+  const payload = {
+    app: 'home-stock',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    note: '우리집 재고 백업 (집 재고·보관 메모·직접 추가 상품)',
+    items: state.items,
+    custom: state.custom
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'home-stock-backup-' + todayStamp() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast('JSON 파일로 내보냈어요');
+});
+
+const importFile = $('importFile');
+$('importBtn').addEventListener('click', () => importFile.click());
+
+// seed 기본값과 다른, 사용자가 만든 내용이 있는지
+function hasAnyData(st) {
+  if (st.custom.length > 0) return true;
+  for (const [id, rec] of Object.entries(st.items)) {
+    if (!SEED_IDS.has(id)) return true;
+    const sd = SEED[id];
+    if (!sd || rec.q !== sd.q || rec.m !== sd.m) return true;
+  }
+  return false;
+}
+
+function parseBackup(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  if (obj.app && obj.app !== 'home-stock') return null;
+  if (!('items' in obj) && !('custom' in obj)) return null;
+  let unknown = 0;
+  const items = {};
+  if (obj.items && typeof obj.items === 'object' && !Array.isArray(obj.items)) {
+    for (const [id, rec] of Object.entries(obj.items)) {
+      if (!ITEM_BY_ID[id]) { unknown++; continue; }
+      let q = 0, m = '';
+      if (rec && typeof rec === 'object') { q = clampInt(rec.q, 0); m = String(rec.m == null ? '' : rec.m).slice(0, 120); }
+      else { q = clampInt(rec, 0); }
+      if (q > 0 || m || SEED_IDS.has(id)) items[id] = { q, m };
+    }
+  }
+  const custom = [];
+  const seen = new Set();
+  if (Array.isArray(obj.custom)) {
+    for (const raw of obj.custom) {
+      if (!raw || typeof raw !== 'object') continue;
+      const name = String(raw.name == null ? '' : raw.name).trim().slice(0, 80);
+      if (!name) continue;
+      let id = typeof raw.id === 'string' && raw.id.startsWith('c_') ? raw.id : ('c_' + Math.random().toString(36).slice(2, 9));
+      while (seen.has(id)) id = 'c_' + Math.random().toString(36).slice(2, 9);
+      seen.add(id);
+      custom.push({
+        id, name,
+        opt: String(raw.opt == null ? '' : raw.opt).slice(0, 60),
+        q: clampInt(raw.q, 0),
+        m: String(raw.m == null ? '' : raw.m).slice(0, 120),
+        createdAt: Number(raw.createdAt) || Date.now()
+      });
+    }
+  }
+  return { items, custom, unknown };
+}
+
+importFile.addEventListener('change', () => {
+  const file = importFile.files && importFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let parsed = null;
+    try { parsed = parseBackup(JSON.parse(String(reader.result))); } catch (e) { parsed = null; }
+    importFile.value = '';
+    if (!parsed) {
+      window.alert('우리집 재고 백업 파일(JSON)이 아니에요.');
+      return;
+    }
+    if (hasAnyData(state)) {
+      if (!window.confirm('지금 기기에 있는 집 재고·메모를 가져온 내용으로 바꿀까요?\n(지금 내용은 사라져요)')) return;
+    }
+    state = { items: parsed.items, custom: parsed.custom };
+    // 백업에 없는 기본 seed 상품은 기본값으로
+    for (const [id, rec] of Object.entries(SEED)) {
+      if (!(id in state.items)) state.items[id] = { q: rec.q, m: rec.m };
+    }
+    save();
+    render();
+    const t = homeTotals();
+    let msg = '가져왔어요 · 집 재고 ' + t.qty + '개';
+    if (parsed.unknown > 0) msg += ' (모르는 상품 ' + parsed.unknown + '개 건너뜀)';
+    showToast(msg);
+  };
+  reader.onerror = () => {
+    importFile.value = '';
+    window.alert('파일을 읽지 못했어요.');
+  };
+  reader.readAsText(file);
+});
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (lightbox.classList.contains('open')) closeLightbox();
+  else if (addModal.classList.contains('open')) closeAdd();
+});
+
+/* ---------- init ---------- */
+saveStateEl.textContent = '쿠팡 ' + ITEMS.length + '개 · 자동 저장';
+render();
+</script>
+</body>
+</html>
