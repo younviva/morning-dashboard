@@ -578,39 +578,39 @@
 
 <script>
 const BASE_ITEMS = [
-  { id: "tc7643e557", name: "비눗방울 구디백 DIY 세트", cat: "구디백·답례품", price: 12600, stock: 1, sales30: 0, img: "images/tc7643e557.webp" },
-  { id: "tca02ee152", name: "율리픽 여름 공룡물총 DIY 구디백 5세트", cat: "구디백·답례품", price: 13700, stock: 1, sales30: 2, img: "images/tca02ee152.webp" },
-  { id: "tce9296be2", name: "입학식 졸업식 스마일 한송이 꽃 DIY 7컬러 1세트", cat: "구디백·답례품", price: 17000, stock: 6, sales30: 0, img: "images/tce9296be2.webp" },
-  { id: "tcee8e11fc", name: "문구 구디백 5개 1세트 입학 생일 답례품", cat: "구디백·답례품", price: 23600, stock: 9, sales30: 22, img: "images/tcee8e11fc.webp" },
-  { id: "tce0aeabd8", name: "[라라율리] 어린이집 답례품 10개 세트 구성 비눗방울 색연필 세트", cat: "구디백·답례품", price: 19700, stock: 0, sales30: 0, img: "images/tce0aeabd8.webp" },
-  { id: "tc7fd2a174", name: "레인보우 컵케이크 생일파티 풍선 DIY", cat: "풍선 파티", price: 7900, stock: 7, sales30: 0, img: "images/tc7fd2a174.webp" },
-  { id: "tca2523756", name: "아기상어 DIY 레인보우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 2, sales30: 0, img: "images/tca2523756.webp" },
-  { id: "tc50b1bd02", name: "아기상어 DIY 옐로우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 3, sales30: 8, img: "images/tc50b1bd02.webp" },
-  { id: "tccc0e4c96", name: "율리픽 러블리 하트프레임 DIY 풍선세트 파티패키지", cat: "풍선 파티", price: 16800, stock: 3, sales30: 0, img: "images/tccc0e4c96.webp" },
-  { id: "tce7024b36", name: "율리픽 아기 상어 DIY 파스텔 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 4, sales30: 0, img: "images/tce7024b36.webp" },
-  { id: "tc2d3c5028", name: "율리픽 인어 공주 생일 DIY 풍선 파티세트", cat: "풍선 파티", price: 19800, stock: 0, sales30: 0, img: "images/tc2d3c5028.webp" },
-  { id: "tc904d8adb", name: "슬라임 파티세트 생일파티 선물 (1개 혼합)", cat: "풍선 파티", price: 6800, stock: 0, sales30: 0, img: "images/tc904d8adb.webp" },
-  { id: "tc6dba4e1a", name: "할로윈 파티 풍선 세트 해피할로윈 가랜드 홈파티 포토존 꾸미기 (1세트 혼합)", cat: "풍선 파티", price: 9900, stock: 6, sales30: 0, img: "images/tc6dba4e1a.webp" },
-  { id: "tc92c4cc49", name: "리본 풍선 파티세트 (01.핑크세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30: 13, img: "images/tc92c4cc49.webp" },
-  { id: "tc3047879c", name: "리본 풍선 파티세트 (02.스카이블루&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30: 0, img: "images/tc3047879c.webp" },
-  { id: "tc7caeaac3", name: "리본 풍선 파티세트 (03.레드&핑크)", cat: "리본 풍선", price: 13800, stock: 6, sales30: 4, img: "images/tc7caeaac3.webp" },
-  { id: "tcc466da54", name: "리본 풍선 파티세트 (04.레드&골드)", cat: "리본 풍선", price: 13800, stock: 6, sales30: 2, img: "images/tcc466da54.webp" },
-  { id: "tc4bbd8502", name: "리본 풍선 파티세트 (05.퍼플세트)", cat: "리본 풍선", price: 13800, stock: 7, sales30: 2, img: "images/tc4bbd8502.webp" },
-  { id: "tcdbf69080", name: "리본 풍선 파티세트 (06.핑크&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30: 3, img: "images/tcdbf69080.webp" },
-  { id: "tca4b178a0", name: "리본 풍선 파티세트 (07.핑크&베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30: 1, img: "images/tca4b178a0.webp" },
-  { id: "tc27f3d3b4", name: "리본 풍선 파티세트 (08.스카이블루&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30: 5, img: "images/tc27f3d3b4.webp" },
-  { id: "tc6a4301b8", name: "리본 풍선 파티세트 (09.블랙&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30: 1, img: "images/tc6a4301b8.webp" },
-  { id: "tcc9ffb7ca", name: "리본 풍선 파티세트 (10.그린&골드베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30: 1, img: "images/tcc9ffb7ca.webp" },
-  { id: "tc847b3dc0", name: "리본 풍선 파티세트 (11.핑크&퍼플)", cat: "리본 풍선", price: 13800, stock: 10, sales30: 0, img: "images/tc847b3dc0.webp" },
-  { id: "tc4db8fca3", name: "리본 풍선 파티세트 (12.베이지&브라운)", cat: "리본 풍선", price: 13800, stock: 4, sales30: 3, img: "images/tc4db8fca3.webp" },
-  { id: "tcc1d78347", name: "리본 풍선 파티세트 (13.아이보리&골드)", cat: "리본 풍선", price: 13800, stock: 8, sales30: 1, img: "images/tcc1d78347.webp" },
-  { id: "tc25f4b5f8", name: "리본 풍선 파티세트 (14.스카이블루세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30: 3, img: "images/tc25f4b5f8.webp" },
-  { id: "tca4e2bc0a", name: "리본 풍선 파티세트 (15.블랙&골드)", cat: "리본 풍선", price: 13800, stock: 5, sales30: 3, img: "images/tca4e2bc0a.webp" },
-  { id: "tcaa0327fe", name: "미니 블럭 생일 축하 케이크 DIY 살구색", cat: "블럭 DIY", price: 12300, stock: 8, sales30: 2, img: "images/tcaa0327fe.webp" },
-  { id: "tc5b03afa9", name: "미니 블럭 생일 축하 케이크 DIY 핑크", cat: "블럭 DIY", price: 12300, stock: 10, sales30: 6, img: "images/tc5b03afa9.webp" },
-  { id: "tcd3f7e02d", name: "미니 블럭 생일 축하 케이크 DIY 화이트", cat: "블럭 DIY", price: 12300, stock: 22, sales30: 4, img: "images/tcd3f7e02d.webp" },
-  { id: "tc9d5a215c", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (A루돌프친구들)", cat: "블럭 DIY", price: 11800, stock: 1, sales30: 4, img: "images/tc9d5a215c.webp" },
-  { id: "tcd39d87fd", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (B산타친구들)", cat: "블럭 DIY", price: 11800, stock: 0, sales30: 5, img: "images/tcd39d87fd.webp" }
+  { id: "tc7643e557", name: "비눗방울 구디백 DIY 세트", cat: "구디백·답례품", price: 12600, stock: 1, sales30d: 0, img: "images/tc7643e557.webp" },
+  { id: "tca02ee152", name: "율리픽 여름 공룡물총 DIY 구디백 5세트", cat: "구디백·답례품", price: 13700, stock: 1, sales30d: 2, img: "images/tca02ee152.webp" },
+  { id: "tce9296be2", name: "입학식 졸업식 스마일 한송이 꽃 DIY 7컬러 1세트", cat: "구디백·답례품", price: 17000, stock: 6, sales30d: 0, img: "images/tce9296be2.webp" },
+  { id: "tcee8e11fc", name: "문구 구디백 5개 1세트 입학 생일 답례품", cat: "구디백·답례품", price: 23600, stock: 9, sales30d: 22, img: "images/tcee8e11fc.webp" },
+  { id: "tce0aeabd8", name: "[라라율리] 어린이집 답례품 10개 세트 구성 비눗방울 색연필 세트", cat: "구디백·답례품", price: 19700, stock: 0, sales30d: 0, img: "images/tce0aeabd8.webp" },
+  { id: "tc7fd2a174", name: "레인보우 컵케이크 생일파티 풍선 DIY", cat: "풍선 파티", price: 7900, stock: 7, sales30d: 0, img: "images/tc7fd2a174.webp" },
+  { id: "tca2523756", name: "아기상어 DIY 레인보우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 2, sales30d: 0, img: "images/tca2523756.webp" },
+  { id: "tc50b1bd02", name: "아기상어 DIY 옐로우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 3, sales30d: 8, img: "images/tc50b1bd02.webp" },
+  { id: "tccc0e4c96", name: "율리픽 러블리 하트프레임 DIY 풍선세트 파티패키지", cat: "풍선 파티", price: 16800, stock: 3, sales30d: 0, img: "images/tccc0e4c96.webp" },
+  { id: "tce7024b36", name: "율리픽 아기 상어 DIY 파스텔 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 4, sales30d: 0, img: "images/tce7024b36.webp" },
+  { id: "tc2d3c5028", name: "율리픽 인어 공주 생일 DIY 풍선 파티세트", cat: "풍선 파티", price: 19800, stock: 0, sales30d: 0, img: "images/tc2d3c5028.webp" },
+  { id: "tc904d8adb", name: "슬라임 파티세트 생일파티 선물 (1개 혼합)", cat: "풍선 파티", price: 6800, stock: 0, sales30d: 0, img: "images/tc904d8adb.webp" },
+  { id: "tc6dba4e1a", name: "할로윈 파티 풍선 세트 해피할로윈 가랜드 홈파티 포토존 꾸미기 (1세트 혼합)", cat: "풍선 파티", price: 9900, stock: 6, sales30d: 0, img: "images/tc6dba4e1a.webp" },
+  { id: "tc92c4cc49", name: "리본 풍선 파티세트 (01.핑크세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 13, img: "images/tc92c4cc49.webp" },
+  { id: "tc3047879c", name: "리본 풍선 파티세트 (02.스카이블루&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 0, img: "images/tc3047879c.webp" },
+  { id: "tc7caeaac3", name: "리본 풍선 파티세트 (03.레드&핑크)", cat: "리본 풍선", price: 13800, stock: 6, sales30d: 4, img: "images/tc7caeaac3.webp" },
+  { id: "tcc466da54", name: "리본 풍선 파티세트 (04.레드&골드)", cat: "리본 풍선", price: 13800, stock: 6, sales30d: 2, img: "images/tcc466da54.webp" },
+  { id: "tc4bbd8502", name: "리본 풍선 파티세트 (05.퍼플세트)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 2, img: "images/tc4bbd8502.webp" },
+  { id: "tcdbf69080", name: "리본 풍선 파티세트 (06.핑크&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 3, img: "images/tcdbf69080.webp" },
+  { id: "tca4b178a0", name: "리본 풍선 파티세트 (07.핑크&베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 1, img: "images/tca4b178a0.webp" },
+  { id: "tc27f3d3b4", name: "리본 풍선 파티세트 (08.스카이블루&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30d: 5, img: "images/tc27f3d3b4.webp" },
+  { id: "tc6a4301b8", name: "리본 풍선 파티세트 (09.블랙&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30d: 1, img: "images/tc6a4301b8.webp" },
+  { id: "tcc9ffb7ca", name: "리본 풍선 파티세트 (10.그린&골드베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 1, img: "images/tcc9ffb7ca.webp" },
+  { id: "tc847b3dc0", name: "리본 풍선 파티세트 (11.핑크&퍼플)", cat: "리본 풍선", price: 13800, stock: 10, sales30d: 0, img: "images/tc847b3dc0.webp" },
+  { id: "tc4db8fca3", name: "리본 풍선 파티세트 (12.베이지&브라운)", cat: "리본 풍선", price: 13800, stock: 4, sales30d: 3, img: "images/tc4db8fca3.webp" },
+  { id: "tcc1d78347", name: "리본 풍선 파티세트 (13.아이보리&골드)", cat: "리본 풍선", price: 13800, stock: 8, sales30d: 1, img: "images/tcc1d78347.webp" },
+  { id: "tc25f4b5f8", name: "리본 풍선 파티세트 (14.스카이블루세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 3, img: "images/tc25f4b5f8.webp" },
+  { id: "tca4e2bc0a", name: "리본 풍선 파티세트 (15.블랙&골드)", cat: "리본 풍선", price: 13800, stock: 5, sales30d: 3, img: "images/tca4e2bc0a.webp" },
+  { id: "tcaa0327fe", name: "미니 블럭 생일 축하 케이크 DIY 살구색", cat: "블럭 DIY", price: 12300, stock: 8, sales30d: 2, img: "images/tcaa0327fe.webp" },
+  { id: "tc5b03afa9", name: "미니 블럭 생일 축하 케이크 DIY 핑크", cat: "블럭 DIY", price: 12300, stock: 10, sales30d: 6, img: "images/tc5b03afa9.webp" },
+  { id: "tcd3f7e02d", name: "미니 블럭 생일 축하 케이크 DIY 화이트", cat: "블럭 DIY", price: 12300, stock: 22, sales30d: 4, img: "images/tcd3f7e02d.webp" },
+  { id: "tc9d5a215c", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (A루돌프친구들)", cat: "블럭 DIY", price: 11800, stock: 1, sales30d: 4, img: "images/tc9d5a215c.webp" },
+  { id: "tcd39d87fd", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (B산타친구들)", cat: "블럭 DIY", price: 11800, stock: 0, sales30d: 5, img: "images/tcd39d87fd.webp" }
 ];
 
 const EXTRA_KEY = "diy_extra_items_v1";
@@ -815,7 +815,7 @@ function render() {
       if (it.stock === 0) badge = `<span class="badge-stock out">쿠팡 품절</span>`;
       else if (it.stock <= 3) badge = `<span class="badge-stock low">쿠팡 재고 ${it.stock}개</span>`;
       else badge = `<span class="badge-stock">쿠팡 재고 ${it.stock}개</span>`;
-      salesBadge = `<span class="badge-stock sales">30일 ${Number(it.sales30) || 0}개</span>`;
+      salesBadge = `<span class="badge-stock sales">30일 ${Number(it.sales30d) || 0}개</span>`;
     }
     const priceText = it.price ? `${Number(it.price).toLocaleString("ko-KR")}원` : "";
     const metaParts = [it.cat, priceText].filter(Boolean).join(" · ");
