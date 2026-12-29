@@ -27,6 +27,14 @@
     --amber: #B4690E;
     --green: #18794E;
     --teal: #0B7285;
+    --star: #F59E0B;
+    --star-soft: rgba(245, 158, 11, .14);
+    --star-line: rgba(245, 158, 11, .6);
+    --star-ink: #B45309;
+    --return: #2563EB;
+    --return-soft: rgba(37, 99, 235, .12);
+    --return-line: rgba(37, 99, 235, .55);
+    --return-ink: #1D4ED8;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -42,6 +50,14 @@
       --amber: #F5B841;
       --green: #4CC38A;
       --teal: #5AD1E6;
+      --star: #FBBF24;
+      --star-soft: rgba(251, 191, 36, .18);
+      --star-line: rgba(251, 191, 36, .55);
+      --star-ink: #FBBF24;
+      --return: #60A5FA;
+      --return-soft: rgba(96, 165, 250, .16);
+      --return-line: rgba(96, 165, 250, .55);
+      --return-ink: #93C5FD;
     }
   }
   * { box-sizing: border-box; }
@@ -153,6 +169,13 @@
     background: var(--key);
     color: var(--on-key);
   }
+  .chip.chip-star { color: var(--star-ink); }
+  .chip.chip-return { color: var(--return-ink); }
+  .chip.chip-star.active,
+  .chip.chip-return.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
 
   .grid {
     display: grid;
@@ -174,6 +197,12 @@
     flex-direction: column;
     gap: 10px;
     min-width: 0;
+    transition: box-shadow 140ms ease-out;
+  }
+  .card.starred { box-shadow: inset 0 0 0 1.5px var(--star-line); }
+  .card.returned { box-shadow: inset 0 0 0 1.5px var(--return-line); }
+  .card.starred.returned {
+    box-shadow: inset 0 0 0 1.5px var(--star-line), inset 0 0 0 3px var(--return-line);
   }
   .item-top {
     display: flex;
@@ -305,6 +334,7 @@
     margin: 0;
     flex: 1 1 auto;
     min-width: 0;
+    padding-right: 4px;
     font-size: 14.5px;
     font-weight: 700;
     line-height: 1.32;
@@ -313,7 +343,7 @@
   .head-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     flex-shrink: 0;
   }
   .meta {
@@ -339,21 +369,23 @@
     background: var(--fill);
     color: var(--red);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 0 10px;
-    min-height: 32px;
-    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 0 8px;
+    min-height: 28px;
+    border-radius: 9px;
     cursor: pointer;
     flex-shrink: 0;
   }
-  .btn-hide-icon {
+  .btn-hide-icon,
+  .btn-star,
+  .btn-return {
     appearance: none;
     border: 0;
     background: var(--fill);
-    color: var(--quiet);
-    width: 30px;
-    height: 30px;
+    color: var(--faint);
+    width: 28px;
+    height: 28px;
     padding: 0;
     border-radius: 9px;
     display: inline-flex;
@@ -363,9 +395,28 @@
     flex-shrink: 0;
     transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
   }
-  .btn-hide-icon:hover { color: var(--text); }
-  .btn-hide-icon:active { transform: scale(.92); }
-  .btn-hide-icon svg { width: 17px; height: 17px; display: block; }
+  .btn-hide-icon { color: var(--quiet); }
+  .btn-hide-icon:hover,
+  .btn-star:not(.on):hover,
+  .btn-return:not(.on):hover { color: var(--text); }
+  .btn-hide-icon:active,
+  .btn-star:active,
+  .btn-return:active { transform: scale(.9); }
+  .btn-hide-icon svg,
+  .btn-star svg,
+  .btn-return svg { width: 16px; height: 16px; display: block; overflow: visible; }
+  .btn-star svg path { fill: transparent; transition: fill 120ms ease-out; }
+  .btn-star.on { color: var(--star); background: var(--star-soft); }
+  .btn-star.on svg path { fill: currentColor; }
+  .btn-return.on { color: var(--return); background: var(--return-soft); }
+  .btn-return.on svg { stroke-width: 2.6; }
+  .btn-star.pop svg,
+  .btn-return.pop svg { animation: icon-pop 260ms ease-out; }
+  @keyframes icon-pop {
+    0% { transform: scale(.72) rotate(-10deg); }
+    60% { transform: scale(1.16) rotate(5deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
   .btn-restore {
     appearance: none;
     border: 0;
@@ -698,6 +749,8 @@
 
   <div class="chips" id="chips">
     <button type="button" class="chip active" data-cat="전체">전체</button>
+    <button type="button" class="chip chip-star" id="starChip" data-cat="★ 사입할 것">★ 사입할 것 0</button>
+    <button type="button" class="chip chip-return" id="returnChip" data-cat="↩ 회송할 것">↩ 회송할 것 0</button>
     <button type="button" class="chip" data-cat="집 재고 있음">집 재고 있음</button>
     <button type="button" class="chip" data-cat="구디백·답례품">구디백·답례품</button>
     <button type="button" class="chip" data-cat="풍선 파티">풍선 파티</button>
@@ -720,7 +773,7 @@
     <button type="button" class="backup-btn" id="importBtn">JSON 가져오기</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
-  <p class="backup-hint">집 재고 · 메모 · 추가한 상품을 한 파일로 백업해요.<br>기기를 바꾸거나 초기화하기 전에 내보내 두세요.</p>
+  <p class="backup-hint">집 재고 · 메모 · 별표·회송 · 추가한 상품을 한 파일로 백업해요.<br>기기를 바꾸거나 초기화하기 전에 내보내 두세요.</p>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -908,6 +961,10 @@ const SEED_VER_KEY = "diy_stock_seed_ver";
 const SEED_VERSION = "2026-12-29-v2";
 const HIDDEN_KEY = "diy_hidden_ids";
 const OPEN_MEMO_KEY = "diy_open_memos";
+const STAR_KEY = "diy_stars";
+const RETURN_KEY = "diy_returns";
+const STAR_CAT = "★ 사입할 것";
+const RETURN_CAT = "↩ 회송할 것";
 // 2026-12-29 윤아 님이 직접 다시 센 리본 풍선 집 재고 9종 (총 45개) — 이전 시드·저장값은 무시
 const STOCK_SEED = {
   tc92c4cc49: 3,   // 01.핑크세트
@@ -929,6 +986,8 @@ let activeCat = "전체";
 let toastTimer = null;
 let hiddenIds = getHiddenIds();
 let openMemoIds = getOpenMemoIds();
+let starIds = getStarIds();
+let returnIds = getReturnIds();
 
 function getExtras() {
   try {
@@ -978,6 +1037,33 @@ function saveOpenMemoIds() {
   try {
     localStorage.setItem(OPEN_MEMO_KEY, JSON.stringify([...openMemoIds]));
   } catch (e) {}
+}
+// 별표(사입할 것) · 회송 화살표(회송할 것) — 상품 id 배열로 각각 별도 키에 저장
+function readIdList(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "[]");
+    if (Array.isArray(v)) return Array.from(new Set(v.filter(x => typeof x === "string" && x)));
+    if (v && typeof v === "object") return Array.from(new Set(Object.keys(v).filter(k => v[k])));
+    return [];
+  } catch (e) {
+    return [];
+  }
+}
+function getStarIds() { return readIdList(STAR_KEY); }
+function getReturnIds() { return readIdList(RETURN_KEY); }
+function saveStarIds() {
+  try {
+    localStorage.setItem(STAR_KEY, JSON.stringify(starIds));
+  } catch (e) {
+    showToast("저장 공간이 부족해 저장하지 못했어요");
+  }
+}
+function saveReturnIds() {
+  try {
+    localStorage.setItem(RETURN_KEY, JSON.stringify(returnIds));
+  } catch (e) {
+    showToast("저장 공간이 부족해 저장하지 못했어요");
+  }
 }
 function clampStock(v) {
   const n = Math.floor(Number(v));
@@ -1029,6 +1115,11 @@ function updateSummary() {
   stockTotal.textContent = `집 재고 총 ${totalStock.toLocaleString("ko-KR")}개`;
   const hiddenChip = document.getElementById("hiddenChip");
   if (hiddenChip) hiddenChip.textContent = `숨김(${hiddenIds.length})`;
+  const visibleIds = new Set(all.map(it => it.id));
+  const starChip = document.getElementById("starChip");
+  if (starChip) starChip.textContent = `★ 사입할 것 ${starIds.filter(id => visibleIds.has(id)).length}`;
+  const returnChip = document.getElementById("returnChip");
+  if (returnChip) returnChip.textContent = `↩ 회송할 것 ${returnIds.filter(id => visibleIds.has(id)).length}`;
 }
 function paintStockCard(card, id) {
   if (!card) return;
@@ -1157,10 +1248,18 @@ function render() {
     return;
   }
 
+  const starSet = new Set(starIds);
+  const returnSet = new Set(returnIds);
+  const isStarView = activeCat === STAR_CAT;
+  const isReturnView = activeCat === RETURN_CAT;
   const filtered = all.filter(it => {
     if (hiddenSet.has(it.id)) return false;
     const memo = getMemo(it.id);
-    if (activeCat === "메모 있음") {
+    if (isStarView) {
+      if (!starSet.has(it.id)) return false;
+    } else if (isReturnView) {
+      if (!returnSet.has(it.id)) return false;
+    } else if (activeCat === "메모 있음") {
       if (!memo.trim()) return false;
     } else if (activeCat === "집 재고 있음") {
       if (!(getStock(it.id) > 0)) return false;
@@ -1175,7 +1274,25 @@ function render() {
   });
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="empty">조건에 맞는 DIY 상품이 없어요.</div>`;
+    let emptyHtml = `<div class="empty">조건에 맞는 DIY 상품이 없어요.</div>`;
+    if (isStarView) {
+      const anyVisible = all.some(it => !hiddenSet.has(it.id) && starSet.has(it.id));
+      const anyHidden = starIds.some(id => hiddenSet.has(id));
+      emptyHtml = anyVisible
+        ? `<div class="empty">조건에 맞는 별표 상품이 없어요.<br>검색어를 지우면 별표한 상품이 모두 보여요.</div>`
+        : anyHidden
+          ? `<div class="empty">별표한 상품이 모두 숨김 처리돼 있어요.<br>숨김 칩에서 복원하면 여기에 다시 모여요.</div>`
+          : `<div class="empty">아직 별표한 상품이 없어요.<br>상품 오른쪽 ☆을 눌러 모아보세요.</div>`;
+    } else if (isReturnView) {
+      const anyVisible = all.some(it => !hiddenSet.has(it.id) && returnSet.has(it.id));
+      const anyHidden = returnIds.some(id => hiddenSet.has(id));
+      emptyHtml = anyVisible
+        ? `<div class="empty">조건에 맞는 회송 상품이 없어요.<br>검색어를 지우면 회송할 상품이 모두 보여요.</div>`
+        : anyHidden
+          ? `<div class="empty">회송할 상품이 모두 숨김 처리돼 있어요.<br>숨김 칩에서 복원하면 여기에 다시 모여요.</div>`
+          : `<div class="empty">아직 회송할 상품이 없어요.<br>상품 오른쪽 ↩을 눌러 모아보세요.</div>`;
+    }
+    grid.innerHTML = emptyHtml;
     return;
   }
 
@@ -1185,6 +1302,8 @@ function render() {
     const memoOpen = openMemoIds.has(it.id);
     const hasMemo = memo.trim().length > 0;
     const qty = getStock(it.id);
+    const isStar = starSet.has(it.id);
+    const isReturn = returnSet.has(it.id);
     let badge = "";
     let salesBadge = "";
     if (!it.custom) {
@@ -1197,7 +1316,7 @@ function render() {
     const metaParts = [it.cat, priceText].filter(Boolean).join(" · ");
     const imgSrc = it.img || "";
     return `
-      <article class="card" data-id="${escapeHtml(it.id)}">
+      <article class="card${isStar ? " starred" : ""}${isReturn ? " returned" : ""}" data-id="${escapeHtml(it.id)}">
         <div class="item-top">
           <button type="button" class="photo-btn" data-zoom="${escapeHtml(imgSrc)}" aria-label="사진 크게 보기">
             ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy" decoding="async">` : ``}
@@ -1207,6 +1326,12 @@ function render() {
               <h2 class="title">${escapeHtml(it.name)}</h2>
               <div class="head-actions">
                 ${it.custom ? `<button type="button" class="btn-del" data-del="${escapeHtml(it.id)}">삭제</button>` : ``}
+                <button type="button" class="btn-star${isStar ? " on" : ""}" data-star="${escapeHtml(it.id)}" aria-label="사입할 것 별표" aria-pressed="${isStar ? "true" : "false"}" title="${isStar ? "사입할 것 별표 해제" : "사입할 것 별표"}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.47 6.04.88-4.37 4.26 1.03 6.01L12 16.98l-5.4 2.84 1.03-6.01-4.37-4.26 6.04-.88L12 3.2z"/></svg>
+                </button>
+                <button type="button" class="btn-return${isReturn ? " on" : ""}" data-return="${escapeHtml(it.id)}" aria-label="회송할 것" aria-pressed="${isReturn ? "true" : "false"}" title="${isReturn ? "회송할 것 해제" : "회송할 것"}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5A5.5 5.5 0 0 1 20 14.5v0A5.5 5.5 0 0 1 14.5 20H11"/></svg>
+                </button>
                 <button type="button" class="btn-hide-icon" data-hide="${escapeHtml(it.id)}" aria-label="상품 숨기기" title="상품 숨기기">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 7h16"/>
@@ -1253,6 +1378,42 @@ function render() {
       </article>
     `;
   }).join("");
+}
+
+function paintMarkButton(btn, kind, on) {
+  if (!btn) return;
+  const isStar = kind === "star";
+  btn.classList.toggle("on", on);
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.setAttribute("title", (isStar ? "사입할 것 별표" : "회송할 것") + (on ? " 해제" : ""));
+  if (on) {
+    btn.classList.remove("pop");
+    void btn.offsetWidth;
+    btn.classList.add("pop");
+    clearTimeout(btn._pop);
+    btn._pop = setTimeout(() => btn.classList.remove("pop"), 320);
+  }
+}
+function toggleMark(kind, id, btn) {
+  const isStar = kind === "star";
+  const list = isStar ? starIds : returnIds;
+  const idx = list.indexOf(id);
+  const on = idx === -1;
+  if (on) list.push(id); else list.splice(idx, 1);
+  if (isStar) saveStarIds(); else saveReturnIds();
+  const msgOn = isStar ? "사입할 것에 담았어요 ★" : "회송할 것에 담았어요 ↩";
+  const msgOff = isStar ? "별표를 해제했어요" : "회송 표시를 해제했어요";
+  if (activeCat === (isStar ? STAR_CAT : RETURN_CAT)) {
+    // 모아보기 중에는 해제한 카드를 목록에서 바로 빼기 위해 다시 그림
+    render();
+    showToast(on ? msgOn : msgOff);
+    return;
+  }
+  const card = btn ? btn.closest(".card") : null;
+  paintMarkButton(btn, kind, on);
+  if (card) card.classList.toggle(isStar ? "starred" : "returned", on);
+  updateSummary();
+  showToast(on ? msgOn : msgOff);
 }
 
 grid.addEventListener("input", e => {
@@ -1305,6 +1466,18 @@ grid.addEventListener("click", e => {
     document.getElementById("lightbox").classList.add("open");
     return;
   }
+  const starBtn = e.target.closest("button[data-star]");
+  if (starBtn) {
+    const id = starBtn.dataset.star;
+    if (id) toggleMark("star", id, starBtn);
+    return;
+  }
+  const returnBtn = e.target.closest("button[data-return]");
+  if (returnBtn) {
+    const id = returnBtn.dataset.return;
+    if (id) toggleMark("return", id, returnBtn);
+    return;
+  }
   const memoToggleBtn = e.target.closest("button[data-memo-toggle]");
   if (memoToggleBtn) {
     const id = memoToggleBtn.dataset.memoToggle;
@@ -1353,6 +1526,10 @@ grid.addEventListener("click", e => {
     localStorage.removeItem(MEMO_PREFIX + id);
     localStorage.removeItem(STOCK_PREFIX + id);
     if (openMemoIds.delete(id)) saveOpenMemoIds();
+    const starIdx = starIds.indexOf(id);
+    if (starIdx !== -1) { starIds.splice(starIdx, 1); saveStarIds(); }
+    const returnIdx = returnIds.indexOf(id);
+    if (returnIdx !== -1) { returnIds.splice(returnIdx, 1); saveReturnIds(); }
     render();
     return;
   }
@@ -1476,11 +1653,13 @@ function collectBackup() {
     app: "diy-config",
     version: 1,
     exportedAt: new Date().toISOString(),
-    note: "diy구성 백업 (집 재고·메모·직접 추가 상품)",
+    note: "diy구성 백업 (집 재고·메모·별표·회송·직접 추가 상품)",
     stocks,
     memos,
     extras: getExtras(),
-    hidden_ids: hiddenIds.slice()
+    hidden_ids: hiddenIds.slice(),
+    stars: starIds.slice(),
+    returns: returnIds.slice()
   };
 }
 
@@ -1539,7 +1718,15 @@ function normalizeBackup(raw) {
   if (Array.isArray(raw.hidden_ids)) {
     hiddenIdsRaw = Array.from(new Set(raw.hidden_ids.filter(x => typeof x === "string" && x)));
   }
-  return { stocks, memos, extras, hiddenIds: hiddenIdsRaw };
+  let starsRaw = null;
+  if (Array.isArray(raw.stars)) {
+    starsRaw = Array.from(new Set(raw.stars.filter(x => typeof x === "string" && x)));
+  }
+  let returnsRaw = null;
+  if (Array.isArray(raw.returns)) {
+    returnsRaw = Array.from(new Set(raw.returns.filter(x => typeof x === "string" && x)));
+  }
+  return { stocks, memos, extras, hiddenIds: hiddenIdsRaw, stars: starsRaw, returns: returnsRaw };
 }
 
 const importFile = document.getElementById("importFile");
@@ -1560,7 +1747,7 @@ importFile.addEventListener("change", () => {
       importFile.value = "";
       return;
     }
-    const ok = confirm("지금 저장된 집 재고·메모·추가 상품을 백업 파일로 덮어써요. 계속할까요?");
+    const ok = confirm("지금 저장된 집 재고·메모·별표·회송·추가 상품을 백업 파일로 덮어써요. 계속할까요?");
     if (!ok) {
       importFile.value = "";
       return;
@@ -1579,6 +1766,14 @@ importFile.addEventListener("change", () => {
       if (backup.hiddenIds !== null) {
         hiddenIds = backup.hiddenIds;
         saveHiddenIds();
+      }
+      if (backup.stars !== null) {
+        starIds = backup.stars;
+        saveStarIds();
+      }
+      if (backup.returns !== null) {
+        returnIds = backup.returns;
+        saveReturnIds();
       }
       activeCat = "전체";
       document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "전체"));
