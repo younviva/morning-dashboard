@@ -451,6 +451,7 @@
   .sm-stat.cost .v { color: var(--red); }
   .sm-stat.settle .v { color: var(--green); }
   .sm-stat.qty .v { color: var(--accent); }
+  .sm-stat.rev .v { color: var(--indigo); }
   .sm-months-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
   .sm-months-head .t { font-size: 13.4px; font-weight: 800; color: var(--ink); letter-spacing: -0.2px; }
   .sm-months-head .s { font-size: 11.3px; color: var(--ink-3); font-weight: 600; }
@@ -1038,9 +1039,9 @@ function renderSalesMonthly() {
       legend +
       '<div class="sm-chart">' + (view === 'qty' ? smSvgQty(sm) : smSvgMoney(sm)) + '</div>' +
       '<div class="sm-stats">' +
-        '<div class="sm-stat qty"><div class="k">2026 판매량</div><div class="v num">' + fmt(t.qty) + '개</div><div class="s">원가 매칭 ' + fmt(t.matchedQty) + '개 (' + t.qtyMatchPct + '%)</div></div>' +
-        '<div class="sm-stat cost"><div class="k">매출 원가 (매칭분)</div><div class="v num">' + won(t.cost) + '</div><div class="s">매칭 매출 ' + won(t.matchedRevenue) + ' (' + t.revMatchPct + '%)</div></div>' +
-        '<div class="sm-stat settle"><div class="k">정산금 (로켓그로스)</div><div class="v num">' + won(t.settlement) + '</div><div class="s">로켓그로스 매출 ' + won(t.revenue) + '</div></div>' +
+        '<div class="sm-stat rev"><div class="k">매출 (로켓그로스)</div><div class="v num">' + won(t.revenue) + '</div><div class="s">월평균 ' + won(Math.round(t.revenue / 12)) + '</div></div>' +
+        '<div class="sm-stat cost"><div class="k">매출 원가 (매칭분)</div><div class="v num">' + won(t.cost) + '</div><div class="s">매칭 매출 ' + won(t.matchedRevenue) + '</div></div>' +
+        '<div class="sm-stat settle"><div class="k">정산금 (로켓그로스)</div><div class="v num">' + won(t.settlement) + '</div><div class="s">매출 대비 ' + (t.revenue ? (t.settlement / t.revenue * 100).toFixed(1) : '–') + '%</div></div>' +
         '<div class="sm-stat"><div class="k">2026 사입액</div><div class="v num">' + won(t.purchase) + '</div><div class="s">사입 시점 기준 · 재고 포함</div></div>' +
       '</div>' +
       '<div class="sm-months-head"><span class="t">월별 상세</span><span class="s">1월 → 12월</span></div>' +
