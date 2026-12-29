@@ -589,6 +589,54 @@
     text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .sort-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: -4px 0 10px;
+  }
+  .sort-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--faint);
+    flex-shrink: 0;
+  }
+  .sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    max-width: 100%;
+    outline: none;
+  }
+  .sort-select:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--quiet);
+    min-width: 0;
+  }
+  .metrics .m-line { min-width: 0; overflow-wrap: break-word; }
+  .metrics .m-line.ad { color: var(--text); font-weight: 500; }
+  .metrics .ad-tag { color: var(--amber); font-weight: 700; }
+  .metrics .m-line.none { color: var(--faint); }
 </style>
 </head>
 <body>
@@ -600,10 +648,20 @@
     </div>
     <button type="button" class="btn-add" id="openAdd">+ 상품 추가</button>
   </div>
-  <div class="count stamp" id="coupangStamp">쿠팡 재고 기준: 2026-12-29 10:28 · 30일 판매: 최근 30일</div>
+  <div class="count stamp" id="coupangStamp" title="쿠팡 재고: 쿠팡윙 재고현황 2026-12-29 10:28 · 30일 판매(배지): 재고현황 엑셀 11/29~12/28 · 30일 성과(조회·장바구니·전환): 판매분석 11/30~12/29(광고 유입 포함) · 광고 지표: 광고센터 보고서 13종">쿠팡 재고: 2026-12-29 10:28 · 30일 판매/전환: 11/30~12/29<br>자연 노출·클릭률은 쿠팡윙 유료 기능이라 광고 13종만 표시돼요</div>
 
   <div class="search-wrap">
     <input type="search" class="search" id="search" placeholder="상품명이나 메모 내용 검색">
+  </div>
+
+  <div class="sort-row">
+    <label class="sort-label" for="sortSel">정렬</label>
+    <select class="sort-select" id="sortSel" aria-label="정렬 기준">
+      <option value="default">기본순 (기존 33종 먼저)</option>
+      <option value="sales">30일 판매 많은 순</option>
+      <option value="stock">쿠팡 재고 적은 순</option>
+      <option value="name">이름순</option>
+    </select>
   </div>
 
   <div class="chips" id="chips">
@@ -613,6 +671,12 @@
     <button type="button" class="chip" data-cat="풍선 파티">풍선 파티</button>
     <button type="button" class="chip" data-cat="리본 풍선">리본 풍선</button>
     <button type="button" class="chip" data-cat="블럭 DIY">블럭 DIY</button>
+    <button type="button" class="chip" data-cat="네일스티커">네일스티커</button>
+    <button type="button" class="chip" data-cat="파티·봉투">파티·봉투</button>
+    <button type="button" class="chip" data-cat="쿠션·패브릭">쿠션·패브릭</button>
+    <button type="button" class="chip" data-cat="문구·소품">문구·소품</button>
+    <button type="button" class="chip" data-cat="생활·주방">생활·주방</button>
+    <button type="button" class="chip" data-cat="기타">기타</button>
     <button type="button" class="chip" data-cat="메모 있음">메모 있음</button>
     <button type="button" class="chip" id="hiddenChip" data-cat="숨김">숨김(0)</button>
   </div>
@@ -641,6 +705,12 @@
         <option value="풍선 파티">풍선 파티</option>
         <option value="리본 풍선">리본 풍선</option>
         <option value="블럭 DIY">블럭 DIY</option>
+        <option value="네일스티커">네일스티커</option>
+        <option value="파티·봉투">파티·봉투</option>
+        <option value="쿠션·패브릭">쿠션·패브릭</option>
+        <option value="문구·소품">문구·소품</option>
+        <option value="생활·주방">생활·주방</option>
+        <option value="기타">기타</option>
       </select>
       <input type="number" class="field" id="addPrice" placeholder="판매가 (선택, 숫자만)">
       <input type="file" class="field" id="addPhoto" accept="image/*" style="padding:10px 12px;">
@@ -654,39 +724,149 @@
 
 <script>
 const BASE_ITEMS = [
-  { id: "tc7643e557", name: "비눗방울 구디백 DIY 세트", cat: "구디백·답례품", price: 12600, stock: 1, sales30d: 0, img: "images/tc7643e557.webp" },
-  { id: "tca02ee152", name: "율리픽 여름 공룡물총 DIY 구디백 5세트", cat: "구디백·답례품", price: 13700, stock: 1, sales30d: 2, img: "images/tca02ee152.webp" },
-  { id: "tce9296be2", name: "입학식 졸업식 스마일 한송이 꽃 DIY 7컬러 1세트", cat: "구디백·답례품", price: 17000, stock: 6, sales30d: 0, img: "images/tce9296be2.webp" },
-  { id: "tcee8e11fc", name: "문구 구디백 5개 1세트 입학 생일 답례품", cat: "구디백·답례품", price: 23600, stock: 9, sales30d: 22, img: "images/tcee8e11fc.webp" },
+  { id: "tc7643e557", name: "비눗방울 구디백 DIY 세트", cat: "구디백·답례품", price: 12600, stock: 1, sales30d: 0, img: "images/tc7643e557.webp", m: { views: 35, carts: 1, cvr: 0.0 } },
+  { id: "tca02ee152", name: "율리픽 여름 공룡물총 DIY 구디백 5세트", cat: "구디백·답례품", price: 13700, stock: 1, sales30d: 2, img: "images/tca02ee152.webp", m: { views: 6, carts: 1, cvr: 16.67 } },
+  { id: "tce9296be2", name: "입학식 졸업식 스마일 한송이 꽃 DIY 7컬러 1세트", cat: "구디백·답례품", price: 17000, stock: 6, sales30d: 0, img: "images/tce9296be2.webp", m: { views: 37, carts: 5, cvr: 0.0 } },
+  { id: "tcee8e11fc", name: "문구 구디백 5개 1세트 입학 생일 답례품", cat: "구디백·답례품", price: 23600, stock: 9, sales30d: 22, img: "images/tcee8e11fc.webp", m: { views: 587, carts: 37, cvr: 1.36 } },
   { id: "tce0aeabd8", name: "[라라율리] 어린이집 답례품 10개 세트 구성 비눗방울 색연필 세트", cat: "구디백·답례품", price: 19700, stock: 0, sales30d: 0, img: "images/tce0aeabd8.webp" },
   { id: "tc7fd2a174", name: "레인보우 컵케이크 생일파티 풍선 DIY", cat: "풍선 파티", price: 7900, stock: 7, sales30d: 0, img: "images/tc7fd2a174.webp" },
-  { id: "tca2523756", name: "아기상어 DIY 레인보우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 2, sales30d: 0, img: "images/tca2523756.webp" },
-  { id: "tc50b1bd02", name: "아기상어 DIY 옐로우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 3, sales30d: 8, img: "images/tc50b1bd02.webp" },
+  { id: "tca2523756", name: "아기상어 DIY 레인보우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 2, sales30d: 0, img: "images/tca2523756.webp", m: { views: 2, carts: 0, cvr: 0.0 } },
+  { id: "tc50b1bd02", name: "아기상어 DIY 옐로우 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 3, sales30d: 8, img: "images/tc50b1bd02.webp", m: { views: 91, carts: 13, cvr: 8.79 } },
   { id: "tccc0e4c96", name: "율리픽 러블리 하트프레임 DIY 풍선세트 파티패키지", cat: "풍선 파티", price: 16800, stock: 3, sales30d: 0, img: "images/tccc0e4c96.webp" },
-  { id: "tce7024b36", name: "율리픽 아기 상어 DIY 파스텔 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 4, sales30d: 0, img: "images/tce7024b36.webp" },
+  { id: "tce7024b36", name: "율리픽 아기 상어 DIY 파스텔 풍선 파티패키지", cat: "풍선 파티", price: 17000, stock: 4, sales30d: 0, img: "images/tce7024b36.webp", m: { views: 1, carts: 0, cvr: 0.0 } },
   { id: "tc2d3c5028", name: "율리픽 인어 공주 생일 DIY 풍선 파티세트", cat: "풍선 파티", price: 19800, stock: 0, sales30d: 0, img: "images/tc2d3c5028.webp" },
   { id: "tc904d8adb", name: "슬라임 파티세트 생일파티 선물 (1개 혼합)", cat: "풍선 파티", price: 6800, stock: 0, sales30d: 0, img: "images/tc904d8adb.webp" },
-  { id: "tc6dba4e1a", name: "할로윈 파티 풍선 세트 해피할로윈 가랜드 홈파티 포토존 꾸미기 (1세트 혼합)", cat: "풍선 파티", price: 9900, stock: 6, sales30d: 0, img: "images/tc6dba4e1a.webp" },
-  { id: "tc92c4cc49", name: "리본 풍선 파티세트 (01.핑크세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 13, img: "images/tc92c4cc49.webp" },
-  { id: "tc3047879c", name: "리본 풍선 파티세트 (02.스카이블루&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 0, img: "images/tc3047879c.webp" },
-  { id: "tc7caeaac3", name: "리본 풍선 파티세트 (03.레드&핑크)", cat: "리본 풍선", price: 13800, stock: 6, sales30d: 4, img: "images/tc7caeaac3.webp" },
-  { id: "tcc466da54", name: "리본 풍선 파티세트 (04.레드&골드)", cat: "리본 풍선", price: 13800, stock: 6, sales30d: 2, img: "images/tcc466da54.webp" },
-  { id: "tc4bbd8502", name: "리본 풍선 파티세트 (05.퍼플세트)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 2, img: "images/tc4bbd8502.webp" },
-  { id: "tcdbf69080", name: "리본 풍선 파티세트 (06.핑크&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 3, img: "images/tcdbf69080.webp" },
-  { id: "tca4b178a0", name: "리본 풍선 파티세트 (07.핑크&베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 1, img: "images/tca4b178a0.webp" },
-  { id: "tc27f3d3b4", name: "리본 풍선 파티세트 (08.스카이블루&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30d: 5, img: "images/tc27f3d3b4.webp" },
-  { id: "tc6a4301b8", name: "리본 풍선 파티세트 (09.블랙&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30d: 1, img: "images/tc6a4301b8.webp" },
-  { id: "tcc9ffb7ca", name: "리본 풍선 파티세트 (10.그린&골드베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 1, img: "images/tcc9ffb7ca.webp" },
-  { id: "tc847b3dc0", name: "리본 풍선 파티세트 (11.핑크&퍼플)", cat: "리본 풍선", price: 13800, stock: 10, sales30d: 0, img: "images/tc847b3dc0.webp" },
-  { id: "tc4db8fca3", name: "리본 풍선 파티세트 (12.베이지&브라운)", cat: "리본 풍선", price: 13800, stock: 4, sales30d: 3, img: "images/tc4db8fca3.webp" },
-  { id: "tcc1d78347", name: "리본 풍선 파티세트 (13.아이보리&골드)", cat: "리본 풍선", price: 13800, stock: 8, sales30d: 1, img: "images/tcc1d78347.webp" },
-  { id: "tc25f4b5f8", name: "리본 풍선 파티세트 (14.스카이블루세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 3, img: "images/tc25f4b5f8.webp" },
-  { id: "tca4e2bc0a", name: "리본 풍선 파티세트 (15.블랙&골드)", cat: "리본 풍선", price: 13800, stock: 5, sales30d: 3, img: "images/tca4e2bc0a.webp" },
-  { id: "tcaa0327fe", name: "미니 블럭 생일 축하 케이크 DIY 살구색", cat: "블럭 DIY", price: 12300, stock: 8, sales30d: 2, img: "images/tcaa0327fe.webp" },
-  { id: "tc5b03afa9", name: "미니 블럭 생일 축하 케이크 DIY 핑크", cat: "블럭 DIY", price: 12300, stock: 10, sales30d: 6, img: "images/tc5b03afa9.webp" },
-  { id: "tcd3f7e02d", name: "미니 블럭 생일 축하 케이크 DIY 화이트", cat: "블럭 DIY", price: 12300, stock: 22, sales30d: 4, img: "images/tcd3f7e02d.webp" },
-  { id: "tc9d5a215c", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (A루돌프친구들)", cat: "블럭 DIY", price: 11800, stock: 1, sales30d: 4, img: "images/tc9d5a215c.webp" },
-  { id: "tcd39d87fd", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (B산타친구들)", cat: "블럭 DIY", price: 11800, stock: 0, sales30d: 5, img: "images/tcd39d87fd.webp" }
+  { id: "tc6dba4e1a", name: "할로윈 파티 풍선 세트 해피할로윈 가랜드 홈파티 포토존 꾸미기 (1세트 혼합)", cat: "풍선 파티", price: 9900, stock: 6, sales30d: 0, img: "images/tc6dba4e1a.webp", m: { views: 1, carts: 0, cvr: 0.0 } },
+  { id: "tc92c4cc49", name: "리본 풍선 파티세트 (01.핑크세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 13, img: "images/tc92c4cc49.webp", m: { views: 279, carts: 25, cvr: 4.3 } },
+  { id: "tc3047879c", name: "리본 풍선 파티세트 (02.스카이블루&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 0, img: "images/tc3047879c.webp", m: { views: 7, carts: 1, cvr: 0.0 } },
+  { id: "tc7caeaac3", name: "리본 풍선 파티세트 (03.레드&핑크)", cat: "리본 풍선", price: 13800, stock: 6, sales30d: 4, img: "images/tc7caeaac3.webp", m: { views: 93, carts: 13, cvr: 3.23 } },
+  { id: "tcc466da54", name: "리본 풍선 파티세트 (04.레드&골드)", cat: "리본 풍선", price: 13800, stock: 6, sales30d: 2, img: "images/tcc466da54.webp", m: { views: 38, carts: 9, cvr: 5.26 } },
+  { id: "tc4bbd8502", name: "리본 풍선 파티세트 (05.퍼플세트)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 2, img: "images/tc4bbd8502.webp", m: { views: 46, carts: 9, cvr: 4.35 } },
+  { id: "tcdbf69080", name: "리본 풍선 파티세트 (06.핑크&골드)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 3, img: "images/tcdbf69080.webp", m: { views: 22, carts: 4, cvr: 13.64 } },
+  { id: "tca4b178a0", name: "리본 풍선 파티세트 (07.핑크&베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 1, img: "images/tca4b178a0.webp", m: { views: 13, carts: 2, cvr: 7.69 } },
+  { id: "tc27f3d3b4", name: "리본 풍선 파티세트 (08.스카이블루&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30d: 5, img: "images/tc27f3d3b4.webp", m: { views: 92, carts: 11, cvr: 5.43 } },
+  { id: "tc6a4301b8", name: "리본 풍선 파티세트 (09.블랙&핑크)", cat: "리본 풍선", price: 13800, stock: 9, sales30d: 1, img: "images/tc6a4301b8.webp", m: { views: 24, carts: 1, cvr: 4.17 } },
+  { id: "tcc9ffb7ca", name: "리본 풍선 파티세트 (10.그린&골드베이지)", cat: "리본 풍선", price: 13800, stock: 7, sales30d: 1, img: "images/tcc9ffb7ca.webp", m: { views: 37, carts: 6, cvr: 2.7 } },
+  { id: "tc847b3dc0", name: "리본 풍선 파티세트 (11.핑크&퍼플)", cat: "리본 풍선", price: 13800, stock: 10, sales30d: 0, img: "images/tc847b3dc0.webp", m: { views: 21, carts: 1, cvr: 0.0 } },
+  { id: "tc4db8fca3", name: "리본 풍선 파티세트 (12.베이지&브라운)", cat: "리본 풍선", price: 13800, stock: 4, sales30d: 3, img: "images/tc4db8fca3.webp", m: { views: 30, carts: 5, cvr: 6.67 } },
+  { id: "tcc1d78347", name: "리본 풍선 파티세트 (13.아이보리&골드)", cat: "리본 풍선", price: 13800, stock: 8, sales30d: 1, img: "images/tcc1d78347.webp", m: { views: 52, carts: 4, cvr: 1.92 } },
+  { id: "tc25f4b5f8", name: "리본 풍선 파티세트 (14.스카이블루세트)", cat: "리본 풍선", price: 13800, stock: 2, sales30d: 3, img: "images/tc25f4b5f8.webp", m: { views: 63, carts: 11, cvr: 4.76 } },
+  { id: "tca4e2bc0a", name: "리본 풍선 파티세트 (15.블랙&골드)", cat: "리본 풍선", price: 13800, stock: 5, sales30d: 3, img: "images/tca4e2bc0a.webp", m: { views: 55, carts: 8, cvr: 5.45 } },
+  { id: "tcaa0327fe", name: "미니 블럭 생일 축하 케이크 DIY 살구색", cat: "블럭 DIY", price: 12300, stock: 8, sales30d: 2, img: "images/tcaa0327fe.webp", m: { views: 46, carts: 5, cvr: 4.35 } },
+  { id: "tc5b03afa9", name: "미니 블럭 생일 축하 케이크 DIY 핑크", cat: "블럭 DIY", price: 12300, stock: 10, sales30d: 6, img: "images/tc5b03afa9.webp", m: { views: 202, carts: 14, cvr: 2.48 } },
+  { id: "tcd3f7e02d", name: "미니 블럭 생일 축하 케이크 DIY 화이트", cat: "블럭 DIY", price: 12300, stock: 22, sales30d: 4, img: "images/tcd3f7e02d.webp", m: { views: 83, carts: 8, cvr: 4.82 } },
+  { id: "tc9d5a215c", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (A루돌프친구들)", cat: "블럭 DIY", price: 11800, stock: 1, sales30d: 4, img: "images/tc9d5a215c.webp", m: { views: 100, carts: 4, cvr: 2.0 }, ad: { imp: 3405, clk: 34, ctr: 1.0, roas: 0.0 } },
+  { id: "tcd39d87fd", name: "크리스마스 나노블럭 6종 DIY 선물 세트 (B산타친구들)", cat: "블럭 DIY", price: 11800, stock: 0, sales30d: 5, img: "images/tcd39d87fd.webp", m: { views: 87, carts: 7, cvr: 4.6 }, ad: { imp: 599, clk: 2, ctr: 0.33, roas: 0.0 } },
+  { id: "v95256826938", name: "율리픽 중장비 풍선 5종 1세트", cat: "풍선 파티", price: 13900, stock: 0, sales30d: 0, img: "images/tcdda8c7e6.webp" },
+  { id: "v95368286133", name: "율리픽 중장비 풍선 5종 1세트", cat: "풍선 파티", price: 9900, stock: 0, sales30d: 0, img: "images/tcaec230fa.webp" },
+  { id: "v95592627377", name: "율리픽 네일스티커 파스텔무드 리본 체리 강아지 셀프 네일아트 데코스티커", cat: "네일스티커", price: 7300, stock: 13, sales30d: 0, img: "images/tc198decf4.webp", m: { views: 12, carts: 0, cvr: 0.0 } },
+  { id: "v96412693983", name: "라벤더 달 행성 무늬 네일스티커", cat: "네일스티커", price: 7300, stock: 4, sales30d: 1, img: "images/tc35278a7a.webp", m: { views: 14, carts: 3, cvr: 7.14 } },
+  { id: "v96412131870", name: "크리스마스 네일아트 스티커 2종 세트", cat: "네일스티커", price: 9000, stock: 3, sales30d: 2, img: "images/tc5de6b152.webp", m: { views: 152, carts: 14, cvr: 1.32 }, ad: { imp: 3512, clk: 29, ctr: 0.83, roas: 0.0 } },
+  { id: "v96412447988", name: "파스텔 크리스마스 트리 네일아트 스티커", cat: "네일스티커", price: 7200, stock: 3, sales30d: 2, img: "images/tc88820760.webp", m: { views: 123, carts: 7, cvr: 1.63 }, ad: { imp: 6639, clk: 83, ctr: 1.25, roas: 0.0 } },
+  { id: "v96412817963", name: "크리스마스 무드 리스 네일스티커", cat: "네일스티커", price: 7300, stock: 3, sales30d: 7, img: "images/tcefdc018b.webp", m: { views: 265, carts: 19, cvr: 2.64 }, ad: { imp: 11539, clk: 156, ctr: 1.35, roas: 132.18 } },
+  { id: "v95719427605", name: "여름 바다 네일스티커 입체 엠보 불가사리 조개 셀프 젤네일 데코 (블루화이트)", cat: "네일스티커", price: 5900, stock: 1, sales30d: 0, img: "images/tc8218e09f.webp", m: { views: 5, carts: 0, cvr: 0.0 } },
+  { id: "v95719427606", name: "여름 바다 네일스티커 입체 엠보 불가사리 조개 셀프 젤네일 데코 (코랄골드)", cat: "네일스티커", price: 5900, stock: 0, sales30d: 0, img: "images/tc41a3b3aa.webp" },
+  { id: "v96412885287", name: "겨울 눈꽃송이 네일 스티커 2장", cat: "네일스티커", price: 7300, stock: 0, sales30d: 9, img: "images/tc219f607e.webp", m: { views: 131, carts: 27, cvr: 6.87 } },
+  { id: "v95716490218", name: "생일 선물 포장 박스 구디백 포장 단체 선물 포장 10매", cat: "파티·봉투", price: 8900, stock: 11, sales30d: 5, img: "images/tc23b06848.webp", m: { views: 195, carts: 21, cvr: 2.56 } },
+  { id: "v95529630600", name: "리본패턴 선물봉투 포장봉투 떙큐스티커 세트 12매 (실버)", cat: "파티·봉투", price: 9200, stock: 6, sales30d: 1, img: "images/tc0763eef0.webp", m: { views: 61, carts: 1, cvr: 1.64 } },
+  { id: "v95529630602", name: "리본패턴 선물봉투 포장봉투 떙큐스티커 세트 12매 (골드)", cat: "파티·봉투", price: 6900, stock: 5, sales30d: 0, img: "images/tc8d99583c.webp", m: { views: 17, carts: 0, cvr: 0.0 } },
+  { id: "v96048437342", name: "빅사이즈 봉투 6종 1세트 현금 봉투 티켓 봉투", cat: "파티·봉투", price: 6900, stock: 4, sales30d: 4, img: "images/tc731e5676.webp", m: { views: 49, carts: 4, cvr: 8.16 } },
+  { id: "v96430701851", name: "크리스마스 체크 간식 포장 봉투 20매", cat: "파티·봉투", price: 13200, stock: 4, sales30d: 2, img: "images/tc10549cab.webp", m: { views: 398, carts: 14, cvr: 0.5 }, ad: { imp: 40336, clk: 346, ctr: 0.86, roas: 53.48 } },
+  { id: "v95529630601", name: "리본패턴 선물봉투 포장봉투 떙큐스티커 세트 12매 (혼합)", cat: "파티·봉투", price: 6900, stock: 1, sales30d: 0, img: "images/tc126a65b3.webp", m: { views: 9, carts: 1, cvr: 0.0 } },
+  { id: "v94554209346", name: "카메라 비눗방울 포장 완제품 생일선물 (펭귄(검정)+꼬꼬(노랑))", cat: "파티·봉투", price: 20100, stock: 0, sales30d: 0, img: "images/tc4f7f2240.webp" },
+  { id: "v94554209348", name: "카메라 비눗방울 포장 완제품 생일선물 (꼬꼬(노랑)+꼬꼬(노랑))", cat: "파티·봉투", price: 20100, stock: 0, sales30d: 0, img: "images/tc53e699ca.webp" },
+  { id: "v94554209349", name: "카메라 비눗방울 포장 완제품 생일선물 (펭귄(검정)+펭귄(검정))", cat: "파티·봉투", price: 20100, stock: 0, sales30d: 0, img: "images/tc2c90bcf6.webp" },
+  { id: "v94556875672", name: "율리픽 개구리 토끼 카메라 비눗방울 포장 완제품 생일선물 (토끼+개구리)", cat: "파티·봉투", price: 19200, stock: 0, sales30d: 0, img: "images/tc210b92a7.webp" },
+  { id: "v94556875673", name: "율리픽 개구리 토끼 카메라 비눗방울 포장 완제품 생일선물 (개구리+개구리)", cat: "파티·봉투", price: 19200, stock: 0, sales30d: 0, img: "images/tcb4d364de.webp" },
+  { id: "v94556875675", name: "율리픽 개구리 토끼 카메라 비눗방울 포장 완제품 생일선물 (토끼+토끼)", cat: "파티·봉투", price: 19200, stock: 0, sales30d: 0, img: "images/tc6f125cd9.webp" },
+  { id: "v95221327165", name: "비누꽃 카네이션 추석 선물 플라워 박스 스승의날 꽃바구니", cat: "파티·봉투", price: 10800, stock: 0, sales30d: 0, img: "images/tce75f4daa.webp" },
+  { id: "v95387280873", name: "다용도 투명 PVC 손잡이 플라워 케이스 5개", cat: "파티·봉투", price: 5900, stock: 0, sales30d: 0, img: "images/tc0adce72c.webp" },
+  { id: "v96413184690", name: "크리스마스 답례품 손잡이 봉투 소형 총15P (혼합)", cat: "파티·봉투", price: 15200, stock: 0, sales30d: 4, img: "images/tc6ea42d47.webp", m: { views: 67, carts: 3, cvr: 4.48 } },
+  { id: "v96430814159", name: "크리스마스 답례품 손잡이 봉투 소형 총15P (화이트 1세트)", cat: "파티·봉투", price: 15200, stock: 0, sales30d: 2, img: "images/tc91c18580.webp", m: { views: 136, carts: 5, cvr: 1.47 }, ad: { imp: 10372, clk: 62, ctr: 0.6, roas: 0.0 } },
+  { id: "v96430814163", name: "크리스마스 답례품 손잡이 봉투 소형 총15P (레드 1세트)", cat: "파티·봉투", price: 15200, stock: 0, sales30d: 2, img: "images/tc4b5a573c.webp", m: { views: 75, carts: 8, cvr: 2.67 }, ad: { imp: 6782, clk: 9, ctr: 0.13, roas: 0.0 } },
+  { id: "v96430814164", name: "크리스마스 답례품 손잡이 봉투 소형 총15P (그린 1세트)", cat: "파티·봉투", price: 15200, stock: 0, sales30d: 2, img: "images/tc8d7e6346.webp", m: { views: 157, carts: 6, cvr: 1.27 }, ad: { imp: 7871, clk: 56, ctr: 0.71, roas: 0.0 } },
+  { id: "v96526948320", name: "파스텔 문구 구디백", cat: "파티·봉투", price: 12900, stock: 0, sales30d: 0, img: "images/tc1f7f3f53.webp" },
+  { id: "v96043879177", name: "리본 퍼 쿠션커버 (핑크 45x45)", cat: "쿠션·패브릭", price: 11800, stock: 13, sales30d: 14, img: "images/tcddb7d65f.webp", m: { views: 693, carts: 83, cvr: 1.44 }, ad: { imp: 1291, clk: 11, ctr: 0.85, roas: 0.0 } },
+  { id: "v96350895865", name: "리본 퍼 쿠션커버 (화이트 45x45)", cat: "쿠션·패브릭", price: 11800, stock: 11, sales30d: 9, img: "images/tca7f35ba7.webp", m: { views: 210, carts: 33, cvr: 3.81 }, ad: { imp: 320, clk: 2, ctr: 0.62, roas: 17700.0 } },
+  { id: "v96487344506", name: "여성 파스텔 배색 중목 양말 5켤레 1세트", cat: "쿠션·패브릭", price: 15800, stock: 6, sales30d: 0, img: "images/tcadc6c083.webp", m: { views: 9, carts: 0, cvr: 0.0 }, ad: { imp: 4022, clk: 4, ctr: 0.1, roas: 0.0 } },
+  { id: "v95719385647", name: "메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방 (민트2종)", cat: "쿠션·패브릭", price: 8900, stock: 5, sales30d: 3, img: "images/tc9a7369c3.webp", m: { views: 92, carts: 13, cvr: 3.26 } },
+  { id: "v96043737171", name: "고양이 입체 자수 쿠션커버 리본 패턴 인테리어 소파쿠션", cat: "쿠션·패브릭", price: 15900, stock: 5, sales30d: 0, img: "images/tc1f71075b.webp", m: { views: 37, carts: 2, cvr: 0.0 } },
+  { id: "v95719385649", name: "메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방 (핑크2종)", cat: "쿠션·패브릭", price: 8900, stock: 4, sales30d: 6, img: "images/tc1c2b17ce.webp", m: { views: 119, carts: 10, cvr: 5.04 } },
+  { id: "v95719385651", name: "메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방 (핫핑크2종)", cat: "쿠션·패브릭", price: 8900, stock: 4, sales30d: 2, img: "images/tcc2880bc8.webp", m: { views: 53, carts: 5, cvr: 3.77 } },
+  { id: "v95719385652", name: "메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방 (퍼플2종)", cat: "쿠션·패브릭", price: 8900, stock: 3, sales30d: 8, img: "images/tc24e80d68.webp", m: { views: 85, carts: 7, cvr: 9.41 } },
+  { id: "v94804067277", name: "사각 쁘띠 하트 패턴 스카프 4가지 색 1세트", cat: "쿠션·패브릭", price: 13000, stock: 0, sales30d: 0, img: "images/tcba57fcd7.webp" },
+  { id: "v94832205150", name: "유아 스카프 4종 1세트", cat: "쿠션·패브릭", price: 7900, stock: 0, sales30d: 0, img: "images/tcba57fcd7.webp" },
+  { id: "v95719385654", name: "메쉬 화장품 파우치 2종세트 여행용 수영 파우치 메쉬 수납가방 (옐로우2종)", cat: "쿠션·패브릭", price: 8900, stock: 0, sales30d: 8, img: "images/tc0e665a12.webp", m: { views: 303, carts: 29, cvr: 2.64 } },
+  { id: "v96043711862", name: "고양이 자수 뽀글이 쿠션커버 인테리어 소파쿠션", cat: "쿠션·패브릭", price: 15900, stock: 0, sales30d: 5, img: "images/tc76dbe741.webp", m: { views: 110, carts: 8, cvr: 4.55 } },
+  { id: "v96051485471", name: "강아지 자수 쿠션커버 닥스훈트 소파 쿠션", cat: "쿠션·패브릭", price: 15900, stock: 0, sales30d: 0, img: "images/tc8ab3f70c.webp" },
+  { id: "v96413036621", name: "엉뚱 친구들 입체 수면 양말 6종", cat: "쿠션·패브릭", price: 20800, stock: 0, sales30d: 42, img: "images/tc6e23425f.webp", m: { views: 678, carts: 92, cvr: 5.75 } },
+  { id: "v96444450464", name: "크리스마스 터치 장갑 선물 세트", cat: "쿠션·패브릭", price: 12800, stock: 0, sales30d: 17, img: "images/tc17cb6978.webp", m: { views: 258, carts: 30, cvr: 4.65 }, ad: { imp: 12245, clk: 124, ctr: 1.01, roas: 113.35 } },
+  { id: "v96526963101", name: "데일리 옥스퍼드 A4 보조가방 (네이비 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc97e99f49.webp" },
+  { id: "v96526963102", name: "데일리 옥스퍼드 A4 보조가방 (오렌지 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc8c72a043.webp" },
+  { id: "v96526963103", name: "데일리 옥스퍼드 A4 보조가방 (라임그린 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc2673c723.webp" },
+  { id: "v96526963105", name: "데일리 옥스퍼드 A4 보조가방 (옐로우 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc945d4153.webp" },
+  { id: "v96526963108", name: "데일리 옥스퍼드 A4 보조가방 (로열블루 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc81a88c97.webp" },
+  { id: "v96526963109", name: "데일리 옥스퍼드 A4 보조가방 (핑크 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc46b60449.webp" },
+  { id: "v96526963111", name: "데일리 옥스퍼드 A4 보조가방 (스카이블루 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc9b5c2adc.webp" },
+  { id: "v96526963112", name: "데일리 옥스퍼드 A4 보조가방 (레드 29x36cm)", cat: "쿠션·패브릭", price: 9900, stock: 0, sales30d: 0, img: "images/tc77cc88b7.webp" },
+  { id: "v96487381410", name: "펀치 볼펜 3종 세트", cat: "문구·소품", price: 8600, stock: 16, sales30d: 12, img: "images/tce2de993d.webp", m: { views: 45, carts: 6, cvr: 17.78 } },
+  { id: "v95529487534", name: "율리픽 감사 스티커 원형 땡큐 스티커 선물포장 라벨 60pcs (10장) (원형스티커)", cat: "문구·소품", price: 5900, stock: 13, sales30d: 0, img: "images/tc8e716687.webp", m: { views: 6, carts: 1, cvr: 0.0 } },
+  { id: "v95703785921", name: "레인보우 배드민턴 키링 동호회 기념품 커플 키링 (블루 1개입)", cat: "문구·소품", price: 8900, stock: 13, sales30d: 0, img: "images/tcc540ea4d.webp", m: { views: 2, carts: 0, cvr: 0.0 } },
+  { id: "v95703785923", name: "레인보우 배드민턴 키링 동호회 기념품 커플 키링 (핑크 1개입)", cat: "문구·소품", price: 8900, stock: 13, sales30d: 0, img: "images/tc9c6f5620.webp", m: { views: 1, carts: 0, cvr: 0.0 } },
+  { id: "v95529487543", name: "율리픽 감사 스티커 원형 땡큐 스티커 선물포장 라벨 60pcs (10장) (사각스티커)", cat: "문구·소품", price: 5900, stock: 11, sales30d: 0, img: "images/tc2ccfcfe3.webp", m: { views: 4, carts: 0, cvr: 0.0 } },
+  { id: "v95739168110", name: "테니스공 키링 테니스라켓 키링 테니스 열쇠고리 테니스 동호회 선물 (핑크 1개)", cat: "문구·소품", price: 7900, stock: 10, sales30d: 0, img: "images/tcd55b8db4.webp", m: { views: 1, carts: 0, cvr: 0.0 } },
+  { id: "v95982243543", name: "패브릭 봉제 필통 180도 오픈 필통 (블랙)", cat: "문구·소품", price: 9200, stock: 10, sales30d: 0, img: "images/tcff7b921d.webp", m: { views: 4, carts: 0, cvr: 0.0 } },
+  { id: "v95982243546", name: "패브릭 봉제 필통 180도 오픈 필통 (블루)", cat: "문구·소품", price: 9200, stock: 9, sales30d: 0, img: "images/tc6b678a4a.webp", m: { views: 10, carts: 1, cvr: 0.0 } },
+  { id: "v96245189436", name: "감성 포토 카드 가을 무드 빈티지 레트로 엽서 20매 (무드한컷 1팩)", cat: "문구·소품", price: 11800, stock: 8, sales30d: 0, img: "images/tc4bf62974.webp", m: { views: 4, carts: 0, cvr: 0.0 } },
+  { id: "v96245189437", name: "감성 포토 카드 가을 무드 빈티지 레트로 엽서 20매 (감성한컷 1팩)", cat: "문구·소품", price: 11800, stock: 8, sales30d: 0, img: "images/tcc79c4d4b.webp", m: { views: 4, carts: 0, cvr: 0.0 } },
+  { id: "v95529412358", name: "핑크 리본 스티커 10장 (120pcs) (대형 10장)", cat: "문구·소품", price: 4900, stock: 6, sales30d: 2, img: "images/tcc254aa0f.webp", m: { views: 71, carts: 9, cvr: 2.82 } },
+  { id: "v95719325737", name: "다이어리꾸미기 스티커 100매 세트", cat: "문구·소품", price: 8900, stock: 6, sales30d: 0, img: "images/tc1330cd85.webp", m: { views: 8, carts: 0, cvr: 0.0 } },
+  { id: "v95529412360", name: "핑크 리본 스티커 10장 (120pcs) (소형 10장)", cat: "문구·소품", price: 4900, stock: 5, sales30d: 1, img: "images/tcb1ca7294.webp", m: { views: 33, carts: 2, cvr: 3.03 } },
+  { id: "v95718133299", name: "율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물 (레드 1개)", cat: "문구·소품", price: 7200, stock: 5, sales30d: 0, img: "images/tc00b8d382.webp", m: { views: 13, carts: 0, cvr: 0.0 } },
+  { id: "v95739168111", name: "테니스공 키링 테니스라켓 키링 테니스 열쇠고리 테니스 동호회 선물 (블루 1개)", cat: "문구·소품", price: 7900, stock: 5, sales30d: 5, img: "images/tc76bc45c5.webp", m: { views: 14, carts: 3, cvr: 7.14 } },
+  { id: "v95982243542", name: "패브릭 봉제 필통 180도 오픈 필통 (그린)", cat: "문구·소품", price: 9200, stock: 5, sales30d: 0, img: "images/tcb7a4d1e5.webp" },
+  { id: "v95982243544", name: "패브릭 봉제 필통 180도 오픈 필통 (스카이)", cat: "문구·소품", price: 9200, stock: 5, sales30d: 0, img: "images/tcc6690ddb.webp" },
+  { id: "v95982243545", name: "패브릭 봉제 필통 180도 오픈 필통 (핑크)", cat: "문구·소품", price: 9200, stock: 5, sales30d: 0, img: "images/tc9fa070f0.webp", m: { views: 8, carts: 0, cvr: 0.0 } },
+  { id: "v96488154671", name: "컬러팝 투명 6색 볼펜 10개 세트", cat: "문구·소품", price: 15900, stock: 5, sales30d: 0, img: "images/tc2e9fdf5f.webp", m: { views: 9, carts: 0, cvr: 0.0 } },
+  { id: "v95982243541", name: "패브릭 봉제 필통 180도 오픈 필통 (퍼플)", cat: "문구·소품", price: 9200, stock: 4, sales30d: 0, img: "images/tc2a8d0b63.webp", m: { views: 4, carts: 0, cvr: 0.0 } },
+  { id: "v95718133300", name: "율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물 (레드+블루 1개)", cat: "문구·소품", price: 9160, stock: 3, sales30d: 0, img: "images/tca3993b81.webp", m: { views: 10, carts: 2, cvr: 0.0 } },
+  { id: "v95718133301", name: "율리픽 미니 배드민턴 라켓 키링 귀여운 가방고리 백참 열쇠고리 커플키링 동호회 선물 (블루 1개)", cat: "문구·소품", price: 7200, stock: 3, sales30d: 0, img: "images/tc7f7334b2.webp", m: { views: 3, carts: 0, cvr: 0.0 } },
+  { id: "v96488089973", name: "파스텔 미니 체크리스트 메모패드 8개", cat: "문구·소품", price: 11900, stock: 3, sales30d: 0, img: "images/tc6d030962.webp", m: { views: 2, carts: 0, cvr: 0.0 } },
+  { id: "v95529412359", name: "핑크 리본 스티커 10장 (120pcs) (대형5장+소형5장)", cat: "문구·소품", price: 4900, stock: 1, sales30d: 1, img: "images/tca52e6aa8.webp", m: { views: 12, carts: 2, cvr: 8.33 } },
+  { id: "v94839183817", name: "사칙 연산 큐브", cat: "문구·소품", price: 6800, stock: 0, sales30d: 0, img: "images/tc6e5983f3.webp" },
+  { id: "v95529487530", name: "율리픽 감사 스티커 원형 땡큐 스티커 선물포장 라벨 60pcs (10장) (혼합스티커)", cat: "문구·소품", price: 5900, stock: 0, sales30d: 0, img: "images/tc2ad1278c.webp" },
+  { id: "v95540820114", name: "감성 플라워 일러스트 엽서 세트 30종 인테리어 포스터 카드 벽꾸미기 홈데코", cat: "문구·소품", price: 10900, stock: 0, sales30d: 0, img: "images/tc1be28f40.webp", m: { views: 0, carts: 0, cvr: 0.0 } },
+  { id: "v96411117559", name: "파스텔 레인보우 러브 스팽글 털 다이어리", cat: "문구·소품", price: 14200, stock: 0, sales30d: 0, img: "images/tc0e01a708.webp" },
+  { id: "v96411156641", name: "포근포근 하트쉐이커 비밀 퍼다이어리", cat: "문구·소품", price: 11200, stock: 0, sales30d: 16, img: "images/tc32703754.webp", m: { views: 273, carts: 33, cvr: 4.76 } },
+  { id: "v96411160210", name: "파스텔 레인보우 러브 스팽글 퍼다이어리", cat: "문구·소품", price: 14200, stock: 0, sales30d: 7, img: "images/tc0e01a708.webp", m: { views: 291, carts: 32, cvr: 2.41 } },
+  { id: "v96488247041", name: "컬러팁 연필 모양 인덱스 스티커", cat: "문구·소품", price: 12800, stock: 0, sales30d: 0, img: "images/tcc00d0d7e.webp" },
+  { id: "v95717825629", name: "마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대 (블루 1개)", cat: "생활·주방", price: 8900, stock: 9, sales30d: 1, img: "images/tc6af2fe87.webp", m: { views: 18, carts: 3, cvr: 5.56 } },
+  { id: "v95738995690", name: "플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (아이보리+아이보리)", cat: "생활·주방", price: 6900, stock: 9, sales30d: 11, img: "images/tcdc606b63.webp", m: { views: 99, carts: 12, cvr: 7.07 } },
+  { id: "v95717825627", name: "마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대 (아이보리 1개)", cat: "생활·주방", price: 8900, stock: 7, sales30d: 2, img: "images/tca79f7a5b.webp", m: { views: 81, carts: 11, cvr: 2.47 } },
+  { id: "v95717825630", name: "마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대 (핑크 1개)", cat: "생활·주방", price: 8900, stock: 7, sales30d: 2, img: "images/tcce3b3cd9.webp", m: { views: 138, carts: 11, cvr: 1.45 } },
+  { id: "v95869293811", name: "율리픽 플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (아이보리 4개 1세트)", cat: "생활·주방", price: 13200, stock: 7, sales30d: 1, img: "images/tcbab2df87.webp", m: { views: 49, carts: 3, cvr: 2.04 } },
+  { id: "v95862119222", name: "집모양 칫솔 치약 걸이 무타공 (옐로우지붕 1개)", cat: "생활·주방", price: 14900, stock: 5, sales30d: 0, img: "images/tc0884df38.webp", m: { views: 43, carts: 4, cvr: 0.0 } },
+  { id: "v95717825628", name: "마그네틱 수납함 냉장고 수납 자석 선반 자석 거치대 (핫핑크 1개)", cat: "생활·주방", price: 8900, stock: 4, sales30d: 1, img: "images/tcdac0b048.webp", m: { views: 37, carts: 5, cvr: 2.7 } },
+  { id: "v95738995687", name: "플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (베이지+베이지)", cat: "생활·주방", price: 6900, stock: 4, sales30d: 3, img: "images/tc3ede5e5e.webp", m: { views: 31, carts: 3, cvr: 9.68 } },
+  { id: "v95869293812", name: "율리픽 플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (베이지 4개 1세트)", cat: "생활·주방", price: 13200, stock: 4, sales30d: 0, img: "images/tcaf92f775.webp", m: { views: 2, carts: 0, cvr: 0.0 } },
+  { id: "v95869293813", name: "율리픽 플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (혼합 4개 1세트)", cat: "생활·주방", price: 13200, stock: 4, sales30d: 0, img: "images/tc4559f62b.webp", m: { views: 2, carts: 0, cvr: 0.0 } },
+  { id: "v96487411767", name: "캔디볼 6구 옷장 멀티걸이 2개 세트", cat: "생활·주방", price: 11800, stock: 3, sales30d: 0, img: "images/tc61525d9a.webp" },
+  { id: "v95696617295", name: "율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩 (옐로우)", cat: "생활·주방", price: 4900, stock: 2, sales30d: 0, img: "images/tcb0e3e59c.webp", m: { views: 5, carts: 0, cvr: 0.0 } },
+  { id: "v95738995688", name: "플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (베이지+아이보리)", cat: "생활·주방", price: 6900, stock: 2, sales30d: 3, img: "images/tcb62ff6b5.webp", m: { views: 37, carts: 3, cvr: 8.11 } },
+  { id: "v95696617296", name: "율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩 (화이트)", cat: "생활·주방", price: 4900, stock: 1, sales30d: 2, img: "images/tc8b25317f.webp", m: { views: 38, carts: 2, cvr: 5.26 } },
+  { id: "v95696617293", name: "율리픽 3in1 만능 병뚜껑 오프너 다용도 캔 따개 잼병 마개 팩 (옐로우+화이트)", cat: "생활·주방", price: 4900, stock: 0, sales30d: 0, img: "images/tcc11d6f3b.webp" },
+  { id: "v95716390106", name: "틈새 전용 미니 변기 청소솔 욕실 청소브러쉬 (그린)", cat: "생활·주방", price: 3000, stock: 0, sales30d: 0, img: "images/tc1607d17d.webp" },
+  { id: "v95716390107", name: "틈새 전용 미니 변기 청소솔 욕실 청소브러쉬 (블루)", cat: "생활·주방", price: 3000, stock: 0, sales30d: 0, img: "images/tcbf404be5.webp" },
+  { id: "v95716390108", name: "틈새 전용 미니 변기 청소솔 욕실 청소브러쉬 (핑크)", cat: "생활·주방", price: 3000, stock: 0, sales30d: 0, img: "images/tca8874349.webp" },
+  { id: "v95716418411", name: "플라워 문고리 커버 1+1 실리콘 도어손잡이 커버 미끄럼방지 손잡이 보호커버 (혼합색상)", cat: "생활·주방", price: 6900, stock: 0, sales30d: 0, img: "images/tcfe124340.webp" },
+  { id: "v95862119219", name: "집모양 칫솔 치약 걸이 무타공 (핑크지붕 1개)", cat: "생활·주방", price: 14900, stock: 0, sales30d: 0, img: "images/tc0f9c9ab9.webp" },
+  { id: "v95862119220", name: "집모양 칫솔 치약 걸이 무타공 (레드지붕 1개)", cat: "생활·주방", price: 14900, stock: 0, sales30d: 1, img: "images/tc6b321d87.webp", m: { views: 70, carts: 16, cvr: 1.43 } },
+  { id: "v95527529051", name: "1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드 (혼합색상)", cat: "기타", price: 8900, stock: 12, sales30d: 0, img: "images/tcbff37d30.webp" },
+  { id: "v95527116084", name: "율리픽 파스텔 물결 하트 집게핀 파스텔 올림머리 헤어핀 2종 1세트", cat: "기타", price: 4900, stock: 0, sales30d: 0, img: "images/tc80d9a120.webp" },
+  { id: "v95527529050", name: "1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드 (노란줄무늬+노란줄무늬)", cat: "기타", price: 9900, stock: 0, sales30d: 0, img: "images/tcea8743a9.webp" },
+  { id: "v95527529052", name: "1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드 (화이트+화이트)", cat: "기타", price: 9900, stock: 0, sales30d: 0, img: "images/tc2202f85f.webp" },
+  { id: "v95527529053", name: "1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드 (화이트+노란줄무늬)", cat: "기타", price: 9900, stock: 0, sales30d: 0, img: "images/tc33846f18.webp" },
+  { id: "v95527529054", name: "1+1 곱창머리끈 대왕 헤어스크런치 여름머리끈 여성 헤어밴드 (블루+블루)", cat: "기타", price: 9900, stock: 0, sales30d: 0, img: "images/tcf0c64d54.webp" }
 ];
 
 const EXTRA_KEY = "diy_extra_items_v1";
@@ -833,6 +1013,47 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
+function fmtPct(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "-";
+  const r = Math.round(n * 100) / 100;
+  return (Number.isInteger(r * 10) ? r.toFixed(1) : String(r)) + "%";
+}
+function fmtRoas(v) {
+  const n = Math.round(Number(v) * 100) / 100;
+  return n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+}
+function metricsHtml(it) {
+  if (it.custom) return "";
+  const lines = [];
+  if (it.m) {
+    lines.push(`<div class="m-line">조회 ${Number(it.m.views).toLocaleString("ko-KR")} · 장바구니 ${Number(it.m.carts).toLocaleString("ko-KR")} · 전환 ${fmtPct(it.m.cvr)}</div>`);
+    if (it.ad) {
+      let ad = `<span class="ad-tag">광고</span> 노출 ${Number(it.ad.imp).toLocaleString("ko-KR")} · 클릭 ${Number(it.ad.clk).toLocaleString("ko-KR")} · CTR ${Number(it.ad.ctr).toFixed(2)}%`;
+      if (Number(it.ad.roas) > 0) ad += ` · ROAS ${fmtRoas(it.ad.roas)}%`;
+      lines.push(`<div class="m-line ad">${ad}</div>`);
+    }
+  } else {
+    lines.push(`<div class="m-line none">30일 성과 없음</div>`);
+  }
+  return `<div class="metrics">${lines.join("")}</div>`;
+}
+let sortMode = "default";
+const sortSel = document.getElementById("sortSel");
+function sortItems(list) {
+  if (sortMode === "default") return list;
+  const arr = list.slice();
+  const rank = it => (it.custom ? 2 : 0);
+  if (sortMode === "sales") {
+    arr.sort((a, b) => rank(a) - rank(b) || (Number(b.sales30d) || 0) - (Number(a.sales30d) || 0) || (Number(a.stock) || 0) - (Number(b.stock) || 0) || a.name.localeCompare(b.name, "ko"));
+  } else if (sortMode === "stock") {
+    arr.sort((a, b) => rank(a) - rank(b) || (Number(a.stock) || 0) - (Number(b.stock) || 0) || (Number(b.sales30d) || 0) - (Number(a.sales30d) || 0) || a.name.localeCompare(b.name, "ko"));
+  } else if (sortMode === "name") {
+    arr.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "ko"));
+  }
+  return arr;
+}
+
 function render() {
   const q = searchInput.value.trim().toLowerCase();
   const all = getAllItems();
@@ -848,7 +1069,7 @@ function render() {
       grid.innerHTML = `<div class="empty">숨긴 상품이 없어요.<br>카드 오른쪽 위 휴지통 버튼을 누르면 여기 모여요.</div>`;
       return;
     }
-    grid.innerHTML = hiddenItems.map(it => {
+    grid.innerHTML = sortItems(hiddenItems).map(it => {
       const priceText = it.price ? `${Number(it.price).toLocaleString("ko-KR")}원` : "";
       const metaParts = [it.cat, priceText].filter(Boolean).join(" · ");
       const imgSrc = it.img || "";
@@ -856,7 +1077,7 @@ function render() {
       <article class="card" data-id="${escapeHtml(it.id)}">
         <div class="item-top">
           <button type="button" class="photo-btn" data-zoom="${escapeHtml(imgSrc)}" aria-label="사진 크게 보기">
-            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy">` : ``}
+            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy" decoding="async">` : ``}
           </button>
           <div class="info-col">
             <div class="head-row">
@@ -899,7 +1120,8 @@ function render() {
     return;
   }
 
-  grid.innerHTML = filtered.map(it => {
+  const ordered = sortItems(filtered);
+  grid.innerHTML = ordered.map(it => {
     const memo = getMemo(it.id);
     const memoOpen = openMemoIds.has(it.id);
     const hasMemo = memo.trim().length > 0;
@@ -919,7 +1141,7 @@ function render() {
       <article class="card" data-id="${escapeHtml(it.id)}">
         <div class="item-top">
           <button type="button" class="photo-btn" data-zoom="${escapeHtml(imgSrc)}" aria-label="사진 크게 보기">
-            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy">` : ``}
+            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" loading="lazy" decoding="async">` : ``}
           </button>
           <div class="info-col">
             <div class="head-row">
@@ -943,6 +1165,7 @@ function render() {
             </div>
           </div>
         </div>
+        ${metricsHtml(it)}
         <div class="stock-row${qty > 0 ? " has" : ""}">
           <span class="stock-label">집 재고</span>
           <div class="stock-ctl">
@@ -1100,6 +1323,10 @@ document.getElementById("chips").addEventListener("click", e => {
 });
 
 searchInput.addEventListener("input", render);
+sortSel.addEventListener("change", () => {
+  sortMode = sortSel.value;
+  render();
+});
 
 // Add modal
 const addModal = document.getElementById("addModal");
