@@ -1019,7 +1019,7 @@
     <div>
       <h1>diy구성</h1>
       <div class="count" id="summary">총 33개 · 메모 0개</div>
-      <div class="count stock-total" id="stockTotal">집 재고 총 45개</div>
+      <div class="count stock-total" id="stockTotal">집 재고 총 40개</div>
     </div>
     <button type="button" class="btn-add" id="openAdd">+ 상품 추가</button>
   </div>
@@ -1379,7 +1379,7 @@ const EXTRA_KEY = "diy_extra_items_v1";
 const MEMO_PREFIX = "diy_memo_";
 const STOCK_PREFIX = "diy_stock_";
 const SEED_VER_KEY = "diy_stock_seed_ver";
-const SEED_VERSION = "2026-12-29-v2";
+const SEED_VERSION = "2026-12-31-v3";
 const HIDDEN_KEY = "diy_hidden_ids";
 const OPEN_MEMO_KEY = "diy_open_memos";
 const STAR_KEY = "diy_stars";
@@ -1388,7 +1388,7 @@ const STAR_CAT = "★ 사입할 것";
 const RETURN_CAT = "↩ 회송할 것";
 const WH_CAT = "창고별";
 const RSTOCK_CAT = "반품 있음";
-// 2026-12-29 윤아 님이 직접 다시 센 리본 풍선 집 재고 9종 (총 45개) — 이전 시드·저장값은 무시
+// 2026-12-29 윤아 님이 직접 다시 센 리본 풍선 집 재고 9종 (45개) — 2026-12-31 동탄1 입고 1141637682753961984 반영, 12.베이지&브라운 5개 차감 (총 40개) — 이전 시드·저장값은 무시
 const STOCK_SEED = {
   tc92c4cc49: 3,   // 01.핑크세트
   tc7caeaac3: 5,   // 03.레드&핑크
@@ -1396,7 +1396,7 @@ const STOCK_SEED = {
   tca4b178a0: 12,  // 07.핑크&베이지 — 2개 + 10개 추가
   tc27f3d3b4: 5,   // 08.스카이블루&핑크
   tc6a4301b8: 5,   // 09.블랙&핑크
-  tc4db8fca3: 5,   // 12.베이지&브라운
+  tc4db8fca3: 0,   // 12.베이지&브라운 — 2026-12-31 동탄1 입고 1141637682753961984 5개 차감
   tcc1d78347: 5,   // 13.아이보리&골드
   tca4e2bc0a: 3    // 15.블랙&골드
 };
