@@ -38,8 +38,9 @@
     --wh-soft: rgba(11, 114, 133, .12);
     --opt-soft: rgba(109, 91, 214, .11);
     --opt-ink: #5B44C7;
-    --rstock: #7C3AED;
-    --rstock-ink: #6D28D9;
+    --rstock: #F3EFFE;
+    --rstock-line: #DDD6FE;
+    --rstock-ink: #5B5270;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -66,8 +67,9 @@
       --wh-soft: rgba(90, 209, 230, .16);
       --opt-soft: rgba(167, 139, 250, .18);
       --opt-ink: #D3C6FF;
-      --rstock: #7C3AED;
-      --rstock-ink: #C4B5FD;
+      --rstock: rgba(148, 138, 180, .16);
+      --rstock-line: rgba(167, 155, 204, .28);
+      --rstock-ink: #C9C2DC;
     }
   }
   * { box-sizing: border-box; }
@@ -993,18 +995,19 @@
   .ret-pill {
     display: inline-block;
     max-width: 100%;
-    padding: 2px 8px;
+    padding: 1px 7px;
+    border: 1px solid var(--rstock-line);
     border-radius: 7px;
     background: var(--rstock);
-    color: #FFFFFF;
+    color: var(--rstock-ink);
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.45;
     letter-spacing: -0.01em;
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .ret-pill .g { font-weight: 700; }
+  .ret-pill .g { font-weight: 600; }
   .ret-view-head { grid-column: 1 / -1; padding: 2px 2px 0; min-width: 0; }
   .ret-view-title { font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
   .ret-view-title b { font-weight: 800; color: var(--rstock-ink); }
